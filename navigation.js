@@ -10,7 +10,7 @@ const gameAccount = new URLSearchParams(location.search).get('nav') === 'game';
 const gameInfoFrame = 'sofacet-game-info';
 const inGameInfo = window.parent !== window && window.name === gameInfoFrame;
 const inGame = gamePage || gameAccount || inGameInfo;
-const infoPaths = new Set(['/my-coins','/sign-in','/join','/claim','/verify','/coins-saved','/about','/how-coins-work','/contact','/terms','/privacy','/confirmation','/notify']);
+const infoPaths = new Set(['/my-coins','/sign-in','/join','/claim','/verify','/coins-saved','/about','/how-coins-work','/contact','/terms','/privacy','/confirmation','/notify','/launch','/exit']);
 const publicHref = href => {const url=new URL(href,location.href);url.searchParams.delete('nav');url.searchParams.delete('loader');return url.pathname+url.search+url.hash;};
 const contextual = href => {
   if (!inGame || !href.startsWith('/')) return href;
@@ -192,7 +192,7 @@ for (const [label, icon, href] of [
   item.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>';socials.append(item);
 }
 small.append(socials);
-panel.replaceChildren(about, play, menuLink('BUY NOW?', '/notify'), menuLink('How SO/ COINS work', '/how-coins-work'), accountLink, small);
+panel.replaceChildren(about, play, menuLink('BUY NOW?', '/launch'), menuLink('How SO/ COINS work', '/how-coins-work'), accountLink, small);
 function syncAccountLink() {
   const next = document.documentElement.hasAttribute('data-signed-in') ? coinsLink : joinLink;
   if (next !== accountLink) { accountLink.replaceWith(next); accountLink = next; }

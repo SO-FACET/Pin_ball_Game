@@ -1,6 +1,6 @@
 // Public addresses share the existing documents and screen controllers.
 export const routeDocuments=Object.freeze({
- '/':'entrance-3d.html','/game':'play.html','/leaderboard':'play.html','/reward':'play.html',
+ '/launch':'notify.html','/exit':'notify.html','/my-coins':'account.html','/':'entrance-3d.html','/game':'play.html','/leaderboard':'play.html','/reward':'play.html',
  '/claim':'membership.html','/sign-in':'account.html','/join':'membership.html','/verify':'membership.html',
  '/coins-saved':'membership.html',
  '/notify':'notify.html','/confirmation':'first-cuts-confirmation.html',
@@ -8,8 +8,6 @@ export const routeDocuments=Object.freeze({
  '/terms':'terms.html','/privacy':'privacy.html','/404':'404.html',
 });
 const legacy={
- '/exit':'/notify',
- '/launch':'/notify',
  '/index.html':'/','/entrance-3d.html':'/','/entrance-3d':'/',
  '/play.html':'/game','/membership.html':'/join','/account.html':'/my-coins',
  '/launching-soon.html':'/notify','/notify.html':'/notify','/first-cuts-confirmation.html':'/confirmation',

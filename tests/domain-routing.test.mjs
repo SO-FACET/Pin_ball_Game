@@ -29,9 +29,9 @@ async function withDomainSite(appOrigin,check){
 
 test('launch aliases redirect safe requests to the primary domain with the path and query intact',async()=>{
  await withDomainSite('https://sofacet.com',async request=>{
-  for(const host of ['www.sofacet.com','WWW.SOFACET.COM:443'])for(const method of ['GET','HEAD']){
+  for(const host of ['www.sofacet.com','WWW.SOFACET.COM:443','shopsofacet.com'])for(const method of ['GET','HEAD']){
    const path='/game?from=score&next=%2Fclaim',response=await request(host,path,{method});
-   assert.equal(response.status,308);
+   assert.equal(response.status,301);
    assert.equal(response.headers.location,'https://sofacet.com'+path);
    assert.equal(response.headers['cache-control'],'no-cache');
    assert.equal(response.body,'');
@@ -43,7 +43,7 @@ test('launch aliases redirect safe requests to the primary domain with the path 
 
 test('the primary domain, Railway health checks and preview URLs never redirect to an alias',async()=>{
  await withDomainSite('https://sofacet.com',async request=>{
-  for(const host of ['shopsofacet.com','sofacet.com','facet-pinball-production.up.railway.app','127.0.0.1','www.sofacet.com.evil.test']){
+  for(const host of ['sofacet.com','facet-pinball-production.up.railway.app','127.0.0.1','www.sofacet.com.evil.test']){
    const page=await request(host,'/game');assert.equal(page.status,200);assert.equal(page.headers.location,undefined);
    const health=await request(host,'/health');assert.equal(health.status,200);assert.deepEqual(JSON.parse(health.body),{status:'ok'});
    const config=await request(host,'/api/media-config');assert.equal(config.status,200);assert.equal(config.headers.location,undefined);

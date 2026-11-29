@@ -11,6 +11,7 @@ import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
 import {leaderboardName} from './game-source/src/player-copy.ts';
 import {routeDocuments,canonicalHref} from './site-routes.js';
+import {renderSEO,sitemap,robots} from './seo.mjs';
 import {normaliseArtworkCDNBase} from './shared/artwork-assets.js';
 import {analyticsConfig,analyticsUserId} from './analytics-config.mjs';
 import {createServerTelemetry,installServerErrorHandlers} from './server-telemetry.mjs';
@@ -139,17 +140,17 @@ async function api(request,response,path){
  }
  fail(404,'This endpoint was not found.');
 }
-const publicFiles=new Set(['site-routes.js','index.html','entrance-3d.html','play.html','launching-soon.html','notify.html','first-cuts-confirmation.html','about.html','privacy.html','terms.html','membership.html','faq.html','account.html','404.html','white_logo.svg','style.css','viewer.js','sequence.js','navigation.js','frame-placement.js','plate-hover.js','reference-appearance.js','sofacet-ball.js']);
+const publicFiles=new Set(['seo-browser.js','seo-pages.json','favicon.ico','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','site.webmanifest','site-routes.js','index.html','entrance-3d.html','play.html','launching-soon.html','notify.html','first-cuts-confirmation.html','about.html','privacy.html','terms.html','membership.html','faq.html','account.html','404.html','white_logo.svg','style.css','viewer.js','sequence.js','navigation.js','frame-placement.js','plate-hover.js','reference-appearance.js','sofacet-ball.js']);
 const publicDirectories=new Set(['assets','vendor','sounds','leaderboard','scoreboard','references']);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const types={'.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const server=createServer(async(request,response)=>{
  let path='';
  try{
   const requested=new URL(request.url,'http://localhost');
   // Enable the launch aliases only with the production origin. Keep Railway
   // health checks and previews on their own hostname, and never redirect POSTs.
-  if(process.env.APP_ORIGIN==='https://sofacet.com'&&['GET','HEAD'].includes(request.method)&&/^(?:www\.sofacet\.com)(?::\d+)?$/i.test(request.headers.host||'')){
-   response.writeHead(308,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
+  if(process.env.APP_ORIGIN==='https://sofacet.com'&&['GET','HEAD'].includes(request.method)&&/^(?:www\.sofacet\.com|shopsofacet\.com)(?::\d+)?$/i.test(request.headers.host||'')){
+   response.writeHead(301,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
   }
   path=decodeURIComponent(requested.pathname);
   // Source maps contain private source bodies and are never public assets.
@@ -160,8 +161,13 @@ const server=createServer(async(request,response)=>{
   if(path.startsWith('/api/'))return await api(request,response,path);
   if(request.method!=='GET'&&request.method!=='HEAD')fail(405,'Method not allowed.');
   if(path==='/my-coins'||path==='/account.html'&&requested.searchParams.get('view')!=='signin'){
-   requested.pathname='/join';requested.searchParams.delete('view');
-   response.writeHead(302,{Location:requested.pathname+requested.search,'Cache-Control':'no-store'});response.end();return;
+   let signedIn=false;
+   try{signedIn=(await membershipApi('/api/account/session',{},playerId(request))).signedIn}catch(error){if(!(error instanceof ServiceError)||error.status!==401)throw error}
+   if(!signedIn){requested.pathname='/sign-in';requested.searchParams.delete('view');response.writeHead(302,{Location:requested.pathname+requested.search,'Cache-Control':'no-store'});response.end();return;}
+  }
+  if(path==='/robots.txt'||path==='/sitemap.xml'){
+   const content=path==='/robots.txt'?robots:sitemap();
+   response.writeHead(200,{'Content-Type':path==='/robots.txt'?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'no-cache'});response.end(request.method==='HEAD'?undefined:content);return;
   }
   const canonical=canonicalHref(path+requested.search);
   if(canonical!==path+requested.search){response.writeHead(308,{Location:canonical,'Cache-Control':'no-cache'});response.end();return;}
@@ -171,9 +177,9 @@ const server=createServer(async(request,response)=>{
   if(!target.startsWith(root+sep))fail(403,'Forbidden.');
   const info=await stat(target).catch(()=>null);
   if(!info?.isFile())fail(404,'File not found.');
-  if(artworkCDN&&extname(target)==='.html'&&!request.headers.range){
+  if(extname(target)==='.html'){
    // No configuration round trip or build-time secret is needed by the images.
-   const html=Buffer.from(readFileSync(target,'utf8').replace('</head>',`<meta name="sofacet-artwork-cdn" content="${artworkCDN}"></head>`));
+   const html=Buffer.from(renderSEO(readFileSync(target,'utf8'),path).replace('</head>',artworkCDN?`<meta name="sofacet-artwork-cdn" content="${artworkCDN}"></head>`:'</head>'));
    response.writeHead(relative==='404.html'?404:200,{'Content-Type':'text/html; charset=utf-8','Content-Length':html.length,'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
    response.end(request.method==='HEAD'?undefined:html);return;
   }
@@ -208,8 +214,8 @@ const server=createServer(async(request,response)=>{
   if(!(error instanceof ServiceError)||error.status>=500)serverTelemetry.capture(error,{source:'request',path,method:request.method,status:error instanceof ServiceError?error.status:500});
   if(!response.headersSent){
   const known=error instanceof ServiceError;
-  if(known&&error.status===404&&!path.startsWith('/api/')&&['GET','HEAD'].includes(request.method)&&(request.headers.accept||'').includes('text/html')){
-   const document=readFileSync(resolve(root,'404.html'));
+  if(known&&error.status===404&&!path.startsWith('/api/')&&['GET','HEAD'].includes(request.method)&&(!extname(path)||(request.headers.accept||'').includes('text/html'))){
+   const document=Buffer.from(renderSEO(readFileSync(resolve(root,'404.html'),'utf8'),'/404'));
    response.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Content-Length':document.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    response.end(request.method==='HEAD'?undefined:document);return;
   }

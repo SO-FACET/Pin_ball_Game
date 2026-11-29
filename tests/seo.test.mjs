@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pages,renderSEO,sitemap,robots} from '../seo.mjs';
+import {withRewardsSite} from './helpers/rewards-fixture.mjs';
+const decode=value=>value.replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<').replaceAll('&gt;','>');
+test('all workbook routes have unique, crawler-readable metadata, including query-string visits',async()=>{
+ await withRewardsSite(async({origin})=>{
+  for(const page of pages){
+   if(page.path==='/my-coins')continue;
+   const response=await fetch(origin+page.path+'?utm_source=test&nav=game',{redirect:'manual'});
+   assert.equal(response.status,page.path==='/404'?404:200,page.path);
+   const html=await response.text();
+   assert.equal((html.match(/<title>/g)||[]).length,1,page.path);
+   assert.equal(decode(/<title>(.*?)<\/title>/.exec(html)[1]),page.title);
+   for(const key of ['description','robots','og:title','og:description','og:url','og:image','twitter:title','twitter:description'])assert.equal((html.match(new RegExp('(?:name|property)="'+key+'"','g'))||[]).length,1,page.path+' '+key);
+   assert.ok(html.includes('href="'+page.canonical+'"'),page.path);
+   assert.ok(html.includes('lang="en-IN"'));
+   assert.ok(html.includes(page.index?'content="index, follow, max-image-preview:large"':'content="noindex, follow"'));
+   const image=/property="og:image" content="([^"]+)"/.exec(html)[1];
+   assert.equal((await fetch(origin+new URL(image).pathname)).status,200);
+  }
+  const guest=await fetch(origin+'/my-coins',{redirect:'manual'});
+  assert.equal(guest.status,302);assert.equal(guest.headers.get('location'),'/sign-in');
+  const missing=await fetch(origin+'/unknown-seo-page');assert.equal(missing.status,404);assert.match(await missing.text(),/Page not found/);
+  const xml=await (await fetch(origin+'/sitemap.xml')).text();assert.equal((xml.match(/<url>/g)||[]).length,8);
+  for(const page of pages)assert.equal(xml.includes('<loc>'+page.canonical+'</loc>'),page.index||page.path==='/contact');
+  const manifest=await (await fetch(origin+'/site.webmanifest')).json();assert.equal(manifest.name,'SO/ FACET');
+  for(const icon of manifest.icons)assert.equal((await fetch(origin+icon.src)).status,200);
+ });
+});
+test('structured data is homepage-only and contains no unavailable logo or Facebook placeholder',()=>{
+ const source=readFileSync(new URL('../entrance-3d.html',import.meta.url),'utf8');
+ const home=renderSEO(source,'/');
+ const data=JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)[1]);
+ assert.equal(data['@graph'][0]['@type'],'WebSite');assert.equal(data['@graph'][1]['@type'],'Organization');
+ assert.equal(data['@graph'][1].sameAs.length,4);assert.equal(data['@graph'][1].logo,undefined);
+ assert.doesNotMatch(renderSEO(source,'/about'),/application\/ld\+json/);
+ assert.doesNotMatch(robots,/Disallow/);assert.match(robots,/Sitemap: https:\/\/sofacet.com\/sitemap.xml/);
+ assert.doesNotMatch(sitemap(),/utm_|nav=/);
+});

@@ -7,29 +7,20 @@ import vm from 'node:vm';
 
 test('public URLs serve the existing documents, including direct refresh and HEAD',async()=>{
  await withRewardsSite(async({origin})=>{
-  for(const [route,document] of Object.entries(routeDocuments))for(const method of ['GET','HEAD']){
+  for(const [route,document] of Object.entries(routeDocuments).filter(([route])=>route!=='/my-coins'))for(const method of ['GET','HEAD']){
    const response=await fetch(origin+route,{method,redirect:'manual'});
    assert.equal(response.status,route==='/404'?404:200,route);
    assert.match(response.headers.get('content-type'),/text\/html/,route);
    assert.equal(response.headers.get('location'),null,route);
    if(method==='GET')assert.match(await response.text(),/<html/i,document);
   }
-  for(const [old,current] of [['/play.html','/game'],['/account.html?view=signin','/sign-in'],['/membership.html?from=score','/claim'],['/exit','/notify'],['/launch','/notify'],['/launch?nav=game','/notify?nav=game'],['/launching-soon.html','/notify'],['/membership.html?from=collective','/join'],['/faq.html','/how-coins-work'],['/terms/','/terms']]){
+  for(const [old,current] of [['/play.html','/game'],['/account.html?view=signin','/sign-in'],['/membership.html?from=score','/claim'],['/launching-soon.html','/notify'],['/membership.html?from=collective','/join'],['/faq.html','/how-coins-work'],['/terms/','/terms']]){
    const response=await fetch(origin+old,{redirect:'manual'});assert.equal(response.status,308,old);assert.equal(response.headers.get('location'),current);
   }
-  for(const [old,current] of [['/my-coins','/join'],['/my-coins?nav=game','/join?nav=game'],['/account.html','/join']]){
+  for(const [old,current] of [['/my-coins','/sign-in'],['/my-coins?nav=game','/sign-in?nav=game'],['/account.html','/sign-in']]){
    const response=await fetch(origin+old,{redirect:'manual'});assert.equal(response.status,302,old);assert.equal(response.headers.get('location'),current);
   }
   assert.equal((await fetch(origin+'/site-routes.js')).status,200);
- });
-});
-test('Launch URLs redirect guests and members to Notify',async()=>{
- await withRewardsSite(async({origin})=>{
-  for(const path of ['/launch','/launch?nav=game','/launching-soon.html'])for(const method of ['GET','HEAD'])for(const cookie of ['',`sofacet_pinball_player=${member}`]){
-   const response=await fetch(origin+path,{method,headers:cookie?{Cookie:cookie}:{},redirect:'manual'});
-   assert.equal(response.status,308);
-   assert.equal(response.headers.get('location'),canonicalHref(path));
-  }
  });
 });
 test('legacy fragments map to distinct screens and game history updates the outer address',t=>{
