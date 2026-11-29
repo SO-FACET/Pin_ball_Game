@@ -153,6 +153,10 @@ const server=createServer(async(request,response)=>{
   if(process.env.APP_ORIGIN==='https://sofacet.com'&&['GET','HEAD'].includes(request.method)&&/^(?:www\.sofacet\.com)(?::\d+)?$/i.test(request.headers.host||'')){
    response.writeHead(308,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
   }
+  // The former development custom domain is now an approved production alias.
+  if(['https://sofacet.com','https://shopsofacet.com'].includes(process.env.APP_ORIGIN)&&['GET','HEAD'].includes(request.method)&&/^shopsofacet\.com(?::\d+)?$/i.test(request.headers.host||'')){
+   response.writeHead(301,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
+  }
   path=decodeURIComponent(requested.pathname);
   // Source maps contain private source bodies and are never public assets.
   if(/\.map(?:\.(?:br|gz))?$/i.test(path))fail(404,'File not found.');

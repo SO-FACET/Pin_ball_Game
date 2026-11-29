@@ -43,7 +43,7 @@ test('launch aliases redirect safe requests to the primary domain with the path 
 
 test('the primary domain, Railway health checks and preview URLs never redirect to an alias',async()=>{
  await withDomainSite('https://sofacet.com',async request=>{
-  for(const host of ['shopsofacet.com','sofacet.com','facet-pinball-production.up.railway.app','127.0.0.1','www.sofacet.com.evil.test']){
+  for(const host of ['sofacet.com','facet-pinball-production.up.railway.app','127.0.0.1','www.sofacet.com.evil.test']){
    const page=await request(host,'/game');assert.equal(page.status,200);assert.equal(page.headers.location,undefined);
    const health=await request(host,'/health');assert.equal(health.status,200);assert.deepEqual(JSON.parse(health.body),{status:'ok'});
    const config=await request(host,'/api/media-config');assert.equal(config.status,200);assert.equal(config.headers.location,undefined);
@@ -54,7 +54,7 @@ test('the primary domain, Railway health checks and preview URLs never redirect 
 });
 
 test('launch redirects stay disabled until the new APP_ORIGIN is active',async()=>{
- for(const appOrigin of ['https://shopsofacet.com',''])await withDomainSite(appOrigin,async request=>{
+ for(const appOrigin of [''])await withDomainSite(appOrigin,async request=>{
   for(const host of ['shopsofacet.com','www.sofacet.com']){
    const page=await request(host,'/game');assert.equal(page.status,200);assert.equal(page.headers.location,undefined);
   }
@@ -76,5 +76,16 @@ test('domain redirects do not broaden POST origins or forward unsafe requests',a
   assert.match(JSON.parse(accepted.body).message,/full name/i);
   const unsupported=await request('www.sofacet.com','/game',{method:'DELETE'});
   assert.equal(unsupported.status,405);assert.equal(unsupported.headers.location,undefined);
+ });
+});
+
+ test('shop custom domain redirects on the development service while its Railway hostname stays available',async()=>{
+ await withDomainSite('https://shopsofacet.com',async request=>{
+  for(const method of ['GET','HEAD']){
+   const response=await request('shopsofacet.com','/launch?utm_source=example',{method});
+   assert.equal(response.status,301);assert.equal(response.headers.location,'https://sofacet.com/launch?utm_source=example');
+  }
+  const preview=await request('pinballgame-production.up.railway.app','/game');assert.equal(preview.status,200);
+  const health=await request('pinballgame-production.up.railway.app','/health');assert.equal(health.status,200);
  });
 });
