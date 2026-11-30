@@ -193,7 +193,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
       return {existingMember:existingMember.current};
     }
     const profile=claimFirst?registrationDetails({name:details.name,phone:values.mobile,country:values.dialCode,email:values.email,terms:values.terms,updates:values.updates}):details;
-    const response=await request('/api/membership',registrationPayload({...profile,phoneNumber},token,pendingRef.current?.gameId),signal);
+    const response=await confirmedReward(await request('/api/membership',registrationPayload({...profile,phoneNumber},token,pendingRef.current?.gameId),signal),signal);
     if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/ COINS have not been confirmed as saved. Please try again.');
     await complete(response);
   });

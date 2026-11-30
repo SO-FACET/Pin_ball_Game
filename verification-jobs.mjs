@@ -36,6 +36,7 @@ export function createVerificationJobs({dir,getStore,commit,verify,onVerified=as
   if(scheduled.has(id))return;
   if(scheduled.size>=50)throw new ServiceError(503,'Verification is busy. Please retry shortly.');
   const file=join(directory,id+'.json');
+  if(existsSync(file)&&JSON.parse(readFileSync(file,'utf8')).hash!==hash)throw new ServiceError(409,'This game was submitted with different controls.');
   if(!existsSync(file)){writeFileSync(file+'.tmp',JSON.stringify({inputs,hash}),{mode:0o600});renameSync(file+'.tmp',file)}
   commit(()=>{game.submittedHash=hash;game.verification={state:'queued',updatedAt:Date.now()}});schedule(id);
  }

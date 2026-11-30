@@ -121,7 +121,7 @@ async function api(request,response,path){
   fail(410,'Please use the membership form and verify your phone before saving your profile.');
  }
  if(path==='/api/games/start'&&request.method==='POST'){
-  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000&&!game.submittedHash)delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
+  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000&&(!game.submittedHash||game.verified))delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
  }
  const match=/^\/api\/games\/([a-f0-9-]{36})\/finish$/.exec(path);
  if(match&&request.method==='GET'){
