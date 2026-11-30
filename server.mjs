@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {normalisePhone} from './membership-source/src/phone.js';
 import {ServiceError,rewardsLeaderboard,awardPoints} from './rewards.mjs';
 import {validateInputs,verifyGame} from './verify-game.mjs';
+import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
 import {leaderboardName} from './game-source/src/player-copy.ts';
@@ -54,8 +55,17 @@ function gameBoard(id){
  const index=ranked.findIndex(([key])=>key===id);
  return {mode:'game',saved:!!store.players[id]?.profile,entries:ranked.slice(0,100).map(entry),me:index<0?null:entry(ranked[index],index)};
 }
-const inflight=new Map();
+
 const membershipApi=createMembershipApi({getStore:()=>store,commit,phone,publicPlayer});
+const verificationJobs=createVerificationJobs({dir,getStore:()=>store,commit,verify:verifyGame,onVerified:async gameId=>{
+ const game=store.games[gameId];if(game.rewardRequestedCustomer)await membershipApi('/api/membership/rewards',{gameId},game.player);
+}});
+verificationJobs.resume();
+function verificationResult(game,id){
+ if(game.verified)return {saved:true,verified:true,score:game.score,best_score:store.players[id].best};
+ if(game.verification?.state==='failed')throw new ServiceError(game.verification.retryable?503:400,game.verification.message);
+ return {saved:false,verified:false,pending:true,message:'Your submitted game is being verified. Please keep this page open.'};
+}
 async function api(request,response,path){
  rateLimit(request);
  if(path==='/api/internal/rewards/award'&&request.method==='POST'){trusted(request);const data=await body(request);return json(response,200,await awardPoints(data))}
@@ -111,25 +121,23 @@ async function api(request,response,path){
   fail(410,'Please use the membership form and verify your phone before saving your profile.');
  }
  if(path==='/api/games/start'&&request.method==='POST'){
-  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000)delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
+  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000&&!game.submittedHash)delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
  }
  const match=/^\/api\/games\/([a-f0-9-]{36})\/finish$/.exec(path);
+ if(match&&request.method==='GET'){
+  const game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found.');
+  return json(response,game.verified?200:202,verificationResult(game,id));
+ }
  if(match&&request.method==='POST'){
   const data=await body(request,2*1024*1024),game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found. Please play again.');
   if(!data||typeof data!=='object'||Object.keys(data).some(key=>!['version','inputs'].includes(key)))fail(400,'Submit gameplay controls only. The server calculates the score.');
   if(game.version!==REPLAY_VERSION||data.version!==REPLAY_VERSION||!Number.isInteger(game.seed))fail(409,'The game version changed. Please refresh and play again.');
-  if(Date.now()-game.startedAt>86400000)fail(410,'This game session expired. Please play again.');
+  if(Date.now()-game.startedAt>86400000&&!game.submittedHash)fail(410,'This game session expired. Please play again.');
   const ticks=validateInputs(data.inputs),hash=createHash('sha256').update(JSON.stringify(data.inputs)).digest('hex');
-  const result=()=>({saved:true,verified:true,score:store.games[match[1]].score,best_score:store.players[id].best});
-  if(game.verified){if(game.replayHash!==hash)fail(409,'This game has already been verified with different controls.');return json(response,200,{...result(),replayed:true})}
+  if(game.verified){if(game.replayHash!==hash)fail(409,'This game has already been verified with different controls.');return json(response,200,{...verificationResult(game,id),replayed:true})}
   if(ticks/120>(Date.now()-game.startedAt)/1000+2)fail(400,'The submitted gameplay runs faster than the elapsed game time.');
-  const pending=inflight.get(match[1]);if(pending&&pending.hash!==hash)fail(409,'This game is already being verified with different controls.');
-  if(pending){await pending.promise;return json(response,200,{...result(),replayed:true})}
-  const promise=verifyGame(game.seed,data.inputs).then(verified=>{
-   if(!Number.isSafeInteger(verified.score)||verified.score<0)fail(400,'The verified score is invalid. Please play again.');
-   commit(()=>{const currentGame=store.games[match[1]],currentPlayer=store.players[id];if(!currentGame||!currentPlayer)fail(410,'This game session expired. Please play again.');currentGame.score=verified.score;currentGame.verified=true;currentGame.replayHash=hash;currentGame.finishedAt=Date.now();if(!currentPlayer.bestVerified||verified.score>currentPlayer.best){currentPlayer.best=verified.score;currentPlayer.bestAt=currentGame.finishedAt;currentPlayer.bestVerified=true}});
-  });
-  inflight.set(match[1],{hash,promise});try{await promise;return json(response,200,{...result(),replayed:false})}finally{inflight.delete(match[1])}
+  verificationJobs.submit(match[1],data.inputs,hash);
+  return json(response,202,{pending:true,verified:false,saved:false,message:'Your game has been submitted for verification.'});
  }
  if((path==='/api/leaderboard'||path==='/api/rewards/leaderboard')&&request.method==='GET'){
   if(path==='/api/rewards/leaderboard'||process.env.LEADERBOARD_MODE==='rewards'){

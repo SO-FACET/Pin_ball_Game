@@ -186,3 +186,14 @@ test('concurrent verification only exchanges a code once and grants no access un
  resolveVerification({verified:true,token:'private-jwt',customer_id:'cus_test',expiresAt:Date.now()+1800000});
  assert.equal((await pending).verified,true);assert.equal(verifies,1);
 });
+
+test('registration persists while a submitted replay is pending; only verified scores credit once',async()=>{
+ const f=setup(),verificationToken=await verified(f);
+ f.store.games[gameId].verified=false;f.store.games[gameId].submittedHash='retained-replay';
+ const result=await f.api('/api/membership',{...valid,verificationToken},'one');
+ assert.equal(result.verificationPending,true);assert.equal(result.pointsSaved,false);assert.equal(result.player.member,true);assert.equal(f.calls.length,0);
+ assert.equal((await f.api('/api/membership/rewards',{gameId},'one')).verificationPending,true);assert.equal(f.calls.length,0);
+ f.store.games[gameId].verified=true;
+ assert.equal((await f.api('/api/membership/rewards',{gameId},'one')).pointsSaved,true);
+ await f.api('/api/membership/rewards',{gameId},'one');assert.equal(f.calls.length,1);
+});

@@ -150,6 +150,13 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       if (Object.keys(data).some(key => key !== 'gameId') || typeof data.gameId !== 'string' || !uuid.test(data.gameId)) fail(400, 'Submit the completed game ID only.');
       const profile = getStore().players[id]?.profile;
       if (typeof profile?.customerId !== 'string' || !profile.customerId || typeof profile.phone !== 'string') fail(401, 'Please complete your membership first.');
+      session(id,profile.customerId,phone(profile.phone));
+      const game=getStore().games[data.gameId];
+      if(game?.player===id&&!game.verified&&game.submittedHash){
+        if(game.rewardRequestedCustomer&&game.rewardRequestedCustomer!==profile.customerId)fail(409,'This game belongs to another membership.');
+        commit(()=>{game.rewardRequestedCustomer=profile.customerId});
+        return {success:true,pointsSaved:false,verificationPending:true,gameId:data.gameId};
+      }
       return { success: true, ...await saveReward(profile.customerId, phone(profile.phone), data.gameId, id) };
     }
     if (!configured()) fail(503, 'Phone verification is not connected yet. Your SO/ COINS have not been saved. Please try again later.');
@@ -242,7 +249,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       if (data.gameId !== undefined) {
         if (typeof data.gameId !== 'string' || !uuid.test(data.gameId)) fail(400, 'This game session is invalid.');
         const game = getStore().games[data.gameId];
-        if (!game || game.player !== id || !game.verified) fail(409, 'Your score is still being verified. Please try again.');
+        if (!game || game.player !== id || (!game.verified&&!game.submittedHash)) fail(409, 'Your score has not been submitted for verification. Please return to the game and retry.');
       }
       if (proof.name !== details.name || proof.dob !== data.dateOfBirth) fail(400, 'Your details changed. Please request a new verification code.');
       const customer = session(id, proof.customerId, normalized);
@@ -250,6 +257,12 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       const remote = await remoteProfile(id, customer, registrationProfile({ ...details, email: data.email.trim(), marketingConsent: data.marketingConsent }, policy));
       if (!remote.profile_complete) fail(503, 'Your profile has not been confirmed as saved. Please try again.');
       cachedProfile(id, remote);
+      const pendingGame=data.gameId&&getStore().games[data.gameId];
+      if(pendingGame&&!pendingGame.verified){
+        if(pendingGame.rewardRequestedCustomer&&pendingGame.rewardRequestedCustomer!==customer.customer_id)fail(409,'This game belongs to another membership.');
+        commit(()=>{pendingGame.rewardRequestedCustomer=customer.customer_id});
+        return {success:true,player:publicPlayer(getStore().players[id]),pointsSaved:false,verificationPending:true,gameId:data.gameId};
+      }
       const reward = data.gameId ? await saveReward(customer.customer_id, normalized, data.gameId, id) : { pointsSaved: false, savedPoints: 0, bestPoints: 0, remainingPoints: 0 };
       return { success: true, player: publicPlayer(getStore().players[id]), ...reward };
     }
