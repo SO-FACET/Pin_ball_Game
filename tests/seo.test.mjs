@@ -11,6 +11,14 @@ test('all workbook routes have unique, crawler-readable metadata, including quer
    const response=await fetch(origin+page.path+'?utm_source=test&nav=game',{redirect:'manual'});
    assert.equal(response.status,page.path==='/404'?404:200,page.path);
    const html=await response.text();
+   if(page.path==='/'){
+    const headings=[...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)];
+    assert.equal(headings.length,1,'the homepage has one primary heading before JavaScript runs');
+    const heading=headings[0][1].replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+    assert.match(heading,/SO\/ FACET.*LAB-GROWN DIAMONDS/i);
+    const base=html.indexOf('<base ');
+    assert.ok(base>=0&&base<html.indexOf('<link')&&base<html.indexOf('<script'),'the base precedes every resource');
+   }
    assert.equal((html.match(/<title>/g)||[]).length,1,page.path);
    assert.equal(decode(/<title>(.*?)<\/title>/.exec(html)[1]),page.title);
    for(const key of ['description','robots','og:title','og:description','og:url','og:image','twitter:title','twitter:description'])assert.equal((html.match(new RegExp('(?:name|property)="'+key+'"','g'))||[]).length,1,page.path+' '+key);

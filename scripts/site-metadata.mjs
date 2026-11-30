@@ -1,12 +1,19 @@
 const title="SO/ FACET. What's yours?";
 const description='Play pinball, score SO/ COINS, and save them for SO/ FACET lab-grown diamond jewellery.';
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+// Resource URLs must resolve against the base before shared scripts or links run.
+export const documentHeadStart=/<head\b[^>]*>(?:\s*<meta\b[^>]*charset[^>]*>)?(?:\s*<base\b[^>]*>)?/i;
 export function withSiteMetadata(html,origin=process.env.SITE_URL||process.env.APP_ORIGIN||'https://sofacet.com'){
  let base='';
  if(origin){const url=new URL(origin);if(!['https:','http:'].includes(url.protocol))throw Error('The public site URL must use HTTPS or HTTP.');base=url.origin}
  html=String(html).replace(/<!-- site-metadata -->[\s\S]*?<!-- \/site-metadata -->/g,'').replace(/<link\b(?=[^>]*\brel=["'](?:icon|apple-touch-icon)["'])[^>]*>/gi,'').replace(/<meta\b(?=[^>]*(?:property|name)=["'](?:og:|twitter:)[^"']*["'])[^>]*>/gi,'');
  const image=escape(base+'/assets/sofacet-share-20261116-v3.jpg');
- return html.replace(/<head\b[^>]*>(?:\s*<meta\b[^>]*charset[^>]*>)?/i,head=>`${head}<!-- site-metadata -->
+ html=html.replace(/(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i,(_,head,content,end)=>{
+  const charset=content.match(/<meta\b[^>]*charset[^>]*>/i)?.[0]||'';
+  const baseTag=content.match(/<base\b[^>]*>/i)?.[0]||'';
+  return head+charset+baseTag+content.replace(charset,'').replace(baseTag,'')+end;
+ });
+ return html.replace(documentHeadStart,head=>`${head}<!-- site-metadata -->
 <link rel="icon" href="/assets/sofacet-favicon-32.png?v=134f3ac4" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/sofacet-touch-icon.png?v=f5ecd063" sizes="180x180">
 <meta property="og:type" content="website">

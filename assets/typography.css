@@ -94,7 +94,7 @@ label:not(:where(.design-rewards *,.design-claim *,.design-account *,.design-lau
 /* The small green journey lines are supporting labels, not display headings. */
 #story-copy .story-line :is(h1,h2){font-family:var(--font-heading);font-weight:600;font-style:normal;text-transform:uppercase;letter-spacing:.035em}
 #story-copy .story-finale h2{text-transform:none}
-#story-copy .story-line p{font-family:var(--font-body);font-weight:400}
+#story-copy .story-line :is(p,.opening-tagline){font-family:var(--font-body);font-weight:400}
 .launch-copy h1 em{font-family:inherit;font-weight:600;font-style:normal}
 
 /* Keep the new number face and its unit together without a large inherited line box. */
@@ -220,8 +220,8 @@ label:not(:where(.design-rewards *,.design-claim *,.design-account *,.design-lau
 
 @media (max-width: 600px) {
   :root #game-header .site-nav .skip-game { font-size: 13px; }
-  #story-copy .story-opening p { font-weight: 600; }
-  #story-copy :is(.story-opening p, .story-outside h2) { text-shadow: 0 2px 3px #080315b8, 0 0 12px #08031580; }
+  #story-copy .story-opening .opening-tagline { font-weight: 600; }
+  #story-copy :is(.story-opening .opening-tagline, .story-outside h2) { text-shadow: 0 2px 3px #080315b8, 0 0 12px #08031580; }
 }
 
 @media (max-width: 600px) and (orientation: portrait) {

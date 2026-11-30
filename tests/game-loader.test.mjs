@@ -121,9 +121,18 @@ test('all generated shells contain the approved React card artwork and replace t
  assert.equal((withGameLoader(shell,{game:true,entry:'./assets/game.js'}).match(/id="game-loading-screen"/g)||[]).length,1);
  for(const file of ['index.html','play.html','about.html','account.html','faq.html','membership.html','privacy.html','terms.html','launching-soon.html','first-cuts-confirmation.html','entrance-3d.html','notify.html','404.html']){
   const html=readFileSync(new URL('../'+file,import.meta.url),'utf8'),markup=html.match(/<!-- game-loader-body -->([\s\S]*?)<!-- \/game-loader-body -->/)?.[1];assert.match(markup,/game-loader-cards-root/,file);assert.doesNotMatch(markup,/<canvas|id="loading-statement"/,file);
+  assert.doesNotMatch(markup,/<h[1-6]\b/i,`${file} loader does not introduce page headings`);
   assert.equal((html.match(/id="page-loader-css"/g)||[]).length,1,`${file} has one initial CSS loader`);
   assert.equal((html.match(/id="game-loader-critical"/g)||[]).length,1,`${file} has one game loader stylesheet`);
  }
+});
+test('shared shell injection keeps charset and base ahead of resource links and scripts',()=>{
+ const input='<html><head><script src="/ready.js"></script><link rel="stylesheet" href="./style.css"><base href="/"><meta charset="utf-8"></head><body></body></html>';
+ const shell=withGameLoader(withGameLoader(input));
+ const charset=shell.indexOf('<meta charset="utf-8">'),base=shell.indexOf('<base href="/">');
+ assert.ok(charset<base&&base<shell.indexOf('<script')&&base<shell.indexOf('<link'));
+ assert.equal((shell.match(/<base\b/g)||[]).length,1);
+ assert.equal((shell.match(/<meta charset=/g)||[]).length,1);
 });
 test('handoff waits for both the table and the three cards, in either order',async()=>{
  for(const reduced of [false,true]){

@@ -13,7 +13,7 @@ export async function createLandingCopy({welcome:showWelcome=true}={}) {
   const root = document.querySelector('#story-copy');
   // The existing copy and frame attributes remain the editable source for this array.
   const headlines = [...root.querySelectorAll('.story-line')].map(element => ({
-    element, heading: element.querySelector('h1,h2'), detail: element.querySelector('p'),
+    element, heading: element.querySelector('h1,h2'), detail: element.querySelector('.opening-tagline,p'),
     from: Number(element.dataset.from), until: Number(element.dataset.until ?? Infinity),
   }));
   const timelines = new Map();
@@ -48,7 +48,7 @@ export async function createLandingCopy({welcome:showWelcome=true}={}) {
         if(opening&&!showWelcome)continue;
         const revealRate = opening ? .9 : 1;
         const handoffDelay = section === headlines[1].element ? .28 : 0;
-        const parts = heading.children.length ? [...heading.children] : [heading];
+        const parts = heading.children.length ? [...heading.children].filter(element => element !== detail) : [heading];
         const label = heading.getAttribute('aria-label');
         heading.setAttribute('aria-label', heading.textContent.replace(/\s+/g, ' ').trim());
         context.add(() => () => label === null ? heading.removeAttribute('aria-label') : heading.setAttribute('aria-label', label));
