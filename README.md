@@ -449,3 +449,7 @@ Search Console Domain-property verification and sitemap submission require an
 account with access and, if not already verified, its DNS verification record.
 Do not add a guessed verification value. Run `node --test tests/seo.test.mjs
  tests/page-routing.test.mjs tests/domain-routing.test.mjs` with Node 26.
+
+The preferred Google site name is exactly **SO/ FACET**. Slashless and title-case
+alternateName suggestions were removed on November 30, 2026. Google chooses its
+search display automatically; request a homepage recrawl through Search Console.

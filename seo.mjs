@@ -16,7 +16,7 @@ export function renderSEO(html,path){
  if(path==='/'){
   const organization={'@type':'Organization','@id':origin+'/#organization',name:'SO/ FACET',url:origin+'/',email:'hello@sofacet.com',description:'SO/ FACET is a lab-grown diamond jewellery house from India.',sameAs:['https://www.instagram.com/so.facet','https://www.linkedin.com/company/so-facet/','https://x.com/so_facet','https://www.youtube.com/@so_facet','https://www.facebook.com/people/SoFacet/61588252381812/']};
   if(existsSync(new URL('logo-512.png',root)))organization.logo={'@type':'ImageObject',url:origin+'/logo-512.png',width:512,height:512};
-  tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'SO/ FACET',alternateName:['SO FACET','SOFACET','So Facet'],inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}},organization]}).replaceAll('<','\\u003c')+'</script>');
+  tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'SO/ FACET',inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}},organization]}).replaceAll('<','\\u003c')+'</script>');
  }
  return html.replace(/<html\b[^>]*>/i,tag=>tag.replace(/\s+lang=(?:"[^"]*"|'[^']*')/i,'').replace('>',' lang="en-IN">'))
   .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')

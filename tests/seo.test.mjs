@@ -33,7 +33,9 @@ test('structured data is homepage-only and contains no unavailable logo or Faceb
  const source=readFileSync(new URL('../entrance-3d.html',import.meta.url),'utf8');
  const home=renderSEO(source,'/');
  const data=JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(home)[1]);
- assert.equal(data['@graph'][0]['@type'],'WebSite');assert.equal(data['@graph'][1]['@type'],'Organization');
+ assert.equal(data['@graph'][0]['@type'],'WebSite');
+ assert.equal(data['@graph'][0].name,'SO/ FACET');
+ assert.equal(data['@graph'][0].alternateName,undefined);assert.equal(data['@graph'][1]['@type'],'Organization');
  assert.equal(data['@graph'][1].sameAs.length,5);assert.equal(data['@graph'][1].logo,undefined);
  assert.ok(data['@graph'][1].sameAs.includes('https://www.facebook.com/people/SoFacet/61588252381812/'));
  assert.ok(data['@graph'][1].sameAs.every(url=>!url.includes('/share/')&&!url.includes('?')));
