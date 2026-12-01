@@ -83,7 +83,10 @@ let resumeAfterMembership=false,resumeAfterLeaderboard=false;
 let membership:ReturnType<typeof connectMembership>|undefined;
 function saveCoins(pending?:CompletedGameResult,verify=false,opener?:HTMLElement){
  if(pending)track('reward_save_started',{method:'button'});
- if(membership?.isMember()&&!verify){window.top!.location.assign('/sign-in');return}
+ if(membership?.isMember()&&!verify){
+  if(pending)showLeaderboard();else window.top!.location.assign('/sign-in');
+  return;
+ }
  void membership?.open(opener,pending,verify);
 }
 const rewards=connectPostGameRewards((result,opener)=>saveCoins(result,false,opener),()=>$('start').click(),showLeaderboard);

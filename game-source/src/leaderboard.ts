@@ -1,3 +1,4 @@
+import {waitForVerification} from '../../shared/game-verification.js';
 import {setBrandText} from '../../shared/brand-text.ts';
 import {MAX_GAME_TICKS,MAX_INPUT_RUNS,REPLAY_VERSION,packInput} from './simulation.ts';
 import type {InputRun} from './simulation';
@@ -57,6 +58,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
  type Run={id?:string;seed?:number;inputs:InputRun[];ticks:number;ended:boolean;submitted:boolean;previousBest?:number|null;score?:number;rewardSaved?:boolean;error?:string;submission?:Promise<void>;analyticsContext?:{run_sequence?:number}};
  let player:Player|null=null,run:Run={inputs:[],ticks:0,ended:false,submitted:false},revision=0,playerRevision=0;
  const refreshPlayer=async()=>{const current=++playerRevision;try{const next=await request<Player>('/api/player');if(typeof next.member!=='boolean')throw Error('Invalid player');if(current!==playerRevision)return;player=next;onBest(player.best_score);onPlayer(player)}catch{if(current===playerRevision){player=null;onPlayer(null)}}};
+ try{const pending=JSON.parse(sessionStorage.getItem('sofacet-pending-replay')||'null');if(pending?.version===REPLAY_VERSION&&typeof pending.id==='string'&&Array.isArray(pending.inputs))run={id:pending.id,inputs:pending.inputs,ticks:0,ended:true,submitted:false}}catch{}
  const ready=refreshPlayer();
  function close(){revision++;dialog.close();setScreenRoute('/game');onClose()}
  document.getElementById('leaderboard-close')!.onclick=close;
@@ -76,7 +78,12 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
  async function submit(target:Run){
   if(target.submitted)return;
   if(target.error||!target.id)throw new Error(target.error||'This game could not connect for verification. Please play again with a connection.');
-  target.submission??=request<{score:number;best_score:number}>('/api/games/'+target.id+'/finish',{version:REPLAY_VERSION,inputs:target.inputs},75000).then(result=>{
+  try{sessionStorage.setItem('sofacet-pending-replay',JSON.stringify({id:target.id,inputs:target.inputs,version:REPLAY_VERSION}))}catch{}
+  target.submission??=request<{score?:number;best_score?:number;pending?:boolean}>('/api/games/'+target.id+'/finish',{version:REPLAY_VERSION,inputs:target.inputs},15000).then(async result=>{
+   if(result.pending)result=await waitForVerification(target.id!,{request,onPending:(message:string)=>{if(target===run)status.textContent=message}});
+   const verified=result as {score:number;best_score:number};
+   return verified;
+  }).then(result=>{try{const saved=JSON.parse(sessionStorage.getItem('sofacet-pending-replay')||'null');if(saved?.id===target.id)sessionStorage.removeItem('sofacet-pending-replay')}catch{}
    if(!Number.isSafeInteger(result.score)||result.score<0||!Number.isSafeInteger(result.best_score)||result.best_score<result.score)throw Error('Your score could not be verified. Please try again.');
    target.submitted=true;target.score=result.score;track('score_verified',{...target.analyticsContext,points:result.score,best_points:result.best_score});onBest(result.best_score);if(target===run){document.getElementById('leaderboard-save')!.hidden=result.score<10;if(player)player={...player,best_score:result.best_score};summary.textContent='This run: '+formatPoints(result.score);window.dispatchEvent(new Event('sofacet:leaderboard-updated'));onVerified(result.score,result.best_score)}
   }).catch(error=>{target.submission=undefined;throw error});

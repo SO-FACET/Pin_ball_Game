@@ -1,3 +1,4 @@
+import {waitForVerification} from '../shared/game-verification.js';
 import React,{useEffect,useRef,useState} from 'react';
 import AccountPage from './AccountPage.jsx';
 import ClaimPage from './ClaimPage.jsx';
@@ -120,6 +121,13 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     setResendAt(Date.now()+Math.max(60,sent.resendAfter||60)*1000);
     const message='Code sent by '+(sent.deliveryChannel==='whatsapp'?'WhatsApp':'SMS')+'. Enter it to continue.';setStatus(message);return {message};
   }
+  async function confirmedReward(value,signal){
+    if(!value.verificationPending)return value;
+    setStatus('Your account is saved. Your submitted game is being verified; SO/ COINS are pending.');
+    await waitForVerification(value.gameId,{signal,request:path=>request(path,undefined,signal),onPending:message=>setStatus(message)});
+    const reward=await request('/api/membership/rewards',{gameId:value.gameId},signal);
+    return {...value,...reward};
+  }
   async function complete(value) {
     if(value.player?.member!==true)throw Error('Your account could not be confirmed.');
     const score=value.pointsSaved?value.savedPoints:pendingRef.current?.points??value.player.best_score??value.savedPoints;
@@ -143,7 +151,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/ COINS.');
     let token=proof.current;
     if(!token){const verified=await request('/api/membership/otp/verify',{phoneNumber:profile.phoneNumber,otp:values.otp,challengeId:challenge.id},signal);if(verified.verified!==true||typeof verified.verificationToken!=='string')throw Error('Your code could not be verified.');token=verified.verificationToken;proof.current=token;}
-    const response=await request('/api/membership',registrationPayload(profile,token,pendingRef.current?.gameId),signal);
+    const response=await confirmedReward(await request('/api/membership',registrationPayload(profile,token,pendingRef.current?.gameId),signal),signal);
     if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/ COINS have not been confirmed as saved. Please try again.');
     await complete(response);
   });
@@ -164,7 +172,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     if(!/^\d{6}$/.test(values.otp||''))throw Error('Enter the six-digit code.');
     if(!proof.current){if(Date.now()>=challenge.expiresAt)throw Error('This code expired. Please request another code.');const response=await request('/api/account/otp/verify',{phoneNumber,otp:values.otp,challengeId:challenge.id},signal);if(response.verified!==true)throw Error('Your code could not be verified.');proof.current='signed-in';}
     const player=await request('/api/player',undefined,signal);
-    const reward=pendingRef.current?await request('/api/membership/rewards',{gameId:pendingRef.current.gameId},signal):{pointsSaved:false,savedPoints:0,remainingPoints:0};
+    const reward=pendingRef.current?await confirmedReward(await request('/api/membership/rewards',{gameId:pendingRef.current.gameId},signal),signal):{pointsSaved:false,savedPoints:0,remainingPoints:0};
     if(pendingRef.current&&reward.pointsSaved!==true)throw Error('Your SO/ COINS have not been confirmed as saved.');
     await complete({...reward,player});
   });
@@ -179,13 +187,13 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     if(values.verifyOnly){
       if(existingMember.current){
         const player=await request('/api/player',undefined,signal);
-        const reward=pendingRef.current?await request('/api/membership/rewards',{gameId:pendingRef.current.gameId},signal):{pointsSaved:false,savedPoints:0};
+        const reward=pendingRef.current?await confirmedReward(await request('/api/membership/rewards',{gameId:pendingRef.current.gameId},signal),signal):{pointsSaved:false,savedPoints:0};
         await complete({...reward,player});
       }
       return {existingMember:existingMember.current};
     }
     const profile=claimFirst?registrationDetails({name:details.name,phone:values.mobile,country:values.dialCode,email:values.email,terms:values.terms,updates:values.updates}):details;
-    const response=await request('/api/membership',registrationPayload({...profile,phoneNumber},token,pendingRef.current?.gameId),signal);
+    const response=await confirmedReward(await request('/api/membership',registrationPayload({...profile,phoneNumber},token,pendingRef.current?.gameId),signal),signal);
     if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/ COINS have not been confirmed as saved. Please try again.');
     await complete(response);
   });
