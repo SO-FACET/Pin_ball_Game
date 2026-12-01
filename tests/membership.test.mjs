@@ -197,3 +197,37 @@ test('registration persists while a submitted replay is pending; only verified s
  assert.equal((await f.api('/api/membership/rewards',{gameId},'one')).pointsSaved,true);
  await f.api('/api/membership/rewards',{gameId},'one');assert.equal(f.calls.length,1);
 });
+
+test('recovery checks the approved customer and amount and shares the normal idempotent reward ledger', async () => {
+ const f=setup(), proof=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken:proof},'one');
+ f.store.players.one.best=4100;
+ f.store.players.one.bestVerified=true;
+ const target={customerId:'cus_test',score:4100,maxCredit:90};
+ const credits=[];
+ let loseResponse=true;
+ const credit=async award=>{
+  credits.push(award);
+  const replayed=f.credited.has(award.eventId);
+  if(!replayed)f.credited.set(award.eventId,award.points);
+  if(loseResponse){loseResponse=false;throw new ServiceError(503,'simulated timeout');}
+  return {balance:[...f.credited.values()].reduce((a,b)=>a+b,0),replayed};
+ };
+ assert.equal((await f.api.recoverReward({...target,customerId:'cus_other'},credit,true)).status,'unverified_account_best');
+ assert.equal((await f.api.recoverReward({...target,score:4101},credit,true)).status,'unverified_account_best');
+ assert.equal((await f.api.recoverReward({...target,maxCredit:89},credit,true)).status,'ledger_needs_review');
+ assert.equal((await f.api.recoverReward(target,credit,true)).credit,90);
+ assert.equal(f.store.rewardAccounts.cus_test.bestScore,3205);
+ assert.equal(credits.length,0);
+ await assert.rejects(f.api.recoverReward(target,credit,false),status(503));
+ assert.equal(f.store.rewardAccounts.cus_test.pending.eventId,'best:cus_test:410');
+ const recovered=await f.api.recoverReward(target,credit,false);
+ assert.equal(recovered.savedBest,4100);
+ assert.equal(recovered.newCredit,0);
+ assert.equal(recovered.creditedUnits,410);
+ assert.deepEqual(credits[0],credits[1]);
+ assert.equal((await f.api.recoverReward(target,credit,false)).status,'already_credited');
+ await f.api('/api/membership/rewards',{gameId:otherGame},'one');
+ assert.equal(f.calls.length,1);
+ assert.equal(f.credited.size,2);
+});

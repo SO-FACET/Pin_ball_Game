@@ -10,6 +10,7 @@ import {validateInputs,verifyGame} from './verify-game.mjs';
 import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
+import {startRewardRecovery} from './reward-recovery.mjs';
 import {leaderboardName} from './game-source/src/player-copy.ts';
 import {routeDocuments,canonicalHref} from './site-routes.js';
 import {renderSEO,sitemap,robots} from './seo.mjs';
@@ -57,6 +58,7 @@ function gameBoard(id){
 }
 
 const membershipApi=createMembershipApi({getStore:()=>store,commit,phone,publicPlayer});
+startRewardRecovery(dir,membershipApi.recoverReward);
 const verificationJobs=createVerificationJobs({dir,getStore:()=>store,commit,verify:verifyGame,onVerified:async gameId=>{
  const game=store.games[gameId];if(game.rewardRequestedCustomer)await membershipApi('/api/membership/rewards',{gameId},game.player);
 }});
