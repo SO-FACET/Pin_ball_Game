@@ -12,6 +12,7 @@ import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
 import {startRewardRecovery} from './reward-recovery.mjs';
 import {leaderboardName} from './game-source/src/player-copy.ts';
+import {gameLeaderboard,playerBest} from './game-leaderboard.mjs';
 import {routeDocuments,canonicalHref} from './site-routes.js';
 import {renderSEO,sitemap,robots} from './seo.mjs';
 import {normaliseArtworkCDNBase} from './shared/artwork-assets.js';
@@ -34,7 +35,7 @@ function commit(change){const previous=structuredClone(store);try{change();write
 function fail(status,message){throw new ServiceError(status,message)}
 function json(response,status,data){response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});response.end(JSON.stringify(data))}
 async function body(request,limit=8192){let data='';for await(const chunk of request){data+=chunk;if(Buffer.byteLength(data)>limit)fail(413,'The request is too large.')}try{return JSON.parse(data||'{}')}catch{fail(400,'Please send valid JSON.')}}
-const publicPlayer=p=>({display_name:p.name,member:!!p.profile,best_score:p.bestVerified?p.best:null});
+const publicPlayer=p=>({display_name:p.name,member:!!p.profile,best_score:playerBest(store,p)});
 const playerId=request=>/(?:^|;\s*)sofacet_pinball_player=([a-f0-9]{64})(?:;|$)/.exec(request.headers.cookie||'')?.[1];
 function player(request,response){
  const id=playerId(request);
@@ -50,12 +51,7 @@ const requests=new Map();
 function rateLimit(request){const now=Date.now(),key=request.socket.remoteAddress;for(const [ip,bucket] of requests)if(now>bucket.until)requests.delete(ip);const bucket=requests.get(key)||{count:0,until:now+60000};bucket.count++;requests.set(key,bucket);if(bucket.count>120)fail(429,'Too many requests. Please wait a minute and try again.')}
 function sameOrigin(request){const expected=process.env.APP_ORIGIN||'http://'+request.headers.host;const shopPreview=process.env.APP_ORIGIN==='https://sofacet.com'&&request.headers.host==='shopsofacet.com'&&request.headers.origin==='https://shopsofacet.com';if(request.headers.origin!==expected&&!shopPreview)fail(403,'Please submit this request from the game.');if(!request.headers['content-type']?.startsWith('application/json'))fail(415,'Please send JSON.');}
 function trusted(request){const secret=process.env.REWARDS_ADMIN_SECRET;if(!secret)fail(503,'Redeemable rewards are disabled.');const actual=Buffer.from(request.headers.authorization||''),expected=Buffer.from('Bearer '+secret);if(actual.length!==expected.length||!timingSafeEqual(actual,expected))fail(401,'Unauthorized.');}
-function gameBoard(id){
- const ranked=Object.entries(store.players).filter(([,p])=>p.bestVerified===true&&Number.isSafeInteger(p.best)).sort(([a,p],[b,q])=>q.best-p.best||p.bestAt-q.bestAt||a.localeCompare(b));
- const entry=([key,p],index)=>({rank:index+1,display_name:key===id&&!p.profile?'You':leaderboardName(p.name),points:p.best,is_you:key===id});
- const index=ranked.findIndex(([key])=>key===id);
- return {mode:'game',saved:!!store.players[id]?.profile,entries:ranked.slice(0,100).map(entry),me:index<0?null:entry(ranked[index],index)};
-}
+const gameBoard=id=>gameLeaderboard(store,id);
 
 const membershipApi=createMembershipApi({getStore:()=>store,commit,phone,publicPlayer});
 startRewardRecovery(dir,membershipApi.recoverReward);
@@ -64,7 +60,7 @@ const verificationJobs=createVerificationJobs({dir,getStore:()=>store,commit,ver
 }});
 verificationJobs.resume();
 function verificationResult(game,id){
- if(game.verified)return {saved:true,verified:true,score:game.score,best_score:store.players[id].best};
+ if(game.verified)return {saved:true,verified:true,score:game.score,best_score:playerBest(store,store.players[id])};
  if(game.verification?.state==='failed')throw new ServiceError(game.verification.retryable?503:400,game.verification.message);
  return {saved:false,verified:false,pending:true,message:'Your submitted game is being verified. Please keep this page open.'};
 }

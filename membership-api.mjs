@@ -77,12 +77,12 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
   async function updateReward(customerId, prepare, credit, preview = false) {
     const previous = jobs.get(customerId) || Promise.resolve();
     const job = previous.catch(() => {}).then(async () => {
-      const { verifiedScore, game, outcome } = prepare();
+      const { bestScore, game, outcome, support } = prepare();
       if (preview || (outcome && outcome.status !== 'ready')) return outcome;
       commit(() => {
         const store = getStore(); store.rewardAccounts ??= {};
         store.rewardAccounts[customerId] ??= { bestScore: 0, creditedUnits: 0 };
-        store.rewardAccounts[customerId].bestScore = Math.max(store.rewardAccounts[customerId].bestScore, verifiedScore);
+        store.rewardAccounts[customerId].bestScore = Math.max(store.rewardAccounts[customerId].bestScore, bestScore);
         if (game) game.rewardCustomer = customerId;
       });
       let ledger = getStore().rewardAccounts[customerId], newCredit = 0;
@@ -102,6 +102,11 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
         });
         ledger = getStore().rewardAccounts[customerId];
       }
+      if (support && bestScore > (ledger.leaderboardAdjustment?.score ?? 0)) {
+        commit(() => {
+          getStore().rewardAccounts[customerId].leaderboardAdjustment = { ...support, score: bestScore };
+        });
+      }
       if (outcome) return {...outcome, status: 'credited', savedBest: ledger.bestScore, creditedUnits: ledger.creditedUnits, newCredit};
       return { pointsSaved: true, savedPoints: ledger.bestScore, bestPoints: ledger.bestScore, remainingPoints: ledger.bestScore % POINTS_PER_RUPEE };
     });
@@ -112,33 +117,33 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
     return updateReward(customerId, () => {
       const game = gameFor(gameId, id, customerId);
       session(id, customerId, normalized);
-      return { game, verifiedScore: game.score };
+      return { game, bestScore: game.score };
     }, async ({ points, eventId }) => {
       try { return await award({ token: session(id, customerId, normalized).token, points, eventId }); }
       catch (error) { if (error.code === 'invalid_token') sessions.delete(id); throw error; }
     });
   }
-  function recoverReward({ customerId, score: verifiedScore, maxCredit }, credit, preview) {
+  function recoverReward({ customerId, score: bestScore, maxCredit, support }, credit, preview) {
     return updateReward(customerId, () => {
       const store = getStore();
-      const linked = Object.values(store.players).some(player =>
+      if (!support && !Object.values(store.players).some(player =>
         player.profile?.customerId === customerId && player.bestVerified === true &&
-        Number.isSafeInteger(player.best) && player.best >= verifiedScore
-      );
-      if (!linked) return { outcome: { customerId, status: 'unverified_account_best' } };
+        Number.isSafeInteger(player.best) && player.best >= bestScore
+      )) return { outcome: { customerId, status: 'unverified_account_best' } };
       const ledger = store.rewardAccounts?.[customerId] || { bestScore: 0, creditedUnits: 0 };
-      const target = Math.floor(rewardFromPoints(verifiedScore));
-      if (ledger.bestScore >= verifiedScore && ledger.creditedUnits >= target && !ledger.pending) {
+      const target = Math.floor(rewardFromPoints(bestScore));
+      const needsAdjustment = support && (ledger.leaderboardAdjustment?.score ?? 0) < bestScore;
+      if (ledger.bestScore >= bestScore && ledger.creditedUnits >= target && !ledger.pending && !needsAdjustment) {
         return { outcome: { customerId, status: 'already_credited', savedBest: ledger.bestScore, creditedUnits: ledger.creditedUnits, credit: 0 } };
       }
       const delta = target - ledger.creditedUnits;
       // A newer pending award may include additional gameplay beyond this approved recovery.
-      if (delta < 0 || delta > maxCredit || ledger.bestScore > verifiedScore ||
+      if (delta < 0 || delta > maxCredit || ledger.bestScore > bestScore ||
           ledger.pending && (ledger.pending.target > target || ledger.pending.points > delta ||
           ledger.pending.eventId !== 'best:' + customerId + ':' + ledger.pending.target)) {
         return { outcome: { customerId, status: 'ledger_needs_review' } };
       }
-      return { verifiedScore, outcome: { customerId, status: 'ready', previousBest: ledger.bestScore, targetBest: verifiedScore, credit: delta } };
+      return { bestScore, support, outcome: { customerId, status: 'ready', previousBest: ledger.bestScore, targetBest: bestScore, credit: delta } };
     }, credit, preview);
   }
   const api = async (path, data, id) => {

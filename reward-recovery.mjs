@@ -4,6 +4,13 @@ import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { recoverPoints, verifyRecoveryCredentials } from './rewards.mjs';
 
+function validSupport(support) {
+  return support === undefined || (support && typeof support === 'object' &&
+    typeof support.caseId === 'string' && /^[a-z0-9-]{1,80}$/.test(support.caseId) &&
+    Number.isSafeInteger(support.playedAt) && support.playedAt > 0 && support.playedAt <= Date.now() &&
+    typeof support.displayName === 'string' && /^[\p{L}\p{M} .’'-]{1,60}$/u.test(support.displayName));
+}
+
 export function startRewardRecovery(directory, recoverReward) {
   const planFile = resolve(directory, 'rewards-recovery.json');
   if (!existsSync(planFile)) return;
@@ -29,7 +36,7 @@ export function startRewardRecovery(directory, recoverReward) {
       const plan = JSON.parse(readFileSync(planFile, 'utf8'));
       if (!Array.isArray(plan) || plan.some(row => !/^cus_[0-9A-Z]+$/.test(row?.customerId) ||
           !Number.isSafeInteger(row.score) || row.score < 10 ||
-          !Number.isSafeInteger(row.maxCredit) || row.maxCredit < 0) ||
+          !Number.isSafeInteger(row.maxCredit) || row.maxCredit < 0 || !validSupport(row.support)) ||
           new Set(plan.map(row => row.customerId)).size !== plan.length) {
         reply(400, { error: 'Invalid recovery plan.' });
         return;
@@ -38,7 +45,7 @@ export function startRewardRecovery(directory, recoverReward) {
       const results = [];
       for (const row of plan) {
         try {
-          results.push(await recoverReward(row, award => recoverPoints({ ...award, internalSecret }), preview));
+          results.push(await recoverReward(row, award => recoverPoints({ ...award, internalSecret, support: Boolean(row.support) }), preview));
         } catch (error) {
           results.push({ customerId: row.customerId, status: 'error', httpStatus: error.status || 500 });
         }

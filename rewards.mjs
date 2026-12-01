@@ -116,10 +116,10 @@ export async function awardPoints({ token, points, eventId }) {
 }
 
 // The local recovery operator uses Medusa's supported administrative adjustment API.
-export async function recoverPoints({ customerId, points, eventId, internalSecret }) {
+export async function recoverPoints({ customerId, points, eventId, internalSecret, support }) {
  if (typeof internalSecret !== 'string' || !internalSecret) throw new ServiceError(401, 'Recovery credentials are required.');
  const data = await call('/rewards/adjust', { internalSecret, body: {
-  customer_id: customerId, points, idempotency_key: 'facet-pinball:' + eventId, reason: 'pinball-verified-score-recovery'
+  customer_id: customerId, points, idempotency_key: 'facet-pinball:' + eventId, reason: support ? 'pinball-support-score-adjustment' : 'pinball-verified-score-recovery'
  } });
  valid(integer(data.balance) && integer(data.lifetime_earned) && typeof data.replayed === 'boolean');
  return data;

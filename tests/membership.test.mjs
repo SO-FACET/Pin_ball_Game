@@ -231,3 +231,30 @@ test('recovery checks the approved customer and amount and shares the normal ide
  assert.equal(f.calls.length,1);
  assert.equal(f.credited.size,2);
 });
+
+test('support score uses the existing credited best and publishes only after a successful credit', async () => {
+ const f=setup();
+ f.store.rewardAccounts={cus_test:{bestScore:121200,creditedUnits:12120}};
+ const support={caseId:'timed-out-replay',displayName:'Test M.',playedAt:1};
+ const plan={customerId:'cus_test',score:199000,maxCredit:7780,support};
+ const calls=[];
+ const credit=async award=>{
+  calls.push(award);
+  if(calls.length===1)throw new ServiceError(503,'upstream timeout');
+  return {balance:19900,replayed:false};
+ };
+ const preview=await f.api.recoverReward(plan,credit,true);
+ assert.equal(preview.credit,7780);
+ assert.equal(calls.length,0);
+ await assert.rejects(f.api.recoverReward(plan,credit,false),status(503));
+ assert.equal(f.store.rewardAccounts.cus_test.leaderboardAdjustment,undefined);
+ const result=await f.api.recoverReward(plan,credit,false);
+ assert.equal(result.newCredit,7780);
+ assert.deepEqual(calls,[{customerId:'cus_test',eventId:'best:cus_test:19900',points:7780},{customerId:'cus_test',eventId:'best:cus_test:19900',points:7780}]);
+ assert.deepEqual(f.store.rewardAccounts.cus_test.leaderboardAdjustment,{...support,score:199000});
+ assert.equal(f.store.players.one.bestVerified,undefined);
+ assert.equal((await f.api.recoverReward(plan,credit,false)).status,'already_credited');
+ const proof=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken:proof},'one');
+ assert.equal(f.calls.length,0);
+});
