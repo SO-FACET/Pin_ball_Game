@@ -40,7 +40,7 @@ body[data-phase="journey"] #journey.native-renderer{opacity:1}
 body[data-loading] #story-copy{visibility:hidden}
 .story-line{position:absolute;width:min(33vw,550px);visibility:hidden;text-wrap:balance;text-shadow:0 1px 8px #0005}
 .story-line h1,.story-line h2{margin:0;font-size:clamp(24px,2.15vw,46px);font-weight:400;font-style:normal;font-variation-settings:normal;line-height:1.06;letter-spacing:-.025em}
-.story-line p{color:#c6df44;text-transform:uppercase;margin:20px 0 0;font-size:clamp(16px,1.28vw,24px);font-weight:400;font-style:normal;font-variation-settings:"slnt" 0;line-height:1.4;letter-spacing:.005em}
+.story-line :is(p,.opening-tagline){color:#c6df44;text-transform:uppercase;margin:20px 0 0;font-size:clamp(16px,1.28vw,24px);font-weight:400;font-style:normal;font-variation-settings:"slnt" 0;line-height:1.4;letter-spacing:.005em}
 #story-copy .kinetic-line-mask{overflow:hidden!important;padding:.14em .08em;margin:-.14em -.08em}
 #story-copy .kinetic-ready{display:grid}
 #story-copy .kinetic-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -58,7 +58,7 @@ body[data-loading] #story-copy{visibility:hidden}
 @media(max-width:1024px),(any-pointer:coarse){
   .story-line{left:7%;right:auto;top:calc(15% + env(safe-area-inset-top,0px));bottom:auto;width:86%;max-width:540px}
   .story-line h1,.story-line h2{font-size:clamp(24px,3.1vw,34px)}
-  .story-line p{margin-top:14px;font-size:clamp(16px,2.2vw,21px);max-width:420px}
+  .story-line :is(p,.opening-tagline){margin-top:14px;font-size:clamp(16px,2.2vw,21px);max-width:420px}
   .story-butterflies{left:auto;right:8.5%;width:75%;top:18%}
   .story-choice{left:13.7%;top:33.5%;width:75%}
   .story-choice p{margin-top:.7em;line-height:1.04}
@@ -66,8 +66,8 @@ body[data-loading] #story-copy{visibility:hidden}
 @media(max-width:600px) and (orientation:portrait){
   .story-line{left:7%;width:86%;top:calc(14% + env(safe-area-inset-top,0px))}
   .story-line h1,.story-line h2{font-size:clamp(21px,5.2vw,29px);line-height:1.06}
-  .story-line p{margin-top:12px;font-size:16px;line-height:1.35}
-  .story-opening p,.story-choice p{font-size:15px}
+  .story-line :is(p,.opening-tagline){margin-top:12px;font-size:16px;line-height:1.35}
+  .story-opening .opening-tagline,.story-choice p{font-size:15px}
   .story-butterflies{left:auto;right:8.5%;top:18%;width:83%}
   .story-butterflies h2{font-size:clamp(19px,4.8vw,27px)}
   .story-choice p{margin-top:.7em;line-height:1.04}
@@ -79,22 +79,22 @@ body[data-loading] #story-copy{visibility:hidden}
   .story-choice{left:13.7%;right:auto;top:33.5%;width:30%}
   .story-approach{left:auto;right:5%;top:auto;bottom:16%}
   .story-line h1,.story-line h2{font-size:clamp(18px,2.15vw,27px)}
-  .story-line p{font-size:14px;margin-top:10px}
+  .story-line :is(p,.opening-tagline){font-size:14px;margin-top:10px}
 }
 .story-opening{inset:0;width:auto;max-width:none;--opening-left:14.15%;--opening-top:24%;--opening-label-size:clamp(18px,1.35vw,30px);--opening-wordmark-width:20.5vw;--opening-line-gap:clamp(5px,.42vw,9px)}
 .story-opening h1{position:absolute;inset:0}
 .opening-welcome,.opening-brand{position:absolute;display:block;left:var(--opening-left);right:auto;white-space:nowrap;line-height:1.08}
 .opening-welcome{top:var(--opening-top);width:var(--opening-wordmark-width);font-size:var(--opening-label-size)}
 .opening-brand{top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap));width:var(--opening-wordmark-width)}
-.story-opening p{position:absolute;left:var(--opening-left);right:auto;top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap)*2 + var(--opening-wordmark-width)*278/2048);width:var(--opening-wordmark-width);max-width:none;margin:0;color:#c6df44;text-transform:uppercase;line-height:1.05;letter-spacing:0}
-@media(min-width:1025px){.story-opening p .story-text-line{display:inline}}
+.story-opening .opening-tagline{position:absolute;left:var(--opening-left);right:auto;top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap)*2 + var(--opening-wordmark-width)*278/2048);width:var(--opening-wordmark-width);max-width:none;margin:0;color:#c6df44;text-transform:uppercase;line-height:1.05;letter-spacing:0}
+@media(min-width:1025px){.story-opening .opening-tagline .story-text-line{display:inline}}
 @media(max-width:1024px),(any-pointer:coarse){
   .story-opening{--opening-left:9%;--opening-top:19%;--opening-label-size:clamp(20px,3vw,28px);--opening-wordmark-width:clamp(200px,35vw,300px);--opening-line-gap:7px}
 }
 @media(max-height:500px) and (orientation:landscape){
   .story-opening{--opening-left:14.15%;--opening-top:24%;--opening-label-size:clamp(16px,1.35vw,22px);--opening-wordmark-width:20.5vw;--opening-line-gap:4px}
 }
-@media(prefers-reduced-motion:reduce){#scroll-cue,.story-line,.story-line h1,.story-line h2,.story-line p{transition:none}}
+@media(prefers-reduced-motion:reduce){#scroll-cue,.story-line,.story-line h1,.story-line h2,.story-line :is(p,.opening-tagline){transition:none}}
 [hidden],#scene-frame [hidden]{display:none!important}
 .wordmark{text-shadow:0 1px 12px #0008;pointer-events:none}
 a.wordmark.site-brand{pointer-events:auto}
@@ -158,7 +158,7 @@ noscript{position:fixed;top:45%;left:10%;right:10%;text-align:center}
 #story-copy .opening-wordmark img{position:static;inset:auto;display:block;width:100%;height:auto}
 
 @media(max-width:600px){
- .story-opening p,.story-choice p{letter-spacing:.05em}
+ .story-opening .opening-tagline,.story-choice p{letter-spacing:.05em}
  .info-page .back-link,#enter{font-size:14px}
  #status{font-size:13px}
 }

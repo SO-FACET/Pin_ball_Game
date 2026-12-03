@@ -8,12 +8,12 @@ export function validateInputs(inputs){
 }
 let running=0;
 export function verifyGame(seed,inputs){
- if(running>=2)throw new ServiceError(503,'Game verification is busy. Please try again in a moment.');
+ if(running>=1)throw new ServiceError(503,'Game verification is busy. Please try again in a moment.');
  running++;
  return new Promise((resolve,reject)=>{
   let done=false,worker;try{worker=new Worker(new URL('./replay-worker.mjs',import.meta.url),{workerData:{seed,inputs},execArgv:['--experimental-strip-types']})}catch{running--;reject(new ServiceError(503,'Game verification could not start. Please try again.'));return}
   const finish=(error,result)=>{if(done)return;done=true;running--;clearTimeout(timeout);void worker.terminate();error?reject(error):resolve(result)};
-  const timeout=setTimeout(()=>finish(new ServiceError(503,'Game verification took too long. Please try again.')),60000);
+  const timeout=setTimeout(()=>finish(new ServiceError(503,'Game verification took too long. Please try again.')),600000);
   worker.once('message',result=>finish(result.error?new ServiceError(400,result.error):null,result));
   worker.once('error',()=>finish(new ServiceError(503,'Game verification could not run. Please try again.')));
   worker.once('exit',()=>{if(!done)finish(new ServiceError(503,'Game verification stopped. Please try again.'))});

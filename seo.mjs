@@ -1,0 +1,31 @@
+import {readFileSync,existsSync,statSync} from 'node:fs';
+const root=new URL('./',import.meta.url);
+export const pages=JSON.parse(readFileSync(new URL('seo-pages.json',root),'utf8'));
+const origin='https://sofacet.com';
+const fallback='/assets/sofacet-share-20261116-v3.jpg';
+const imageAlts={'og-home.jpg':'SO/ FACET logo over a campaign portrait with a diamond ring','og-game.jpg':'The SO/ PINBALL table','og-collective.jpg':'Join the SO/ COLLECTIVE','og-about.jpg':'Campaign portrait wearing SO/ FACET diamond jewellery'};
+const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export function renderSEO(html,path){
+ const page=pages.find(p=>p.path===path)||pages.find(p=>p.path==='/404');
+ const imagePath=new URL(page.image).pathname;
+ const ready=existsSync(new URL('.'+imagePath,root));
+ const image=ready?page.image:origin+fallback;
+ const meta=(key,value,property=false)=>`<meta ${property?'property':'name'}="${key}" content="${escape(value)}">`;
+ const properties={'og:site_name':'SO/ FACET','og:type':'website','og:locale':'en_IN','og:title':page.socialTitle,'og:description':page.description,'og:url':page.canonical,'og:image':image,'og:image:type':'image/jpeg','og:image:width':'1200','og:image:height':ready?'630':'669','og:image:alt':ready?imageAlts[imagePath.split('/').pop()]:'SO/ FACET What’s Yours campaign artwork with model and SO/ COINS message.'};
+ const tags=['<script type="module" src="/seo-browser.js"></script>',`<title>${escape(page.title)}</title>`,meta('description',page.description),meta('robots',page.index?'index, follow, max-image-preview:large':'noindex, follow'),...Object.entries(properties).map(([k,v])=>meta(k,v,true)),meta('twitter:card','summary_large_image'),meta('twitter:site','@so_facet'),meta('twitter:title',page.socialTitle),meta('twitter:description',page.description),meta('twitter:image',image),meta('twitter:image:alt',properties['og:image:alt']),`<link rel="canonical" href="${escape(page.canonical)}">`,`<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">`,`<link rel="icon" href="/favicon.svg" type="image/svg+xml">`,`<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">`,`<link rel="manifest" href="/site.webmanifest">`];
+ if(path==='/'){
+  const organization={'@type':'Organization','@id':origin+'/#organization',name:'SO/ FACET',url:origin+'/',email:'hello@sofacet.com',description:'SO/ FACET is a lab-grown diamond jewellery house from India.',sameAs:['https://www.instagram.com/so.facet','https://www.linkedin.com/company/so-facet/','https://x.com/so_facet','https://www.youtube.com/@so_facet','https://www.facebook.com/people/SoFacet/61588252381812/']};
+  if(existsSync(new URL('logo-512.png',root)))organization.logo={'@type':'ImageObject',url:origin+'/logo-512.png',width:512,height:512};
+  tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'SO/ FACET',inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}},organization]}).replaceAll('<','\\u003c')+'</script>');
+ }
+ return html.replace(/<html\b[^>]*>/i,tag=>tag.replace(/\s+lang=(?:"[^"]*"|'[^']*')/i,'').replace('>',' lang="en-IN">'))
+  .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
+  .replace(/<meta\b[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi,'')
+  .replace(/<link\b[^>]*rel=["'](?:canonical|icon|apple-touch-icon|manifest)["'][^>]*>/gi,'')
+  .replace('</head>',tags.join('\n')+'\n</head>');
+}
+export function sitemap(){
+ const modified=statSync(new URL('seo-pages.json',root)).mtime.toISOString().slice(0,10);
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+pages.filter(p=>p.index).map(p=>`<url><loc>${escape(p.canonical)}</loc><lastmod>${modified}</lastmod></url>`).join('')+'</urlset>';
+}
+export const robots='User-agent: *\nAllow: /\nSitemap: https://sofacet.com/sitemap.xml\n';

@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><!-- page-ready --><style id="page-loader-css">html{color-scheme:dark;background-color:#08040d}html[data-loaded="false"] body{visibility:hidden!important;opacity:0!important}html[data-loaded="false"]::before{content:"";position:fixed;top:calc(50% - 22px);left:calc(50% - 22px);width:44px;height:44px;border:2px solid #503660;border-top-color:#d9ed37;border-radius:50%;animation:page-loader-spin .8s linear infinite;z-index:2147483647}html[data-loaded="false"]::after{content:"LOADING";position:fixed;top:calc(50% + 35px);left:50%;transform:translateX(-50%);color:#e4e3de;font:600 12px/1.4 'Brilliant Cut Pro',sans-serif;letter-spacing:.18em;z-index:2147483647}@keyframes page-loader-spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){html[data-loaded="false"]::before{animation:none}}</style><script id="page-ready">(() => {
+<head><meta charset="utf-8"><base href="/"><!-- page-ready --><style id="page-loader-css">html{color-scheme:dark;background-color:#08040d}html[data-loaded="false"] body{visibility:hidden!important;opacity:0!important}html[data-loaded="false"]::before{content:"";position:fixed;top:calc(50% - 22px);left:calc(50% - 22px);width:44px;height:44px;border:2px solid #503660;border-top-color:#d9ed37;border-radius:50%;animation:page-loader-spin .8s linear infinite;z-index:2147483647}html[data-loaded="false"]::after{content:"LOADING";position:fixed;top:calc(50% + 35px);left:50%;transform:translateX(-50%);color:#e4e3de;font:600 12px/1.4 'Brilliant Cut Pro',sans-serif;letter-spacing:.18em;z-index:2147483647}@keyframes page-loader-spin{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){html[data-loaded="false"]::before{animation:none}}</style><script id="page-ready">(() => {
   const root = document.documentElement;
   root.dataset.loaded = 'false';
   function reveal() {
@@ -34,13 +33,14 @@
 <meta name="twitter:title" content="SO/ FACET. What's yours?">
 <meta name="twitter:description" content="Play pinball, score SO/ COINS, and save them for SO/ FACET lab-grown diamond jewellery.">
 <meta name="twitter:image" content="https://sofacet.com/assets/sofacet-share-20261116-v3.jpg">
-<!-- /site-metadata --><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- /site-metadata -->
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>SO/ FACET — What's yours?</title>
   <meta name="description" content="Play pinball, score SO/ COINS, and save them for SO/ FACET lab-grown diamond jewellery.">
-  <base href="/">
+
 
   <script>if(location.hash==='#experience')document.documentElement.setAttribute('data-skip-intro','')</script>
-  <style data-shared-style="./style.css?v=e3cd014e9b35">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  <style data-shared-style="./style.css?v=ad619bd42b3a">html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--post-game-content-top:124px}
 /* Shared viewport anchors: page content and menu length cannot move the navbar. */
 :root{--site-brand-left:32px;--site-brand-top:25px;--site-brand-width:160px;--site-nav-top:14px;--site-nav-right:24px;--site-menu-size:calc(clamp(25px,2.4vw,34px) - 5px);--site-header-clearance:calc(var(--site-nav-top) + 64px + env(safe-area-inset-top,0px))}
@@ -248,7 +248,7 @@ body[data-phase="journey"] #journey.native-renderer{opacity:1}
 body[data-loading] #story-copy{visibility:hidden}
 .story-line{position:absolute;width:min(33vw,550px);visibility:hidden;text-wrap:balance;text-shadow:0 1px 8px #0005}
 .story-line h1,.story-line h2{margin:0;font-size:clamp(24px,2.15vw,46px);font-weight:400;font-style:normal;font-variation-settings:normal;line-height:1.06;letter-spacing:-.025em}
-.story-line p{color:#c6df44;text-transform:uppercase;margin:20px 0 0;font-size:clamp(16px,1.28vw,24px);font-weight:400;font-style:normal;font-variation-settings:"slnt" 0;line-height:1.4;letter-spacing:.005em}
+.story-line :is(p,.opening-tagline){color:#c6df44;text-transform:uppercase;margin:20px 0 0;font-size:clamp(16px,1.28vw,24px);font-weight:400;font-style:normal;font-variation-settings:"slnt" 0;line-height:1.4;letter-spacing:.005em}
 #story-copy .kinetic-line-mask{overflow:hidden!important;padding:.14em .08em;margin:-.14em -.08em}
 #story-copy .kinetic-ready{display:grid}
 #story-copy .kinetic-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -266,7 +266,7 @@ body[data-loading] #story-copy{visibility:hidden}
 @media(max-width:1024px),(any-pointer:coarse){
   .story-line{left:7%;right:auto;top:calc(15% + env(safe-area-inset-top,0px));bottom:auto;width:86%;max-width:540px}
   .story-line h1,.story-line h2{font-size:clamp(24px,3.1vw,34px)}
-  .story-line p{margin-top:14px;font-size:clamp(16px,2.2vw,21px);max-width:420px}
+  .story-line :is(p,.opening-tagline){margin-top:14px;font-size:clamp(16px,2.2vw,21px);max-width:420px}
   .story-butterflies{left:auto;right:8.5%;width:75%;top:18%}
   .story-choice{left:13.7%;top:33.5%;width:75%}
   .story-choice p{margin-top:.7em;line-height:1.04}
@@ -274,8 +274,8 @@ body[data-loading] #story-copy{visibility:hidden}
 @media(max-width:600px) and (orientation:portrait){
   .story-line{left:7%;width:86%;top:calc(14% + env(safe-area-inset-top,0px))}
   .story-line h1,.story-line h2{font-size:clamp(21px,5.2vw,29px);line-height:1.06}
-  .story-line p{margin-top:12px;font-size:16px;line-height:1.35}
-  .story-opening p,.story-choice p{font-size:15px}
+  .story-line :is(p,.opening-tagline){margin-top:12px;font-size:16px;line-height:1.35}
+  .story-opening .opening-tagline,.story-choice p{font-size:15px}
   .story-butterflies{left:auto;right:8.5%;top:18%;width:83%}
   .story-butterflies h2{font-size:clamp(19px,4.8vw,27px)}
   .story-choice p{margin-top:.7em;line-height:1.04}
@@ -287,22 +287,22 @@ body[data-loading] #story-copy{visibility:hidden}
   .story-choice{left:13.7%;right:auto;top:33.5%;width:30%}
   .story-approach{left:auto;right:5%;top:auto;bottom:16%}
   .story-line h1,.story-line h2{font-size:clamp(18px,2.15vw,27px)}
-  .story-line p{font-size:14px;margin-top:10px}
+  .story-line :is(p,.opening-tagline){font-size:14px;margin-top:10px}
 }
 .story-opening{inset:0;width:auto;max-width:none;--opening-left:14.15%;--opening-top:24%;--opening-label-size:clamp(18px,1.35vw,30px);--opening-wordmark-width:20.5vw;--opening-line-gap:clamp(5px,.42vw,9px)}
 .story-opening h1{position:absolute;inset:0}
 .opening-welcome,.opening-brand{position:absolute;display:block;left:var(--opening-left);right:auto;white-space:nowrap;line-height:1.08}
 .opening-welcome{top:var(--opening-top);width:var(--opening-wordmark-width);font-size:var(--opening-label-size)}
 .opening-brand{top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap));width:var(--opening-wordmark-width)}
-.story-opening p{position:absolute;left:var(--opening-left);right:auto;top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap)*2 + var(--opening-wordmark-width)*278/2048);width:var(--opening-wordmark-width);max-width:none;margin:0;color:#c6df44;text-transform:uppercase;line-height:1.05;letter-spacing:0}
-@media(min-width:1025px){.story-opening p .story-text-line{display:inline}}
+.story-opening .opening-tagline{position:absolute;left:var(--opening-left);right:auto;top:calc(var(--opening-top) + var(--opening-label-size)*1.08 + var(--opening-line-gap)*2 + var(--opening-wordmark-width)*278/2048);width:var(--opening-wordmark-width);max-width:none;margin:0;color:#c6df44;text-transform:uppercase;line-height:1.05;letter-spacing:0}
+@media(min-width:1025px){.story-opening .opening-tagline .story-text-line{display:inline}}
 @media(max-width:1024px),(any-pointer:coarse){
   .story-opening{--opening-left:9%;--opening-top:19%;--opening-label-size:clamp(20px,3vw,28px);--opening-wordmark-width:clamp(200px,35vw,300px);--opening-line-gap:7px}
 }
 @media(max-height:500px) and (orientation:landscape){
   .story-opening{--opening-left:14.15%;--opening-top:24%;--opening-label-size:clamp(16px,1.35vw,22px);--opening-wordmark-width:20.5vw;--opening-line-gap:4px}
 }
-@media(prefers-reduced-motion:reduce){#scroll-cue,.story-line,.story-line h1,.story-line h2,.story-line p{transition:none}}
+@media(prefers-reduced-motion:reduce){#scroll-cue,.story-line,.story-line h1,.story-line h2,.story-line :is(p,.opening-tagline){transition:none}}
 [hidden],#scene-frame [hidden]{display:none!important}
 .wordmark{text-shadow:0 1px 12px #0008;pointer-events:none}
 a.wordmark.site-brand{pointer-events:auto}
@@ -366,7 +366,7 @@ noscript{position:fixed;top:45%;left:10%;right:10%;text-align:center}
 #story-copy .opening-wordmark img{position:static;inset:auto;display:block;width:100%;height:auto}
 
 @media(max-width:600px){
- .story-opening p,.story-choice p{letter-spacing:.05em}
+ .story-opening .opening-tagline,.story-choice p{letter-spacing:.05em}
  .info-page .back-link,#enter{font-size:14px}
  #status{font-size:13px}
 }
@@ -657,12 +657,12 @@ body[data-game-loading] #sf-cookie-notice,body[data-game='visible'] #sf-cookie-n
 .game-loader-cards .back-name { position: absolute; top: 60.7%; left: 10%; width: 80%; margin: 0; text-align: center; color: #e4e3de; font-family:SOFacetWordmark,sans-serif; font-size: 6.65cqw; font-weight: 400; font-synthesis: none; line-height: 1.2; letter-spacing: 0; }
 .game-loader-cards .back-name img { display: block; width: 60%; height: auto; margin: 0 auto; }
 .game-loader-cards .card-copy { position: absolute; top: 65%; left: 9%; width: 82%; text-align: center; font-synthesis: none; text-transform: uppercase; }
-.game-loader-cards .card-copy p, .game-loader-cards .card-copy h1 { margin: 0; }
+.game-loader-cards .card-copy p { margin: 0; }
 .game-loader-cards .diamond-copy, .game-loader-cards .jewellery-copy, .game-loader-cards .table-copy { color: #e4e3de; }
 .game-loader-cards .table-title { font-size: 4.65cqw; font-weight:500; line-height: 1.4; letter-spacing: .025em; }
 .game-loader-cards .table-detail { margin-top: 1.6cqw !important; font-size: 3.3cqw; line-height: 1.45; letter-spacing: .035em; }
-.game-loader-cards .diamond-copy p { font-size: 4.4cqw; line-height: 1.3; letter-spacing: .24em; padding-left: .24em; }
-.game-loader-cards .diamond-copy h1 { margin-top: 2.2cqw; font-size: 8cqw; font-weight:500; line-height: 1.15; letter-spacing: .16em; padding-left: .16em; }
+.game-loader-cards .diamond-copy p:not(.card-title) { font-size: 4.4cqw; line-height: 1.3; letter-spacing: .24em; padding-left: .24em; }
+.game-loader-cards .diamond-copy .card-title { margin-top: 2.2cqw; font-size: 8cqw; font-weight:500; line-height: 1.15; letter-spacing: .16em; padding-left: .16em; }
 .game-loader-cards .offer { font-size: 4.65cqw; font-weight:500; line-height: 1.4; letter-spacing: .025em; }
 .game-loader-cards .offer-detail { margin-top: 2.5cqw !important; font-size: 3.3cqw; line-height: 1.4; letter-spacing: .035em; }
 .game-loader-cards .rupee { font-family:'Fancy Cut Pro',serif; font-weight: 400; }
@@ -699,10 +699,10 @@ body[data-game-loading] .menu-panel:not([data-open]){visibility:hidden;pointer-e
 @media(max-width:700px){body[data-game-loading]{--nav-height:calc(116px + env(safe-area-inset-top,0px))}}
 @media(max-width:600px){body[data-game-loading] .site-brand{left:calc(20px + env(safe-area-inset-left,0px));top:calc(21px + env(safe-area-inset-top,0px));width:118px}body[data-game-loading] .site-nav{top:calc(7px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}}
 @media(prefers-reduced-motion:reduce){.game-loading-screen{transition:none}}
-</style><script id="game-loader-controller" type="application/json" data-src="/assets/game-loader.js?v=33e07fc008e5"></script><!-- /game-loader-head --><link rel="stylesheet" href="/assets/typography.css?v=319a90f0fcc9" data-brand-typography><link rel="stylesheet" href="/assets/brand-cursor.css?v=e232fbbbf989" data-brand-cursor></head>
+</style><script id="game-loader-controller" type="application/json" data-src="/assets/game-loader.js?v=3719c51ca7d4"></script><!-- /game-loader-head --><link rel="stylesheet" href="/assets/typography.css?v=051acfcb71b7" data-brand-typography><link rel="stylesheet" href="/assets/brand-cursor.css?v=e232fbbbf989" data-brand-cursor></head>
 <body data-phase="welcome" data-awaiting-explore>
   <div id="site-loader" role="region" aria-label="Loading SO/ FACET">
-    <div id="loading-stage" tabindex="0" aria-label="SO/ FACET logo reveal" aria-describedby="loading-instructions">
+    <div id="loading-stage" role="group" tabindex="0" aria-label="SO/ FACET logo reveal" aria-describedby="loading-instructions">
       <p id="loading-instructions">SO/ FACET is loading. Tap or press a key to enable sound. Escape skips the animation.</p>
     <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3648 2160" aria-hidden="true">
       <defs>
@@ -799,10 +799,9 @@ body[data-game-loading] .menu-panel:not([data-open]){visibility:hidden;pointer-e
         <img id="scene-poster" src="/assets/entrance-opening-desktop-e2b8c612a377.webp" width="1920" height="1080" fetchpriority="high" alt="" aria-hidden="true">
       </picture>
     </div>
-    <div id="story-copy" role="region" aria-label="The SO/ FACET story">
+    <div id="story-copy" role="region" role="group" aria-label="The SO/ FACET story">
       <section class="story-line story-opening" data-from="51" data-until="241" aria-hidden="false">
-        <h1><span class="opening-welcome">Welcome to</span> <span class="opening-brand"><span class="kinetic-line-mask" aria-hidden="true"><span class="opening-wordmark"><img src="./assets/sofacet-wordmark.svg" width="2048" height="278" alt=""></span></span><span class="kinetic-sr">SO/ FACET</span></span></h1>
-        <p><span class="story-text-line">LAB-GROWN DIAMONDS</span> <span class="story-text-line">REDEFINED</span></p>
+        <h1><span class="opening-welcome">Welcome to</span> <span class="opening-brand"><span class="kinetic-line-mask" aria-hidden="true"><span class="opening-wordmark"><img src="./assets/sofacet-wordmark.svg" width="2048" height="278" alt=""></span></span><span class="kinetic-sr">SO/ FACET</span></span> <span class="opening-tagline"><span class="story-text-line">LAB-GROWN DIAMONDS</span> <span class="story-text-line">REDEFINED</span></span></h1>
       </section>
       <section class="story-line story-outside" data-from="241" data-until="516" aria-hidden="true">
         <h2><span class="story-text-line">For years,</span> <span class="story-text-line">diamonds came</span> <span class="story-text-line">with rules/</span></h2>
@@ -862,7 +861,7 @@ body[data-game-loading] .menu-panel:not([data-open]){visibility:hidden;pointer-e
   <div id="scroll-space" aria-hidden="true"></div>
   <noscript><p>Explore the cinematic with JavaScript enabled, or <a href="/game">play SOFACET pinball</a>.</p></noscript>
   <script type="module" src="./assets/social-links.js?v=restored-20261106"></script>
-  <script id="entrance-navigation-controller" type="module" src="./navigation.js?v=b4f5536f832f"></script>
-  <script type="module" src="/assets/entrance-3d/entry-U2UWWFXY-ph2ac3af20ed.js"></script>
-<!-- site-join --><script defer src="/assets/site-join.js?v=b920d944a243"></script><!-- /site-join --><!-- game-loader-body --><div id="game-loading-screen" data-managed class="game-loading-screen" hidden><div id="game-loader-cards-root" hidden><link rel="preload" as="image" href="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107"/><link rel="preload" as="image" href="/assets/sofacet-wordmark.svg"/><div class="game-loader-cards"><div class="gallery" aria-label="SO/ FACET silver card collection"><p class="card-hint card-hint-top"><span class="hint-click">Click to Explore</span><span class="hint-swipe">Swipe left to explore</span></p><div class="stage" aria-busy="false"><div class="floating"><div class="deck" tabindex="0" role="button" aria-label="Diamond card. Front view" aria-describedby="loader-card-instructions"><article class="sofacet-card" data-slot="0" aria-label="Diamond card" aria-hidden="false"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--diamond" src="/assets/loader-cards/diamond.png" alt="Faceted diamond" width="535" height="425" loading="lazy" decoding="async"/><div class="card-copy diamond-copy"><p>Up Next:</p><h1>Pinball</h1></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article><article class="sofacet-card" data-slot="1" aria-label="Pinball card" aria-hidden="true"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--pinball" src="/assets/loader-cards/pinball.png" alt="SO/ FACET pinball table" width="740" height="595" loading="lazy" decoding="async"/><div class="card-copy table-copy"><p class="table-title">Score <span class="coin-word">SO/ COINS</span>.</p><p class="table-detail">Save them for<br/><span class="brand-word">SO/ FACET</span> diamond jewellery.</p></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article><article class="sofacet-card" data-slot="2" aria-label="Jewellery card" aria-hidden="true"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--earrings" src="/assets/loader-cards/earrings.png" alt="Pair of SO/ FACET black and white diamond star earrings" width="515" height="415" loading="lazy" decoding="async"/><div class="card-copy jewellery-copy"><p class="offer">1,000 <span class="coin-word">SO/ COINS</span> = <span class="rupee">₹</span>100 OFF</p><p class="offer-detail"><span class="brand-word">SO/ FACET</span> DIAMOND JEWELLERY</p></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article></div></div></div></div><p class="sr-only" id="loader-card-instructions">On mobile, swipe to advance. On desktop, click or press an arrow key to advance. On a keyboard, use Enter to flip and Space to pause or resume. Each card advances automatically after 8 seconds.</p><p class="sr-only" data-card-status="true" aria-live="polite" aria-atomic="true">Diamond card, 1 of 3.</p></div></div><p class="loading-copy" role="status">Preparing your game… <span id="loading-detail"></span></p><div class="game-loading-progress" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="game-loading-statement" role="status" aria-atomic="true">Up Next: Pinball</span><span class="game-loading-track"><span class="game-loading-fill"></span></span></div><div class="game-loading-error" role="alert" hidden><p>The game couldn’t load. Check your connection and try again.</p><button type="button" data-game-retry>Try again</button></div></div><!-- /game-loader-body --></body>
+  <script id="entrance-navigation-controller" type="module" src="./navigation.js?v=f6ee3a2c1471"></script>
+  <script type="module" src="/assets/entrance-3d/entry-ADIMDQDX-ph2ac3af20ed.js"></script>
+<!-- site-join --><script defer src="/assets/site-join.js?v=b920d944a243"></script><!-- /site-join --><!-- game-loader-body --><div id="game-loading-screen" data-managed class="game-loading-screen" hidden><div id="game-loader-cards-root" hidden><link rel="preload" as="image" href="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107"/><link rel="preload" as="image" href="/assets/sofacet-wordmark.svg"/><div class="game-loader-cards"><div class="gallery" role="group" aria-label="SO/ FACET silver card collection"><p class="card-hint card-hint-top"><span class="hint-click">Click to Explore</span><span class="hint-swipe">Swipe left to explore</span></p><div class="stage" aria-busy="false"><div class="floating"><div class="deck" tabindex="0" role="button" aria-label="Diamond card. Front view" aria-describedby="loader-card-instructions"><article class="sofacet-card" data-slot="0" aria-label="Diamond card" aria-hidden="false"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--diamond" src="/assets/loader-cards/diamond.png" alt="Faceted diamond" width="535" height="425" loading="lazy" decoding="async"/><div class="card-copy diamond-copy"><p>Up Next:</p><p class="card-title">Pinball</p></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article><article class="sofacet-card" data-slot="1" aria-label="Pinball card" aria-hidden="true"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--pinball" src="/assets/loader-cards/pinball.png" alt="SO/ FACET pinball table" width="740" height="595" loading="lazy" decoding="async"/><div class="card-copy table-copy"><p class="table-title">Score <span class="coin-word">SO/ COINS</span>.</p><p class="table-detail">Save them for<br/><span class="brand-word">SO/ FACET</span> diamond jewellery.</p></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article><article class="sofacet-card" data-slot="2" aria-label="Jewellery card" aria-hidden="true"><div class="card-turn"><div class="face front-face" aria-hidden="false"><img class="sofacet-card__background" src="/assets/loader-cards/card.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="lazy" decoding="async"/><img class="sofacet-card__product product--earrings" src="/assets/loader-cards/earrings.png" alt="Pair of SO/ FACET black and white diamond star earrings" width="515" height="415" loading="lazy" decoding="async"/><div class="card-copy jewellery-copy"><p class="offer">1,000 <span class="coin-word">SO/ COINS</span> = <span class="rupee">₹</span>100 OFF</p><p class="offer-detail"><span class="brand-word">SO/ FACET</span> DIAMOND JEWELLERY</p></div></div><div class="face reverse-face" aria-hidden="true"><img class="sofacet-card__background" src="/assets/loader-cards/card-back.svg?v=faceted-platinum-20261107" alt="" width="806" height="1330" loading="eager" decoding="async"/><p class="back-name"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></p></div></div></article></div></div></div></div><p class="sr-only" id="loader-card-instructions">On mobile, swipe to advance. On desktop, click or press an arrow key to advance. On a keyboard, use Enter to flip and Space to pause or resume. Each card advances automatically after 8 seconds.</p><p class="sr-only" data-card-status="true" aria-live="polite" aria-atomic="true">Diamond card, 1 of 3.</p></div></div><p class="loading-copy" role="status">Preparing your game… <span id="loading-detail"></span></p><div class="game-loading-progress" role="progressbar" aria-label="Loading game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span class="game-loading-statement" role="status" aria-atomic="true">Up Next: Pinball</span><span class="game-loading-track"><span class="game-loading-fill"></span></span></div><div class="game-loading-error" role="alert" hidden><p>The game couldn’t load. Check your connection and try again.</p><button type="button" data-game-retry>Try again</button></div></div><!-- /game-loader-body --></body>
 </html>

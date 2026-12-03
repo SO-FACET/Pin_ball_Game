@@ -186,3 +186,75 @@ test('concurrent verification only exchanges a code once and grants no access un
  resolveVerification({verified:true,token:'private-jwt',customer_id:'cus_test',expiresAt:Date.now()+1800000});
  assert.equal((await pending).verified,true);assert.equal(verifies,1);
 });
+
+test('registration persists while a submitted replay is pending; only verified scores credit once',async()=>{
+ const f=setup(),verificationToken=await verified(f);
+ f.store.games[gameId].verified=false;f.store.games[gameId].submittedHash='retained-replay';
+ const result=await f.api('/api/membership',{...valid,verificationToken},'one');
+ assert.equal(result.verificationPending,true);assert.equal(result.pointsSaved,false);assert.equal(result.player.member,true);assert.equal(f.calls.length,0);
+ assert.equal((await f.api('/api/membership/rewards',{gameId},'one')).verificationPending,true);assert.equal(f.calls.length,0);
+ f.store.games[gameId].verified=true;
+ assert.equal((await f.api('/api/membership/rewards',{gameId},'one')).pointsSaved,true);
+ await f.api('/api/membership/rewards',{gameId},'one');assert.equal(f.calls.length,1);
+});
+
+test('recovery checks the approved customer and amount and shares the normal idempotent reward ledger', async () => {
+ const f=setup(), proof=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken:proof},'one');
+ f.store.players.one.best=4100;
+ f.store.players.one.bestVerified=true;
+ const target={customerId:'cus_test',score:4100,maxCredit:90};
+ const credits=[];
+ let loseResponse=true;
+ const credit=async award=>{
+  credits.push(award);
+  const replayed=f.credited.has(award.eventId);
+  if(!replayed)f.credited.set(award.eventId,award.points);
+  if(loseResponse){loseResponse=false;throw new ServiceError(503,'simulated timeout');}
+  return {balance:[...f.credited.values()].reduce((a,b)=>a+b,0),replayed};
+ };
+ assert.equal((await f.api.recoverReward({...target,customerId:'cus_other'},credit,true)).status,'unverified_account_best');
+ assert.equal((await f.api.recoverReward({...target,score:4101},credit,true)).status,'unverified_account_best');
+ assert.equal((await f.api.recoverReward({...target,maxCredit:89},credit,true)).status,'ledger_needs_review');
+ assert.equal((await f.api.recoverReward(target,credit,true)).credit,90);
+ assert.equal(f.store.rewardAccounts.cus_test.bestScore,3205);
+ assert.equal(credits.length,0);
+ await assert.rejects(f.api.recoverReward(target,credit,false),status(503));
+ assert.equal(f.store.rewardAccounts.cus_test.pending.eventId,'best:cus_test:410');
+ const recovered=await f.api.recoverReward(target,credit,false);
+ assert.equal(recovered.savedBest,4100);
+ assert.equal(recovered.newCredit,0);
+ assert.equal(recovered.creditedUnits,410);
+ assert.deepEqual(credits[0],credits[1]);
+ assert.equal((await f.api.recoverReward(target,credit,false)).status,'already_credited');
+ await f.api('/api/membership/rewards',{gameId:otherGame},'one');
+ assert.equal(f.calls.length,1);
+ assert.equal(f.credited.size,2);
+});
+
+test('support score uses the existing credited best and publishes only after a successful credit', async () => {
+ const f=setup();
+ f.store.rewardAccounts={cus_test:{bestScore:121200,creditedUnits:12120}};
+ const support={caseId:'timed-out-replay',displayName:'Test M.',playedAt:1};
+ const plan={customerId:'cus_test',score:199000,maxCredit:7780,support};
+ const calls=[];
+ const credit=async award=>{
+  calls.push(award);
+  if(calls.length===1)throw new ServiceError(503,'upstream timeout');
+  return {balance:19900,replayed:false};
+ };
+ const preview=await f.api.recoverReward(plan,credit,true);
+ assert.equal(preview.credit,7780);
+ assert.equal(calls.length,0);
+ await assert.rejects(f.api.recoverReward(plan,credit,false),status(503));
+ assert.equal(f.store.rewardAccounts.cus_test.leaderboardAdjustment,undefined);
+ const result=await f.api.recoverReward(plan,credit,false);
+ assert.equal(result.newCredit,7780);
+ assert.deepEqual(calls,[{customerId:'cus_test',eventId:'best:cus_test:19900',points:7780},{customerId:'cus_test',eventId:'best:cus_test:19900',points:7780}]);
+ assert.deepEqual(f.store.rewardAccounts.cus_test.leaderboardAdjustment,{...support,score:199000});
+ assert.equal(f.store.players.one.bestVerified,undefined);
+ assert.equal((await f.api.recoverReward(plan,credit,false)).status,'already_credited');
+ const proof=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken:proof},'one');
+ assert.equal(f.calls.length,0);
+});

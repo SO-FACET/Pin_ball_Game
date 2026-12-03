@@ -1,0 +1,182 @@
+[
+  {
+    "path": "/",
+    "index": true,
+    "title": "SO/ FACET | Lab-grown diamond jewellery from India",
+    "description": "SO/ FACET is a lab-grown diamond jewellery house from India. Play SO/ PINBALL, earn SO/ COINS and join the SO/ COLLECTIVE before we launch.",
+    "socialTitle": "SO/ FACET. What's yours?",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/"
+  },
+  {
+    "path": "/game",
+    "index": true,
+    "title": "Play SO/ PINBALL and earn SO/ COINS | SO/ FACET",
+    "description": "Play SO/ PINBALL for free. Your best score becomes SO/ COINS: 1,000 SO/ COINS = ₹100 off SO/ FACET lab-grown diamond jewellery.",
+    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/game"
+  },
+  {
+    "path": "/how-coins-work",
+    "index": true,
+    "title": "How SO/ COINS work | SO/ FACET",
+    "description": "How SO/ PINBALL and SO/ COINS work: what they're worth, when you can use them, the 10% cap, when they expire and how we keep your details safe.",
+    "socialTitle": "How SO/ COINS work",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/how-coins-work"
+  },
+  {
+    "path": "/join",
+    "index": true,
+    "title": "Join the SO/ COLLECTIVE | SO/ FACET",
+    "description": "Join the SO/ COLLECTIVE, free. Hear first about our lab-grown diamond jewellery, shop 48 hours before everyone else at launch and keep your SO/ COINS.",
+    "socialTitle": "Join the SO/ COLLECTIVE",
+    "image": "https://sofacet.com/og/og-collective.jpg",
+    "canonical": "https://sofacet.com/join"
+  },
+  {
+    "path": "/launch",
+    "index": true,
+    "title": "Launching soon | SO/ FACET",
+    "description": "SO/ FACET lab-grown diamond jewellery is launching soon. Join the SO/ COLLECTIVE to hear first and shop 48 hours before everyone else.",
+    "socialTitle": "SO/ FACET is launching soon",
+    "image": "https://sofacet.com/og/og-collective.jpg",
+    "canonical": "https://sofacet.com/launch"
+  },
+  {
+    "path": "/about",
+    "index": true,
+    "title": "About SO/ FACET | Diamonds, made for who you are",
+    "description": "Diamonds, made for who you are. SO/ FACET is a lab-grown diamond jewellery house from India, with six collections on their way.",
+    "socialTitle": "Diamonds, made for who you are.",
+    "image": "https://sofacet.com/og/og-about.jpg",
+    "canonical": "https://sofacet.com/about"
+  },
+  {
+    "path": "/terms",
+    "index": true,
+    "title": "SO/ PINBALL terms and conditions | SO/ FACET",
+    "description": "The terms for SO/ PINBALL and SO/ COINS: who can play, saving scores, the leaderboard, what SO/ COINS are worth, expiry and fair play.",
+    "socialTitle": "SO/ PINBALL terms and conditions",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/terms"
+  },
+  {
+    "path": "/privacy",
+    "index": true,
+    "title": "Privacy policy | SO/ FACET",
+    "description": "How SO/ FACET collects, uses and protects your information when you play SO/ PINBALL, save a score or join the SO/ COLLECTIVE.",
+    "socialTitle": "Privacy policy",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/privacy"
+  },
+  {
+    "path": "/contact",
+    "index": false,
+    "title": "Contact us | SO/ FACET",
+    "description": "Questions about SO/ FACET, SO/ PINBALL or your SO/ COINS? Email hello@sofacet.com, Monday to Saturday, 10 am to 7 pm IST.",
+    "socialTitle": "Contact SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/how-coins-work"
+  },
+  {
+    "path": "/leaderboard",
+    "index": false,
+    "title": "SO/ PINBALL leaderboard | SO/ FACET",
+    "description": "See the top SO/ PINBALL scores and where you rank. Play free, save your best score and earn SO/ COINS.",
+    "socialTitle": "SO/ PINBALL leaderboard",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/leaderboard"
+  },
+  {
+    "path": "/reward",
+    "index": false,
+    "title": "Your score | SO/ FACET",
+    "description": "See your SO/ PINBALL score and what it's worth in SO/ COINS. Save it to keep your SO/ COINS for launch.",
+    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/reward"
+  },
+  {
+    "path": "/exit",
+    "index": false,
+    "title": "SO/ PINBALL | SO/ FACET",
+    "description": "Play SO/ PINBALL for free and earn SO/ COINS for SO/ FACET lab-grown diamond jewellery.",
+    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/exit"
+  },
+  {
+    "path": "/claim",
+    "index": false,
+    "title": "Save your SO/ COINS | SO/ FACET",
+    "description": "Save your SO/ PINBALL score and SO/ COINS with your name, mobile number and email. It takes about 20 seconds.",
+    "socialTitle": "Save your SO/ COINS",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/claim"
+  },
+  {
+    "path": "/verify",
+    "index": false,
+    "title": "Verify your mobile number | SO/ FACET",
+    "description": "Enter the code we sent by WhatsApp or SMS to verify your mobile number.",
+    "socialTitle": "Verify your mobile number",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/verify"
+  },
+  {
+    "path": "/coins-saved",
+    "index": false,
+    "title": "Your SO/ COINS are saved | SO/ FACET",
+    "description": "Your score and SO/ COINS are saved. Use them on SO/ FACET lab-grown diamond jewellery from launch.",
+    "socialTitle": "Your SO/ COINS are saved",
+    "image": "https://sofacet.com/og/og-game.jpg",
+    "canonical": "https://sofacet.com/coins-saved"
+  },
+  {
+    "path": "/sign-in",
+    "index": false,
+    "title": "Sign in | SO/ FACET",
+    "description": "Sign in with your mobile number to see your SO/ COINS, best score and SO/ COLLECTIVE membership.",
+    "socialTitle": "Sign in to SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/sign-in"
+  },
+  {
+    "path": "/my-coins",
+    "index": false,
+    "title": "My SO/ COINS | SO/ FACET",
+    "description": "See your SO/ COINS, your best SO/ PINBALL score and your SO/ COLLECTIVE membership.",
+    "socialTitle": "My SO/ COINS",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/my-coins"
+  },
+  {
+    "path": "/notify",
+    "index": false,
+    "title": "Launching soon | SO/ FACET",
+    "description": "SO/ FACET lab-grown diamond jewellery is launching soon. Join the SO/ COLLECTIVE to hear first and shop 48 hours before everyone else.",
+    "socialTitle": "SO/ FACET is launching soon",
+    "image": "https://sofacet.com/og/og-collective.jpg",
+    "canonical": "https://sofacet.com/notify"
+  },
+  {
+    "path": "/confirmation",
+    "index": false,
+    "title": "You're in | SO/ FACET",
+    "description": "You've joined the SO/ COLLECTIVE. You'll hear first and get in early when SO/ FACET launches.",
+    "socialTitle": "You're in the SO/ COLLECTIVE",
+    "image": "https://sofacet.com/og/og-collective.jpg",
+    "canonical": "https://sofacet.com/confirmation"
+  },
+  {
+    "path": "/404",
+    "index": false,
+    "title": "Page not found | SO/ FACET",
+    "description": "This page doesn't exist. Head back to SO/ FACET to play SO/ PINBALL or join the SO/ COLLECTIVE.",
+    "socialTitle": "Page not found",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/404"
+  }
+]

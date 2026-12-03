@@ -1,0 +1,3 @@
+!function(){try{var e="undefined"!=typeof window?window:"undefined"!=typeof global?global:"undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:{},n=(new e.Error).stack;n&&(e._posthogChunkIds=e._posthogChunkIds||{},e._posthogChunkIds[n]="0417c596-934f-551d-a0ec-d6fb8c50007e")}catch(e){}}();import{a,b,c,d,e,f,g,h}from"./chunk-3LZMKPZ4-ph2ac3af20ed.js";import"./chunk-XYLACWLH-ph2ac3af20ed.js";export{a as backgroundPreparation,h as cancelStartup,d as completePreparation,b as finishStartupStatus,g as modelDownload,e as presentationReady,c as setStartupStatus,f as videoEntrance};
+
+//# chunkId=0417c596-934f-551d-a0ec-d6fb8c50007e

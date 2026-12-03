@@ -7,10 +7,14 @@ import {fileURLToPath} from 'node:url';
 import {normalisePhone} from './membership-source/src/phone.js';
 import {ServiceError,rewardsLeaderboard,awardPoints} from './rewards.mjs';
 import {validateInputs,verifyGame} from './verify-game.mjs';
+import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
+import {startRewardRecovery} from './reward-recovery.mjs';
 import {leaderboardName} from './game-source/src/player-copy.ts';
+import {gameLeaderboard,playerBest} from './game-leaderboard.mjs';
 import {routeDocuments,canonicalHref} from './site-routes.js';
+import {renderSEO,sitemap,robots} from './seo.mjs';
 import {normaliseArtworkCDNBase} from './shared/artwork-assets.js';
 import {analyticsConfig,analyticsUserId} from './analytics-config.mjs';
 import {createServerTelemetry,installServerErrorHandlers} from './server-telemetry.mjs';
@@ -33,7 +37,7 @@ function commit(change){const previous=structuredClone(store);try{change();write
 function fail(status,message){throw new ServiceError(status,message)}
 function json(response,status,data){response.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});response.end(JSON.stringify(data))}
 async function body(request,limit=8192){let data='';for await(const chunk of request){data+=chunk;if(Buffer.byteLength(data)>limit)fail(413,'The request is too large.')}try{return JSON.parse(data||'{}')}catch{fail(400,'Please send valid JSON.')}}
-const publicPlayer=p=>({display_name:p.name,member:!!p.profile,best_score:p.bestVerified?p.best:null});
+const publicPlayer=p=>({display_name:p.name,member:!!p.profile,best_score:playerBest(store,p)});
 const playerId=request=>/(?:^|;\s*)sofacet_pinball_player=([a-f0-9]{64})(?:;|$)/.exec(request.headers.cookie||'')?.[1];
 function player(request,response){
  const id=playerId(request);
@@ -49,14 +53,19 @@ const requests=new Map();
 function rateLimit(request){const now=Date.now(),key=request.socket.remoteAddress;for(const [ip,bucket] of requests)if(now>bucket.until)requests.delete(ip);const bucket=requests.get(key)||{count:0,until:now+60000};bucket.count++;requests.set(key,bucket);if(bucket.count>120)fail(429,'Too many requests. Please wait a minute and try again.')}
 function sameOrigin(request){const expected=process.env.APP_ORIGIN||'http://'+request.headers.host;const shopPreview=process.env.APP_ORIGIN==='https://sofacet.com'&&request.headers.host==='shopsofacet.com'&&request.headers.origin==='https://shopsofacet.com';if(request.headers.origin!==expected&&!shopPreview)fail(403,'Please submit this request from the game.');if(!request.headers['content-type']?.startsWith('application/json'))fail(415,'Please send JSON.');}
 function trusted(request){const secret=process.env.REWARDS_ADMIN_SECRET;if(!secret)fail(503,'Redeemable rewards are disabled.');const actual=Buffer.from(request.headers.authorization||''),expected=Buffer.from('Bearer '+secret);if(actual.length!==expected.length||!timingSafeEqual(actual,expected))fail(401,'Unauthorized.');}
-function gameBoard(id){
- const ranked=Object.entries(store.players).filter(([,p])=>p.bestVerified===true&&Number.isSafeInteger(p.best)).sort(([a,p],[b,q])=>q.best-p.best||p.bestAt-q.bestAt||a.localeCompare(b));
- const entry=([key,p],index)=>({rank:index+1,display_name:key===id&&!p.profile?'You':leaderboardName(p.name),points:p.best,is_you:key===id});
- const index=ranked.findIndex(([key])=>key===id);
- return {mode:'game',saved:!!store.players[id]?.profile,entries:ranked.slice(0,100).map(entry),me:index<0?null:entry(ranked[index],index)};
-}
-const inflight=new Map();
+const gameBoard=id=>gameLeaderboard(store,id);
+
 const membershipApi=createMembershipApi({getStore:()=>store,commit,phone,publicPlayer});
+startRewardRecovery(dir,membershipApi.recoverReward);
+const verificationJobs=createVerificationJobs({dir,getStore:()=>store,commit,verify:verifyGame,onVerified:async gameId=>{
+ const game=store.games[gameId];if(game.rewardRequestedCustomer)await membershipApi('/api/membership/rewards',{gameId},game.player);
+}});
+verificationJobs.resume();
+function verificationResult(game,id){
+ if(game.verified)return {saved:true,verified:true,score:game.score,best_score:playerBest(store,store.players[id])};
+ if(game.verification?.state==='failed')throw new ServiceError(game.verification.retryable?503:400,game.verification.message);
+ return {saved:false,verified:false,pending:true,message:'Your submitted game is being verified. Please keep this page open.'};
+}
 async function api(request,response,path){
  rateLimit(request);
  if(path==='/api/internal/rewards/award'&&request.method==='POST'){trusted(request);const data=await body(request);return json(response,200,await awardPoints(data))}
@@ -112,25 +121,23 @@ async function api(request,response,path){
   fail(410,'Please use the membership form and verify your phone before saving your profile.');
  }
  if(path==='/api/games/start'&&request.method==='POST'){
-  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000)delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
+  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000&&(!game.submittedHash||game.verified))delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
  }
  const match=/^\/api\/games\/([a-f0-9-]{36})\/finish$/.exec(path);
+ if(match&&request.method==='GET'){
+  const game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found.');
+  return json(response,game.verified?200:202,verificationResult(game,id));
+ }
  if(match&&request.method==='POST'){
   const data=await body(request,2*1024*1024),game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found. Please play again.');
   if(!data||typeof data!=='object'||Object.keys(data).some(key=>!['version','inputs'].includes(key)))fail(400,'Submit gameplay controls only. The server calculates the score.');
   if(game.version!==REPLAY_VERSION||data.version!==REPLAY_VERSION||!Number.isInteger(game.seed))fail(409,'The game version changed. Please refresh and play again.');
-  if(Date.now()-game.startedAt>86400000)fail(410,'This game session expired. Please play again.');
+  if(Date.now()-game.startedAt>86400000&&!game.submittedHash)fail(410,'This game session expired. Please play again.');
   const ticks=validateInputs(data.inputs),hash=createHash('sha256').update(JSON.stringify(data.inputs)).digest('hex');
-  const result=()=>({saved:true,verified:true,score:store.games[match[1]].score,best_score:store.players[id].best});
-  if(game.verified){if(game.replayHash!==hash)fail(409,'This game has already been verified with different controls.');return json(response,200,{...result(),replayed:true})}
+  if(game.verified){if(game.replayHash!==hash)fail(409,'This game has already been verified with different controls.');return json(response,200,{...verificationResult(game,id),replayed:true})}
   if(ticks/120>(Date.now()-game.startedAt)/1000+2)fail(400,'The submitted gameplay runs faster than the elapsed game time.');
-  const pending=inflight.get(match[1]);if(pending&&pending.hash!==hash)fail(409,'This game is already being verified with different controls.');
-  if(pending){await pending.promise;return json(response,200,{...result(),replayed:true})}
-  const promise=verifyGame(game.seed,data.inputs).then(verified=>{
-   if(!Number.isSafeInteger(verified.score)||verified.score<0)fail(400,'The verified score is invalid. Please play again.');
-   commit(()=>{const currentGame=store.games[match[1]],currentPlayer=store.players[id];if(!currentGame||!currentPlayer)fail(410,'This game session expired. Please play again.');currentGame.score=verified.score;currentGame.verified=true;currentGame.replayHash=hash;currentGame.finishedAt=Date.now();if(!currentPlayer.bestVerified||verified.score>currentPlayer.best){currentPlayer.best=verified.score;currentPlayer.bestAt=currentGame.finishedAt;currentPlayer.bestVerified=true}});
-  });
-  inflight.set(match[1],{hash,promise});try{await promise;return json(response,200,{...result(),replayed:false})}finally{inflight.delete(match[1])}
+  verificationJobs.submit(match[1],data.inputs,hash);
+  return json(response,202,{pending:true,verified:false,saved:false,message:'Your game has been submitted for verification.'});
  }
  if((path==='/api/leaderboard'||path==='/api/rewards/leaderboard')&&request.method==='GET'){
   if(path==='/api/rewards/leaderboard'||process.env.LEADERBOARD_MODE==='rewards'){
@@ -141,17 +148,17 @@ async function api(request,response,path){
  }
  fail(404,'This endpoint was not found.');
 }
-const publicFiles=new Set(['site-routes.js','index.html','entrance-3d.html','play.html','launching-soon.html','notify.html','first-cuts-confirmation.html','about.html','privacy.html','terms.html','membership.html','faq.html','account.html','404.html','white_logo.svg','style.css','viewer.js','sequence.js','navigation.js','frame-placement.js','plate-hover.js','reference-appearance.js','sofacet-ball.js']);
+const publicFiles=new Set(['llms.txt','seo-browser.js','seo-pages.json','favicon.ico','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','site.webmanifest','site-routes.js','index.html','entrance-3d.html','play.html','launching-soon.html','notify.html','first-cuts-confirmation.html','about.html','privacy.html','terms.html','membership.html','faq.html','account.html','404.html','white_logo.svg','style.css','viewer.js','sequence.js','navigation.js','frame-placement.js','plate-hover.js','reference-appearance.js','sofacet-ball.js']);
 const publicDirectories=new Set(['assets','vendor','sounds','leaderboard','scoreboard','references']);
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const types={'.txt':'text/plain; charset=utf-8','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const server=createServer(async(request,response)=>{
  let path='';
  try{
   const requested=new URL(request.url,'http://localhost');
   // Enable the launch aliases only with the production origin. Keep Railway
   // health checks and previews on their own hostname, and never redirect POSTs.
-  if(process.env.APP_ORIGIN==='https://sofacet.com'&&['GET','HEAD'].includes(request.method)&&/^(?:www\.sofacet\.com)(?::\d+)?$/i.test(request.headers.host||'')){
-   response.writeHead(308,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
+  if(process.env.APP_ORIGIN==='https://sofacet.com'&&['GET','HEAD'].includes(request.method)&&/^(?:www\.sofacet\.com|shopsofacet\.com)(?::\d+)?$/i.test(request.headers.host||'')){
+   response.writeHead(301,{Location:'https://sofacet.com'+requested.pathname+requested.search,'Cache-Control':'no-cache'});response.end();return;
   }
   // The former development custom domain is now an approved production alias.
   if(['https://sofacet.com','https://shopsofacet.com'].includes(process.env.APP_ORIGIN)&&['GET','HEAD'].includes(request.method)&&/^shopsofacet\.com(?::\d+)?$/i.test(request.headers.host||'')){
@@ -166,8 +173,13 @@ const server=createServer(async(request,response)=>{
   if(path.startsWith('/api/'))return await api(request,response,path);
   if(request.method!=='GET'&&request.method!=='HEAD')fail(405,'Method not allowed.');
   if(path==='/my-coins'||path==='/account.html'&&requested.searchParams.get('view')!=='signin'){
-   requested.pathname='/join';requested.searchParams.delete('view');
-   response.writeHead(302,{Location:requested.pathname+requested.search,'Cache-Control':'no-store'});response.end();return;
+   let signedIn=false;
+   try{signedIn=(await membershipApi('/api/account/session',{},playerId(request))).signedIn}catch(error){if(!(error instanceof ServiceError)||error.status!==401)throw error}
+   if(!signedIn){requested.pathname='/sign-in';requested.searchParams.delete('view');response.writeHead(302,{Location:requested.pathname+requested.search,'Cache-Control':'no-store'});response.end();return;}
+  }
+  if(path==='/robots.txt'||path==='/sitemap.xml'){
+   const content=path==='/robots.txt'?robots:sitemap();
+   response.writeHead(200,{'Content-Type':path==='/robots.txt'?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'no-cache'});response.end(request.method==='HEAD'?undefined:content);return;
   }
   const canonical=canonicalHref(path+requested.search);
   if(canonical!==path+requested.search){response.writeHead(308,{Location:canonical,'Cache-Control':'no-cache'});response.end();return;}
@@ -177,10 +189,10 @@ const server=createServer(async(request,response)=>{
   if(!target.startsWith(root+sep))fail(403,'Forbidden.');
   const info=await stat(target).catch(()=>null);
   if(!info?.isFile())fail(404,'File not found.');
-  if(artworkCDN&&extname(target)==='.html'&&!request.headers.range){
+  if(extname(target)==='.html'){
    // No configuration round trip or build-time secret is needed by the images.
-   const html=Buffer.from(readFileSync(target,'utf8').replace('</head>',`<meta name="sofacet-artwork-cdn" content="${artworkCDN}"></head>`));
-   return await sendStaticText(request,response,{body:html,status:relative==='404.html'?404:200,type:'text/html; charset=utf-8',key:target+':'+info.mtimeMs+':'+artworkCDN});
+   const html=Buffer.from(renderSEO(readFileSync(target,'utf8'),path).replace('</head>',`<meta name="sofacet-artwork-cdn" content="${artworkCDN}"></head>`));
+   return await sendStaticText(request,response,{body:html,status:relative==='404.html'?404:200,type:'text/html; charset=utf-8',key:target+':'+path+':'+info.mtimeMs+':'+artworkCDN});
   }
   if(textAsset(target)&&!request.headers.range)return await sendStaticText(request,response,{body:readFileSync(target),status:relative==='404.html'?404:200,type:types[extname(target)]||'text/plain; charset=utf-8',cacheControl:staticCacheControl(relative,requested.searchParams),key:target+':'+info.mtimeMs});
   // Range requests always address the original file. Brotli is generated by
@@ -214,8 +226,8 @@ const server=createServer(async(request,response)=>{
   if(!(error instanceof ServiceError)||error.status>=500)serverTelemetry.capture(error,{source:'request',path,method:request.method,status:error instanceof ServiceError?error.status:500});
   if(!response.headersSent){
   const known=error instanceof ServiceError;
-  if(known&&error.status===404&&!path.startsWith('/api/')&&['GET','HEAD'].includes(request.method)&&(request.headers.accept||'').includes('text/html')){
-   const document=readFileSync(resolve(root,'404.html'));
+  if(known&&error.status===404&&!path.startsWith('/api/')&&['GET','HEAD'].includes(request.method)&&(!extname(path)||(request.headers.accept||'').includes('text/html'))){
+   const document=Buffer.from(renderSEO(readFileSync(resolve(root,'404.html'),'utf8'),'/404'));
    response.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Content-Length':document.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
    response.end(request.method==='HEAD'?undefined:document);return;
   }

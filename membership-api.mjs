@@ -74,18 +74,18 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
     if (game.rewardCustomer && game.rewardCustomer !== customerId) fail(409, 'This game has already been saved to another membership.');
     return game;
   }
-  async function saveReward(customerId, normalized, gameId, id) {
+  async function updateReward(customerId, prepare, credit, preview = false) {
     const previous = jobs.get(customerId) || Promise.resolve();
     const job = previous.catch(() => {}).then(async () => {
-      const game = gameFor(gameId, id, customerId);
-      session(id, customerId, normalized);
+      const { bestScore, game, outcome, support } = prepare();
+      if (preview || (outcome && outcome.status !== 'ready')) return outcome;
       commit(() => {
         const store = getStore(); store.rewardAccounts ??= {};
         store.rewardAccounts[customerId] ??= { bestScore: 0, creditedUnits: 0 };
-        store.rewardAccounts[customerId].bestScore = Math.max(store.rewardAccounts[customerId].bestScore, game.score);
-        game.rewardCustomer = customerId;
+        store.rewardAccounts[customerId].bestScore = Math.max(store.rewardAccounts[customerId].bestScore, bestScore);
+        if (game) game.rewardCustomer = customerId;
       });
-      let ledger = getStore().rewardAccounts[customerId];
+      let ledger = getStore().rewardAccounts[customerId], newCredit = 0;
       // The supplied API grants only whole rupee units; keep the remainder in bestScore.
       while (ledger.pending || Math.floor(rewardFromPoints(ledger.bestScore)) > ledger.creditedUnits) {
         if (!ledger.pending) commit(() => {
@@ -93,9 +93,8 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
           current.pending = { eventId: 'best:' + customerId + ':' + target, points: target - current.creditedUnits, target };
         });
         const pending = getStore().rewardAccounts[customerId].pending;
-        let result;
-        try { result = await award({ token: session(id, customerId, normalized).token, points: pending.points, eventId: pending.eventId }); }
-        catch (error) { if (error.code === 'invalid_token') sessions.delete(id); throw error; }
+        const result = await credit({ customerId, points: pending.points, eventId: pending.eventId });
+        if (result.replayed !== true) newCredit += pending.points;
         commit(() => {
           const current = getStore().rewardAccounts[customerId];
           current.creditedUnits = pending.target; current.balance = result.balance;
@@ -103,12 +102,51 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
         });
         ledger = getStore().rewardAccounts[customerId];
       }
+      if (support && bestScore > (ledger.leaderboardAdjustment?.score ?? 0)) {
+        commit(() => {
+          getStore().rewardAccounts[customerId].leaderboardAdjustment = { ...support, score: bestScore };
+        });
+      }
+      if (outcome) return {...outcome, status: 'credited', savedBest: ledger.bestScore, creditedUnits: ledger.creditedUnits, newCredit};
       return { pointsSaved: true, savedPoints: ledger.bestScore, bestPoints: ledger.bestScore, remainingPoints: ledger.bestScore % POINTS_PER_RUPEE };
     });
     jobs.set(customerId, job);
     try { return await job; } finally { if (jobs.get(customerId) === job) jobs.delete(customerId); }
   }
-  return async (path, data, id) => {
+  function saveReward(customerId, normalized, gameId, id) {
+    return updateReward(customerId, () => {
+      const game = gameFor(gameId, id, customerId);
+      session(id, customerId, normalized);
+      return { game, bestScore: game.score };
+    }, async ({ points, eventId }) => {
+      try { return await award({ token: session(id, customerId, normalized).token, points, eventId }); }
+      catch (error) { if (error.code === 'invalid_token') sessions.delete(id); throw error; }
+    });
+  }
+  function recoverReward({ customerId, score: bestScore, maxCredit, support }, credit, preview) {
+    return updateReward(customerId, () => {
+      const store = getStore();
+      if (!support && !Object.values(store.players).some(player =>
+        player.profile?.customerId === customerId && player.bestVerified === true &&
+        Number.isSafeInteger(player.best) && player.best >= bestScore
+      )) return { outcome: { customerId, status: 'unverified_account_best' } };
+      const ledger = store.rewardAccounts?.[customerId] || { bestScore: 0, creditedUnits: 0 };
+      const target = Math.floor(rewardFromPoints(bestScore));
+      const needsAdjustment = support && (ledger.leaderboardAdjustment?.score ?? 0) < bestScore;
+      if (ledger.bestScore >= bestScore && ledger.creditedUnits >= target && !ledger.pending && !needsAdjustment) {
+        return { outcome: { customerId, status: 'already_credited', savedBest: ledger.bestScore, creditedUnits: ledger.creditedUnits, credit: 0 } };
+      }
+      const delta = target - ledger.creditedUnits;
+      // A newer pending award may include additional gameplay beyond this approved recovery.
+      if (delta < 0 || delta > maxCredit || ledger.bestScore > bestScore ||
+          ledger.pending && (ledger.pending.target > target || ledger.pending.points > delta ||
+          ledger.pending.eventId !== 'best:' + customerId + ':' + ledger.pending.target)) {
+        return { outcome: { customerId, status: 'ledger_needs_review' } };
+      }
+      return { bestScore, support, outcome: { customerId, status: 'ready', previousBest: ledger.bestScore, targetBest: bestScore, credit: delta } };
+    }, credit, preview);
+  }
+  const api = async (path, data, id) => {
     cleanup();
     if (path === '/api/account/session') {
       const current = sessions.get(id), saved = getStore().players[id]?.profile;
@@ -150,6 +188,13 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       if (Object.keys(data).some(key => key !== 'gameId') || typeof data.gameId !== 'string' || !uuid.test(data.gameId)) fail(400, 'Submit the completed game ID only.');
       const profile = getStore().players[id]?.profile;
       if (typeof profile?.customerId !== 'string' || !profile.customerId || typeof profile.phone !== 'string') fail(401, 'Please complete your membership first.');
+      session(id,profile.customerId,phone(profile.phone));
+      const game=getStore().games[data.gameId];
+      if(game?.player===id&&!game.verified&&game.submittedHash){
+        if(game.rewardRequestedCustomer&&game.rewardRequestedCustomer!==profile.customerId)fail(409,'This game belongs to another membership.');
+        commit(()=>{game.rewardRequestedCustomer=profile.customerId});
+        return {success:true,pointsSaved:false,verificationPending:true,gameId:data.gameId};
+      }
       return { success: true, ...await saveReward(profile.customerId, phone(profile.phone), data.gameId, id) };
     }
     if (!configured()) fail(503, 'Phone verification is not connected yet. Your SO/ COINS have not been saved. Please try again later.');
@@ -242,7 +287,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       if (data.gameId !== undefined) {
         if (typeof data.gameId !== 'string' || !uuid.test(data.gameId)) fail(400, 'This game session is invalid.');
         const game = getStore().games[data.gameId];
-        if (!game || game.player !== id || !game.verified) fail(409, 'Your score is still being verified. Please try again.');
+        if (!game || game.player !== id || (!game.verified&&!game.submittedHash)) fail(409, 'Your score has not been submitted for verification. Please return to the game and retry.');
       }
       if (proof.name !== details.name || proof.dob !== data.dateOfBirth) fail(400, 'Your details changed. Please request a new verification code.');
       const customer = session(id, proof.customerId, normalized);
@@ -250,9 +295,17 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       const remote = await remoteProfile(id, customer, registrationProfile({ ...details, email: data.email.trim(), marketingConsent: data.marketingConsent }, policy));
       if (!remote.profile_complete) fail(503, 'Your profile has not been confirmed as saved. Please try again.');
       cachedProfile(id, remote);
+      const pendingGame=data.gameId&&getStore().games[data.gameId];
+      if(pendingGame&&!pendingGame.verified){
+        if(pendingGame.rewardRequestedCustomer&&pendingGame.rewardRequestedCustomer!==customer.customer_id)fail(409,'This game belongs to another membership.');
+        commit(()=>{pendingGame.rewardRequestedCustomer=customer.customer_id});
+        return {success:true,player:publicPlayer(getStore().players[id]),pointsSaved:false,verificationPending:true,gameId:data.gameId};
+      }
       const reward = data.gameId ? await saveReward(customer.customer_id, normalized, data.gameId, id) : { pointsSaved: false, savedPoints: 0, bestPoints: 0, remainingPoints: 0 };
       return { success: true, player: publicPlayer(getStore().players[id]), ...reward };
     }
     fail(404, 'This endpoint was not found.');
   };
+  api.recoverReward = recoverReward;
+  return api;
 }

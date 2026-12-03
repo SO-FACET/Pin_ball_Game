@@ -29,9 +29,9 @@ async function withDomainSite(appOrigin,check){
 
 test('launch aliases redirect safe requests to the primary domain with the path and query intact',async()=>{
  await withDomainSite('https://sofacet.com',async request=>{
-  for(const host of ['www.sofacet.com','WWW.SOFACET.COM:443'])for(const method of ['GET','HEAD']){
+  for(const host of ['www.sofacet.com','WWW.SOFACET.COM:443','shopsofacet.com'])for(const method of ['GET','HEAD']){
    const path='/game?from=score&next=%2Fclaim',response=await request(host,path,{method});
-   assert.equal(response.status,308);
+   assert.equal(response.status,301);
    assert.equal(response.headers.location,'https://sofacet.com'+path);
    assert.equal(response.headers['cache-control'],'no-cache');
    assert.equal(response.body,'');

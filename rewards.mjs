@@ -40,7 +40,7 @@ function configuration() {
 export function rewardsConfigured() { try { configuration(); return true; } catch { return false; } }
 function valid(condition) { if (!condition) throw new ServiceError(503, unavailable); }
 function integer(value) { return Number.isSafeInteger(value) && value >= 0; }
-async function call(path, { body, token, retry = true } = {}) {
+async function call(path, { body, token, internalSecret, retry = true } = {}) {
  const { key, base } = configuration();
  const attempts = retry ? 3 : 1;
  for (let attempt = 0; attempt < attempts; attempt++) {
@@ -48,7 +48,7 @@ async function call(path, { body, token, retry = true } = {}) {
   try {
    response = await fetch(new URL(path, base), {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'x-rewards-key': key, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    headers: { 'x-rewards-key': key, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(internalSecret ? { 'x-internal-secret': internalSecret } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
     // A redirect must never forward credentials to another host.
     redirect: 'error', signal: AbortSignal.timeout(8000)
@@ -113,4 +113,21 @@ export async function awardPoints({ token, points, eventId }) {
  const data = await call('/rewards/points', { token, body: { points, idempotency_key: 'facet-pinball:' + eventId, reason: 'pinball-verified-event', external_ref: eventId, metadata: { game: 'facet-pinball' } } });
  valid(integer(data.balance) && integer(data.lifetime_earned) && typeof data.transaction_id === 'string' && data.transaction_id.length > 0 && typeof data.replayed === 'boolean');
  return { balance: data.balance, lifetime_earned: data.lifetime_earned, transaction_id: data.transaction_id, replayed: data.replayed };
+}
+
+// The local recovery operator uses Medusa's supported administrative adjustment API.
+export async function recoverPoints({ customerId, points, eventId, internalSecret, support }) {
+ if (typeof internalSecret !== 'string' || !internalSecret) throw new ServiceError(401, 'Recovery credentials are required.');
+ const data = await call('/rewards/adjust', { internalSecret, body: {
+  customer_id: customerId, points, idempotency_key: 'facet-pinball:' + eventId, reason: support ? 'pinball-support-score-adjustment' : 'pinball-verified-score-recovery'
+ } });
+ valid(integer(data.balance) && integer(data.lifetime_earned) && typeof data.replayed === 'boolean');
+ return data;
+}
+
+export async function verifyRecoveryCredentials(internalSecret) {
+ // The adjustment endpoint checks credentials first and rejects an empty request before any write.
+ try { await call('/rewards/adjust', { internalSecret, body: {}, retry: false }); }
+ catch (error) { if (error.status === 400) return; throw error; }
+ throw new ServiceError(503, 'Unexpected response from the recovery service.');
 }

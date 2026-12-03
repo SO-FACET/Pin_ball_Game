@@ -447,3 +447,30 @@ The frontend refreshes account data after changes and does not report unconfirme
 | Loading card rupee glyph | Fancy Cut Pro Regular (400) | assets/score-coins/fancy-400.woff2 |
 
 Use the shared font variables in assets/typography.css. Keep SO/ COINS, SO/ COLLECTIVE and SO/ FACET uppercase within sentence-case labels. Underlined labels should run continuously through the brand text.
+
+### Pre-launch search metadata
+
+`seo-pages.json` records the approved route metadata from the **Page tags** tab of
+https://docs.google.com/spreadsheets/d/16OOuI4tYim2ZZFayFM3aLehYZGge9hMOvCY4iCXAY0A .
+`seo.mjs` applies it to the initial server HTML; `seo-browser.js` follows history
+navigation. Robots and the sitemap are served by the server. Only homepage HTML
+includes WebSite and Organization JSON-LD. The other three older workbook tabs
+are not used.
+
+Pending approved artwork: add `og/og-home.jpg`, `og/og-game.jpg`,
+`og/og-collective.jpg`, `og/og-about.jpg` (1200 × 630 JPG) and `logo-512.png`
+(512 × 512 full logo). Add `og` to the server's publicDirectories when supplying
+the images. Until then tags use the existing working campaign image with its
+actual 1200 × 669 dimensions. The unavailable organization logo is omitted. The Facebook profile supplied
+on November 29 resolves to https://www.facebook.com/people/SoFacet/61588252381812/
+and is included in sameAs without share/tracking parameters.
+Favicon files use the existing logomark, white on black.
+
+Search Console Domain-property verification and sitemap submission require an
+account with access and, if not already verified, its DNS verification record.
+Do not add a guessed verification value. Run `node --test tests/seo.test.mjs
+ tests/page-routing.test.mjs tests/domain-routing.test.mjs` with Node 26.
+
+The preferred Google site name is exactly **SO/ FACET**. Slashless and title-case
+alternateName suggestions were removed on November 30, 2026. Google chooses its
+search display automatically; request a homepage recrawl through Search Console.
