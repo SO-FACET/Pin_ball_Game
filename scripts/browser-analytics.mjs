@@ -1,3 +1,4 @@
+import {provideTestGame} from '../tests/helpers/browser-game-session.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -61,6 +62,7 @@ function installDurationFixtureClock(){
 try{
  for(const workflow of workflows)await withRewardsSite(async({origin,awards})=>{
   const context=await browser.newContext({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+  await provideTestGame(context);
   const page=await context.newPage(),providerRequests=[],gaEvents=[],failures=[];
   const report={engine,workflow,gameMode,origin,passed:false,errors:failures};
   summary.workflows.push(report);

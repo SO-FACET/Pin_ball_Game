@@ -1,3 +1,4 @@
+import {provideTestGame} from '../tests/helpers/browser-game-session.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -18,6 +19,7 @@ try{
  for(const [name,viewport] of [['phone',{width:390,height:670}],['tall-phone',{width:393,height:852}]]){
   for(const [version,path] of [...(baseline?[['baseline','/play.html']]:[]),['current','/play.html']]){
    const context=await browser.newContext({...devices['iPhone 13'],viewport,reducedMotion:'reduce'});
+   await provideTestGame(context);
    const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
    page.on('console',message=>{if(message.type()==='error'&&/THREE\.WebGLProgram|shader.*(?:error|failed)|GL_INVALID_/i.test(message.text()))errors.push(message.text())});
    if(version==='baseline')await page.route(new URL(path,origin).href,route=>route.fulfill({contentType:'text/html',body:baselineHtml}));
@@ -86,6 +88,7 @@ try{
  }
  if(process.env.SOFACET_GAME_DEV_URL){
   const context=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:670},reducedMotion:'reduce'});
+  await provideTestGame(context);
   await context.addInitScript(()=>localStorage.setItem('sofacet.controls-practised.v1','done'));
   const page=await context.newPage();await page.goto(process.env.SOFACET_GAME_DEV_URL);
   await page.waitForFunction(()=>window.__facet?.ready(),null,{timeout:60000});await page.locator('#start').click();

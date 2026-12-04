@@ -1,3 +1,4 @@
+import {PlayerCheckError,showPlayerCheckMessage} from './player-check';
 import './style.css';
 import {track,captureError,setGameActivity,gameContext} from '../../shared/analytics.js';
 import '../../assets/site-sound.css';
@@ -249,7 +250,7 @@ $('sound').onclick=()=>{sound.setMuted(!sound.muted);siteSound.setEnabled(!sound
 $<HTMLInputElement>('volume').oninput=event=>{sound.setVolume(Number((event.target as HTMLInputElement).value));sound.unlock();updateSoundSettings()};
 async function beginGame(){if(!loaded||starting)return;siteSound.handoff();sound.unlock();starting=true;if(inspecting)toggleInspection();clearKeys();holdCharge=false;physics.setPaused(true);sync();
  try{const seed=await leaderboard.start(),fresh=await PinballPhysics.create(view.manifest,physicsAssets.vertices,physicsAssets.indices,physicsAssets.obstacles);const old=physics;physics=fresh;old.dispose();bindFeedback();completedRunRecorded=false;physics.start(seed);track('game_started',{online:!!leaderboard.gameId});leaderboard.setAnalyticsContext(gameContext());rewards.clear();if(!phone)scorecard.showScore(true);view.resetFeedback();accumulator=0;lastFrame=0;view.setReference(0);view.resize();canvas.focus();sound.setOutputActive(true);sound.play('start');sound.setMusic(true,1.5)}
- catch(error){captureError(error,{source:'game_start'});loaded=false;$('error').hidden=false;$('error-detail').textContent=error instanceof Error?error.message:String(error);$('action').hidden=true}
+ catch(error){if(error instanceof PlayerCheckError){showPlayerCheckMessage(error.message);return}captureError(error,{source:'game_start'});loaded=false;$('error').hidden=false;$('error-detail').textContent=error instanceof Error?error.message:String(error);$('action').hidden=true}
  finally{starting=false;if(loaded)sync();else siteSound.setActive(true)}
 }
 $('start').onclick=()=>{if(!loaded||starting||tutorial?.active)return;if(!tutorial!.seen)openPractice('onboarding');else void beginGame()};

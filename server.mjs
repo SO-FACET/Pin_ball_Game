@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {normalisePhone} from './membership-source/src/phone.js';
 import {ServiceError,rewardsLeaderboard,awardPoints} from './rewards.mjs';
 import {validateInputs,verifyGame} from './verify-game.mjs';
+import {checkBrowser,checkChallenge,rejectPlay} from './fair-play.mjs';
 import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
@@ -94,6 +95,28 @@ async function api(request,response,path){
   try{const customer=await membershipApi(path,{},id);return json(response,200,{userId:analyticsUserId(customer.customerId)})}
   catch{return json(response,200,{userId:null})}
  }
+ if(path==='/api/games/start'&&request.method==='POST'){
+  const data=await body(request,4096);
+  if(!data||typeof data!=='object'||Array.isArray(data))fail(400,'Please send a game start request.');
+  checkBrowser(request.headers,data.webdriver);
+  const {challengeSiteKey,tokenHash}=await checkChallenge(data,new URL(request.headers.origin).hostname);
+  if(challengeSiteKey)return json(response,200,{challengeSiteKey});
+  // Siteverify can accept two concurrent redemptions. From here through
+  // commit there is no await, so only one can mint a seed on this service.
+  if(tokenHash&&Object.values(store.games).some(game=>game.startTokenHash===tokenHash))rejectPlay('challenge_reused',403,'Please complete the player check again.');
+  const [id,p]=player(request,response),customerId=p.profile?.customerId;
+  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();
+  commit(()=>{
+   for(const [key,game] of Object.entries(store.games)){
+    if(now-game.startedAt>86400000&&(!game.submittedHash||game.verified)){delete store.games[key];continue}
+    // A new run ends the time budget of an older run. Delayed submissions
+    // can still verify all the ticks that were actually available before it.
+    if(!game.verified&&!game.submittedHash&&!game.playEndedAt&&(game.player===id||(customerId&&game.startedByCustomer===customerId)))game.playEndedAt=now;
+   }
+   store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION,startedByCustomer:customerId,startTokenHash:tokenHash};
+  });
+  return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
+ }
  const [id,p]=player(request,response);
  if(path==='/api/player'&&request.method==='GET')return json(response,200,publicPlayer(p));
  if(path==='/api/account'&&request.method==='GET'){
@@ -118,9 +141,6 @@ async function api(request,response,path){
  if(path==='/api/member'&&request.method==='POST'){
   fail(410,'Please use the membership form and verify your phone before saving your profile.');
  }
- if(path==='/api/games/start'&&request.method==='POST'){
-  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();commit(()=>{for(const [key,game] of Object.entries(store.games))if(now-game.startedAt>86400000&&(!game.submittedHash||game.verified))delete store.games[key];store.games[gameId]={player:id,startedAt:now,seed,version:REPLAY_VERSION}});return json(response,201,{id:gameId,seed,version:REPLAY_VERSION});
- }
  const match=/^\/api\/games\/([a-f0-9-]{36})\/finish$/.exec(path);
  if(match&&request.method==='GET'){
   const game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found.');
@@ -133,7 +153,11 @@ async function api(request,response,path){
   if(Date.now()-game.startedAt>86400000&&!game.submittedHash)fail(410,'This game session expired. Please play again.');
   const ticks=validateInputs(data.inputs),hash=createHash('sha256').update(JSON.stringify(data.inputs)).digest('hex');
   if(game.verified){if(game.replayHash!==hash)fail(409,'This game has already been verified with different controls.');return json(response,200,{...verificationResult(game,id),replayed:true})}
-  if(ticks/120>(Date.now()-game.startedAt)/1000+2)fail(400,'The submitted gameplay runs faster than the elapsed game time.');
+  if(!game.submittedHash){
+   checkBrowser(request.headers);
+   if(ticks/120>((game.playEndedAt??Date.now())-game.startedAt)/1000+2)rejectPlay('elapsed_time',400,'The submitted gameplay runs faster than the elapsed game time.',match[1]);
+   if(data.inputs.some(([bits])=>(bits&3)===3))rejectPlay('impossible_controls',400,'The submitted controls could not be played on this table.',match[1]);
+  }
   verificationJobs.submit(match[1],data.inputs,hash);
   return json(response,202,{pending:true,verified:false,saved:false,message:'Your game has been submitted for verification.'});
  }

@@ -1,3 +1,4 @@
+import {provideTestGame} from '../tests/helpers/browser-game-session.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -44,6 +45,12 @@ try{
  await page.waitForSelector('#stage[data-ready="true"]',{timeout:60000});
  const reject=page.getByRole('button',{name:/^(Essential only|Reject optional)$/});
  if(await reject.isVisible())await reject.click();
+ await page.locator('#start').click();
+ const check=page.getByRole('dialog',{name:'Player verification'});
+ await check.waitFor();
+ assert.match(await check.innerText(),/regular browser/);
+ await check.getByRole('button',{name:'Close'}).click();
+ await provideTestGame(context);
  await page.locator('#start').click();
  await page.waitForFunction(()=>!document.querySelector('#touch-launch').hidden&&!document.querySelector('#touch-launch').disabled);
  await page.locator('#pause').click();

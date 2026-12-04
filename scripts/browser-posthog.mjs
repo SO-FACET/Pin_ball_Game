@@ -1,3 +1,4 @@
+import {provideTestGame} from '../tests/helpers/browser-game-session.mjs';
 // Real pinned browser SDK + rrweb against an isolated local application. No
 // project settings or production capture rules are changed by this fixture.
 import assert from 'node:assert/strict';
@@ -72,6 +73,7 @@ Object.assign(process.env,{ANALYTICS_ENABLED:'false',GA4_MEASUREMENT_ID:'',POSTH
 try{
  await withRewardsSite(async({origin})=>{
   const context=await browser.newContext({viewport:{width:1280,height:1000},reducedMotion:'reduce'});
+  await provideTestGame(context);
   const page=await context.newPage();page.setDefaultTimeout(20000);
   page.on('pageerror',error=>failures.push(error.message));
   page.on('console',message=>{if(['warning','error'].includes(message.type())&&/rrweb|PostHog|canvas/i.test(message.text()))summary.sdkWarnings.push(message.text())});

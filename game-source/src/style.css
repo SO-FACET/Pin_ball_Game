@@ -513,3 +513,9 @@ body:has(#table-intro:not([hidden])) #stage .side-panel #message{display:none}
  .leaderboard-actions :is(#leaderboard-save,#leaderboard-play){flex:1;min-width:0;width:auto;padding:10px;font-size:12px;white-space:nowrap}
 }
 @media(max-width:450px){.leaderboard-actions{flex-direction:column;align-items:stretch}}
+
+#player-check{box-sizing:border-box;width:min(360px,96vw);padding:20px;border:1px solid #777;border-radius:8px;background:#151515;color:#fff}
+#player-check::backdrop{background:rgba(0,0,0,.75)}
+#player-check h2{margin:0;font-size:1.25rem}
+#player-check p{line-height:1.4}
+#player-check button{margin-top:12px;padding:8px 16px;cursor:pointer}

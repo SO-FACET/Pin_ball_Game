@@ -236,7 +236,11 @@ Scoring is shared between the client simulation and server replay verification. 
 
 `GET /api/player` supplies the current player's authoritative state using an HttpOnly session cookie. Membership recognition currently applies to that browser session; cross-device login is a separate backend requirement.
 
-The client starts a game with `POST /api/games/start`, then submits its replay version and packed control inputs to `POST /api/games/:id/finish`. The shared simulation is now replay version 23. Deploy the frontend and verification service together; sessions started on an older version must start a fresh game after updating. The server replays those controls against the shared simulation and records the score. Do not accept client-supplied scores or redeemable reward amounts.
+The server rejects ranked game starts from browsers that declare automation. Starting a new run closes the previous run’s time budget for that player cookie or recognized account. The server also rejects new replays with simultaneous left and right flippers, which the game controls cannot produce. Search service logs for `game-fair-play` to see rejection reasons. A high score or a shared IP address alone does not establish automation.
+
+To check browsers that do not declare automation, configure a managed Cloudflare Turnstile widget for each game hostname and set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the game service. With both set, every new ranked run requires a fresh token validated server-side for the game action and hostname. Provider outages or partial configuration prevent new ranked starts. Existing submissions can finish verification. [Cloudflare Turnstile configuration](https://developers.cloudflare.com/turnstile/get-started/)
+
+The client starts a game with `POST /api/games/start`, then submits its replay version and packed control inputs to `POST /api/games/:id/finish`. The shared simulation is now replay version 27. Deploy the frontend and verification service together; sessions started on an older version must start a fresh game after updating. The server replays those controls against the shared simulation and records the score. Do not accept client-supplied scores or redeemable reward amounts.
 
 All writes require JSON and the configured exact Origin. Keep the frontend and API on the same origin unless the session and origin model is deliberately updated.
 

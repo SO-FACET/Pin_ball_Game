@@ -1,3 +1,4 @@
+import {provideTestGame} from '../tests/helpers/browser-game-session.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
@@ -6,6 +7,7 @@ const engine=process.env.SOFACET_BROWSER||'webkit';
 const browser=await ({chromium,webkit}[engine]).launch(engine==='chromium'?{args:['--enable-gpu']}:{});
 try{
  const context=await browser.newContext({...devices['iPhone 13'],reducedMotion:'no-preference'});
+ await provideTestGame(context);
  await context.addInitScript(()=>localStorage.setItem('sofacet.controls-practised.v1','done'));
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error'&&/THREE\.WebGLProgram|GL_INVALID_/i.test(m.text()))errors.push(m.text())});

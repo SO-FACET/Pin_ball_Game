@@ -295,6 +295,12 @@ body[data-game-loading] .menu-panel:not([data-open]){visibility:hidden;pointer-e
  <div class="charge" role="progressbar" aria-label="Spring charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="charge-fill"></span></div>
  </main>
 
+ <dialog id="player-check" aria-labelledby="player-check-title" aria-describedby="player-check-status">
+  <h2 id="player-check-title">Player verification</h2>
+  <p id="player-check-status"></p>
+  <div id="player-check-widget"></div>
+  <form method="dialog"><button type="submit">Close</button></form>
+ </dialog>
  <dialog id="post-game-rewards" aria-labelledby="rewards-heading" aria-describedby="rewards-score rewards-value-line rewards-expiry">
   <div id="reward-notice-art"></div>
   <div class="rewards-panel">
