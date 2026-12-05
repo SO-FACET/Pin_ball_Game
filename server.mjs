@@ -132,7 +132,7 @@ async function api(request,response,path){
   response.setHeader('Set-Cookie',`sofacet_pinball_player=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${process.env.APP_ORIGIN?.startsWith('https://')?'; Secure':''}`);
   return json(response,200,{success:true});
  }
- if(['/api/account/details','/api/account/otp/request','/api/account/otp/verify'].includes(path)&&request.method==='POST')return json(response,200,await membershipApi(path,await body(request),id));
+ if(['/api/account/recover-outage','/api/account/details','/api/account/otp/request','/api/account/otp/verify'].includes(path)&&request.method==='POST')return json(response,200,await membershipApi(path,await body(request),id));
  // Separate sign-in and deletion still require the backend's verified account service.
  if(['/api/account/preferences','/api/account/delete'].includes(path)&&request.method==='POST'){
   if(!path.includes('/otp/')&&!p.profile)fail(401,'Please sign in to manage your account.');
