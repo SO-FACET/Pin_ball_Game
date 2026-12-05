@@ -1,3 +1,4 @@
+import {claimInput,queueOutageClaim,publicClaim} from './outage-claims.mjs';
 import {outageRecovery} from './outage-recovery.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ServiceError, rewardsScore, rewardsProfile, awardPoints } from './rewards.mjs';
@@ -66,6 +67,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
     cachedProfile(id, remote);
     const ledger = getStore().rewardAccounts?.[customer.customer_id], player = getStore().players[id];
     return { name: remote.name, leaderboardName: remote.leaderboard_name, email: remote.email, phoneNumber: remote.phone,
+      outageClaim: publicClaim(Object.values(getStore().outageClaims || {}).find(c=>c.customerId===customer.customer_id)),
       recoveryAvailable: outageRecovery(getStore(), id, customer.customer_id).missingCoins > 0,
       marketingConsent: remote.marketing_consent, savedPoints: standing.balance * POINTS_PER_RUPEE + (ledger && !ledger.pending ? ledger.bestScore % POINTS_PER_RUPEE : 0),
       bestPoints: Math.max(ledger?.bestScore || 0, player.bestVerified ? player.best : 0) };
@@ -150,6 +152,14 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
   }
   const api = async (path, data, id) => {
     cleanup();
+    if (path === '/api/account/outage-claim') {
+      await readAccount(id); // Requires a complete account and fresh OTP session.
+      const saved = getStore().players[id].profile;
+      let input;try { input=claimInput(data); } catch(error) { fail(400,error.message); }
+      let claim;
+      commit(()=>{claim=queueOutageClaim(getStore(),saved.customerId,id,input,now());});
+      return {claim:publicClaim(claim)};
+    }
     if (path === '/api/account/recover-outage') {
       // readAccount requires a live OTP-authenticated session and a complete profile.
       await readAccount(id);
