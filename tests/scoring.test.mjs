@@ -78,6 +78,7 @@ test('a complete three-ball game has the same score in the server replay worker'
  }
  assert.equal(physics.state,'finished');assert.equal(physics.drains,3);assert.equal(physics.lives,0);assert.ok(physics.launches>=3);
  const score=physics.score,result=await verifyGame(seed,inputs);assert.ok(score>=0);assert.ok(result.score>=0);assert.equal(result.score,score);
+ assert.deepEqual(result.inputReview.flags,[]);assert.equal(result.inputReview.flippers.left.presses,0);
 });
 
 

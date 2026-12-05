@@ -519,3 +519,6 @@ body:has(#table-intro:not([hidden])) #stage .side-panel #message{display:none}
 #player-check h2{margin:0;font-size:1.25rem}
 #player-check p{line-height:1.4}
 #player-check button{margin-top:12px;padding:8px 16px;cursor:pointer}
+#touch-heatmap{position:fixed;inset:0;width:100%;height:100%;z-index:8;pointer-events:none;image-rendering:pixelated}
+#touch-heatmap[hidden]{display:none}
+#heatmap-help{grid-column:1/-1}

@@ -250,6 +250,21 @@ To check browsers that do not declare automation, configure a managed Cloudflare
 
 The client starts a game with `POST /api/games/start`, then submits its replay version and packed control inputs to `POST /api/games/:id/finish`. The shared simulation is now replay version 27. Deploy the frontend and verification service together; sessions started on an older version must start a fresh game after updating. The server replays those controls against the shared simulation and records the score. Do not accept client-supplied scores or redeemable reward amounts.
 
+#### Flipper timing and touch heatmaps
+
+Each newly verified replay writes one private `game-input-review` event with the game ID, score, and per-flipper press count, median and 90th-percentile press intervals and hold durations. Timing uses active play at 120 ticks per second. A regularity flag requires at least 48 same-side intervals, a median of 9–120 ticks, and at least 92% of intervals within one tick of that median.
+
+The reaction measure starts after a scoring hit in the replay. It counts hits at least one second after the previous hit, with both flippers released and no press in the previous 250 ms. The next press within 500 ms contributes to the delay distribution. Missed responses remain in the denominator. At least 12 eligible hits and at least 90% followed by a press within four ticks (about 33 ms) produce a review flag. Anticipation, accessibility controls, and frame scheduling can affect timing. Review flags leave scores and rewards intact.
+
+With Analytics enabled, accepted touchscreen presses on the table and launch button populate a 12 × 12 grid for each screen orientation. Each cell counts up to 255. Players can enable **Show touch heatmap** in game settings for the current run. Changing runs or withdrawing Analytics clears the in-memory map. Submitted grids are client-reported and optional. Keyboard play, an interrupted submission, or missing consent can leave a verified run without a map.
+
+To review a game, find its ID from `game-score-verified` or filter the private service logs for `game-input-review` and a nonempty `flags` array. Render a local HTML report from the matching deployment's JSON logs, then open the file in a browser. Set `GAME_ID` and `DEPLOYMENT` to the game and deployment you are investigating. For development use the `Pin_ball_Game` service.
+
+```sh
+railway logs "$DEPLOYMENT" -s facet-pinball -e production --json -n 5000 |
+  node scripts/game-input-report.mjs "$GAME_ID" > game-input-review.html
+```
+
 All writes require JSON and the configured exact Origin. Keep the frontend and API on the same origin unless the session and origin model is deliberately updated.
 
 ### Membership contracts

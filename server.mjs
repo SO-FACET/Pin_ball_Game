@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {normalisePhone} from './membership-source/src/phone.js';
 import {ServiceError,rewardsLeaderboard,awardPoints} from './rewards.mjs';
 import {validateInputs,verifyGame} from './verify-game.mjs';
+import {cleanTouchGrid} from './shared/touch-grid.js';
 import {checkBrowser,checkChallenge,checkRecentGames,rejectPlay} from './fair-play.mjs';
 import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
@@ -150,7 +151,7 @@ async function api(request,response,path){
  }
  if(match&&request.method==='POST'){
   const data=await body(request,2*1024*1024),game=store.games[match[1]];if(!game||game.player!==id)fail(404,'This game session was not found. Please play again.');
-  if(!data||typeof data!=='object'||Object.keys(data).some(key=>!['version','inputs'].includes(key)))fail(400,'Submit gameplay controls only. The server calculates the score.');
+  if(!data||typeof data!=='object'||Object.keys(data).some(key=>!['version','inputs','touchGrid'].includes(key)))fail(400,'Submit gameplay controls only. The server calculates the score.');
   if(game.version!==REPLAY_VERSION||data.version!==REPLAY_VERSION||!Number.isInteger(game.seed))fail(409,'The game version changed. Please refresh and play again.');
   if(Date.now()-game.startedAt>86400000&&!game.submittedHash)fail(410,'This game session expired. Please play again.');
   const ticks=validateInputs(data.inputs),hash=createHash('sha256').update(JSON.stringify(data.inputs)).digest('hex');
@@ -160,7 +161,7 @@ async function api(request,response,path){
    if(ticks/120>((game.playEndedAt??Date.now())-game.startedAt)/1000+2)rejectPlay('elapsed_time',400,'The submitted gameplay runs faster than the elapsed game time.',match[1]);
    if(data.inputs.some(([bits])=>(bits&3)===3))rejectPlay('impossible_controls',400,'The submitted controls could not be played on this table.',match[1]);
   }
-  verificationJobs.submit(match[1],data.inputs,hash);
+  verificationJobs.submit(match[1],data.inputs,hash,cleanTouchGrid(data.touchGrid));
   return json(response,202,{pending:true,verified:false,saved:false,message:'Your game has been submitted for verification.'});
  }
  if((path==='/api/leaderboard'||path==='/api/rewards/leaderboard')&&request.method==='GET'){

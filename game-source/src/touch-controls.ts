@@ -3,7 +3,7 @@ export function selectPaddle(left:boolean,right:boolean,previous:PaddleSide|null
  return previous&&(previous==='left'?left:right)?previous:left?'left':right?'right':null;
 }
 
-export function connectTouchControls(canvas:HTMLElement,launch:HTMLButtonElement,enabled:(control:'paddle'|'launch')=>boolean,onLaunch:()=>void,onChange:(state:{left:boolean;right:boolean;space:boolean})=>void){
+export function connectTouchControls(canvas:HTMLElement,launch:HTMLButtonElement,enabled:(control:'paddle'|'launch')=>boolean,onLaunch:()=>void,onChange:(state:{left:boolean;right:boolean;space:boolean})=>void,onPress?:(event:PointerEvent)=>void){
  const state={left:false,right:false,space:false};
  const held=new Map<number,{control:keyof typeof state;element:HTMLElement}>();
  const update=()=>{state.left=state.right=state.space=false;for(const touch of held.values())state[touch.control]=true;launch.setAttribute('aria-pressed',String(state.space));onChange(state)};
@@ -14,7 +14,7 @@ export function connectTouchControls(canvas:HTMLElement,launch:HTMLButtonElement
    if(!enabled(isLaunch?'launch':'paddle')||held.has(e.pointerId)||e.button!==0)return;
    e.preventDefault();const bounds=canvas.getBoundingClientRect();
    const control=isLaunch?'space':e.clientX<bounds.left+bounds.width/2?'left':'right';
-   held.set(e.pointerId,{control,element});element.setPointerCapture(e.pointerId);if(isLaunch)onLaunch();update();
+   held.set(e.pointerId,{control,element});element.setPointerCapture(e.pointerId);if(isLaunch)onLaunch();update();onPress?.(e);
   },{passive:false});
   for(const name of ['pointerup','pointercancel','lostpointercapture'])element.addEventListener(name,event=>release(event as PointerEvent));
   element.addEventListener('contextmenu',event=>event.preventDefault());

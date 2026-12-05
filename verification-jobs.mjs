@@ -18,9 +18,11 @@ export function createVerificationJobs({dir,getStore,commit,verify,onVerified=as
     if(!Number.isSafeInteger(result.score)||result.score<0)throw new ServiceError(400,'The verified score is invalid.');
     commit(()=>{const current=getStore().games[id],player=getStore().players[current.player];
      current.score=result.score;current.verified=true;current.replayHash=replay.hash;current.finishedAt=Date.now();current.verification={state:'verified',updatedAt:Date.now()};
+     if(result.inputReview?.flags.length)current.reviewFlags=result.inputReview.flags;
      if(!player.bestVerified||result.score>player.best){player.best=result.score;player.bestAt=current.finishedAt;player.bestVerified=true}
     });
     console.info(JSON.stringify({event:'game-score-verified',gameId:id,score:result.score,playerBest:getStore().players[game.player].best}));
+    if(result.inputReview)console.info(JSON.stringify({event:'game-input-review',gameId:id,score:result.score,...result.inputReview,touchGrid:replay.touchGrid}));
     unlinkSync(join(directory,id+'.json'));
     try{await onVerified(id)}catch{console.warn(JSON.stringify({event:'reward-credit-pending',gameId:id}))}
    }catch(error){
@@ -30,7 +32,7 @@ export function createVerificationJobs({dir,getStore,commit,verify,onVerified=as
   }}finally{running=false}
  }
  function schedule(id){if(!scheduled.has(id)){scheduled.add(id);queue.push(id);void drain()}}
- function submit(id,inputs,hash){
+ function submit(id,inputs,hash,touchGrid){
   const game=getStore().games[id];
   if(game.submittedHash&&game.submittedHash!==hash)throw new ServiceError(409,'This game was submitted with different controls.');
   if(game.verified)return;
@@ -38,7 +40,7 @@ export function createVerificationJobs({dir,getStore,commit,verify,onVerified=as
   if(scheduled.size>=50)throw new ServiceError(503,'Verification is busy. Please retry shortly.');
   const file=join(directory,id+'.json');
   if(existsSync(file)&&JSON.parse(readFileSync(file,'utf8')).hash!==hash)throw new ServiceError(409,'This game was submitted with different controls.');
-  if(!existsSync(file)){writeFileSync(file+'.tmp',JSON.stringify({inputs,hash}),{mode:0o600});renameSync(file+'.tmp',file)}
+  if(!existsSync(file)){writeFileSync(file+'.tmp',JSON.stringify({inputs,hash,touchGrid}),{mode:0o600});renameSync(file+'.tmp',file)}
   commit(()=>{game.submittedAt??=Date.now();game.submittedHash=hash;game.verification={state:'queued',updatedAt:Date.now()}});schedule(id);
  }
  function resume(){for(const [id,g] of Object.entries(getStore().games))if(!g.verified&&g.submittedHash&&['queued','processing'].includes(g.verification?.state))schedule(id)}

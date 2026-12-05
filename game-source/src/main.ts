@@ -8,6 +8,7 @@ import type {Obstacle} from './physics';
 import type {XYZ} from './types';
 import {connectLeaderboard} from './leaderboard';
 import {connectTouchControls,selectPaddle} from './touch-controls';
+import {connectTouchHeatmap} from './touch-heatmap';
 import type {PaddleSide} from './touch-controls';
 import {completeViewOnly,phoneDevice} from './device-view';
 import {connectFlipScorecard} from './flip-scorecard';
@@ -32,6 +33,7 @@ if(import.meta.env.DEV){
 }
 const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const stage=$('stage'),viewport=$('viewport'),canvas=$<HTMLCanvasElement>('game');
+const heatmap=connectTouchHeatmap($<HTMLInputElement>('show-touch-heatmap'),$<HTMLCanvasElement>('touch-heatmap'));
 const chargeFill=$('charge-fill'),chargeMeter=document.querySelector<HTMLElement>('.charge')!;
 const mobileLives=$('mobile-lives'),lifeHearts=mobileLives.querySelectorAll<HTMLImageElement>('img');
 const scorecardPanel=$('scorecard-panel'),flipCard=$<HTMLButtonElement>('flip-card');
@@ -151,7 +153,9 @@ let cookieSettingsOpen=document.documentElement.dataset.cookieSettingsOpen==='tr
 const canTouch=(control:'paddle'|'launch')=>loaded&&!cookieSettingsOpen&&!starting&&!tutorial?.active&&!inspecting&&!physics.paused&&physics.state!=='finished'&&menu.hidden&&!registration.open&&!rewards.dialog.open&&!leaderboard.dialog.open&&(control==='paddle'||physics.active&&(physics.state==='launcher'||physics.state==='charging'));
 function paddleInput(state=touch.state){activePaddle=selectPaddle(keyboardPaddle('left')||state.left,keyboardPaddle('right')||state.right,activePaddle);return{left:activePaddle==='left',right:activePaddle==='right'}}
 function updatePaddleSound(state=touch.state){const selected=paddleInput(state);for(const side of ['left','right'] as const){const held=canTouch('paddle')&&selected[side];if(held&&!paddleSoundHeld[side])playPaddleSound(side);paddleSoundHeld[side]=held;recordControl(side,loaded&&physics.active&&held,keyboardPaddle(side)?'keyboard':'touch')}recordControl('launch',canTouch('launch')&&(keys.has('Space')||state.space),keys.has('Space')?'keyboard':'touch')}
-const touch=connectTouchControls(canvas,launchButton,canTouch,()=>{holdCharge=false},state=>{for(const side of ['left','right'] as const){if(previousTouch[side]&&!state[side]&&!keyboardPaddle(side))releasedPaddles[side]=true;previousTouch[side]=state[side]}updatePaddleSound(state)});
+const touch=connectTouchControls(canvas,launchButton,canTouch,()=>{holdCharge=false},state=>{for(const side of ['left','right'] as const){if(previousTouch[side]&&!state[side]&&!keyboardPaddle(side))releasedPaddles[side]=true;previousTouch[side]=state[side]}updatePaddleSound(state)},event=>{
+ if(physics.active && parentVisible && gamePageVisible && !document.hidden && !infoOpen)heatmap.record(event);
+});
 const input=()=>{const selected=paddleInput();const controls={left:!releasedPaddles.left&&selected.left,right:!releasedPaddles.right&&selected.right,space:keys.has('Space')||touch.state.space,holdCharge};releasedPaddles.left=releasedPaddles.right=false;return controls};
 const clearKeys=()=>{keys.clear();touch.clear();activePaddle=null;releasedPaddles.left=releasedPaddles.right=true;paddleSoundHeld.left=paddleSoundHeld.right=false};
 window.addEventListener('sofacet:cookie-settings',()=>{cookieSettingsOpen=document.documentElement.dataset.cookieSettingsOpen==='true';clearKeys();accumulator=0;lastFrame=0;if(loaded)sync()});
@@ -213,7 +217,7 @@ function sync(p=physics.pose()){
  if(p.state==='finished'&&!completedRunRecorded){completedRunRecorded=true;
   track('game_finished',{points:p.score});
   clearKeys();holdCharge=false;showResult();
-  void leaderboard.finish().catch(error=>console.warn('Completed game remains pending verification.',error));
+  void leaderboard.finish(heatmap.snapshot()).catch(error=>console.warn('Completed game remains pending verification.',error));
  }
  if(view.scoreboard.update(p.score,highScore??0,p.lives))view.needsRender=true;
  scorecard.update(p.score,highScore);applyScoreboardLayout();
@@ -249,7 +253,7 @@ function updateSoundSettings(){$('volume-value').textContent=Math.round(sound.vo
 $('sound').onclick=()=>{sound.setMuted(!sound.muted);siteSound.setEnabled(!sound.muted);updateSoundSettings()};
 $<HTMLInputElement>('volume').oninput=event=>{sound.setVolume(Number((event.target as HTMLInputElement).value));sound.unlock();updateSoundSettings()};
 async function beginGame(){if(!loaded||starting)return;siteSound.handoff();sound.unlock();starting=true;if(inspecting)toggleInspection();clearKeys();holdCharge=false;physics.setPaused(true);sync();
- try{const seed=await leaderboard.start(),fresh=await PinballPhysics.create(view.manifest,physicsAssets.vertices,physicsAssets.indices,physicsAssets.obstacles);const old=physics;physics=fresh;old.dispose();bindFeedback();completedRunRecorded=false;physics.start(seed);track('game_started',{online:!!leaderboard.gameId});leaderboard.setAnalyticsContext(gameContext());rewards.clear();if(!phone)scorecard.showScore(true);view.resetFeedback();accumulator=0;lastFrame=0;view.setReference(0);view.resize();canvas.focus();sound.setOutputActive(true);sound.play('start');sound.setMusic(true,1.5)}
+ try{const seed=await leaderboard.start(),fresh=await PinballPhysics.create(view.manifest,physicsAssets.vertices,physicsAssets.indices,physicsAssets.obstacles);const old=physics;physics=fresh;old.dispose();bindFeedback();completedRunRecorded=false;heatmap.reset();physics.start(seed);track('game_started',{online:!!leaderboard.gameId});leaderboard.setAnalyticsContext(gameContext());rewards.clear();if(!phone)scorecard.showScore(true);view.resetFeedback();accumulator=0;lastFrame=0;view.setReference(0);view.resize();canvas.focus();sound.setOutputActive(true);sound.play('start');sound.setMusic(true,1.5)}
  catch(error){if(error instanceof PlayerCheckError){showPlayerCheckMessage(error.message);return}captureError(error,{source:'game_start'});loaded=false;$('error').hidden=false;$('error-detail').textContent=error instanceof Error?error.message:String(error);$('action').hidden=true}
  finally{starting=false;if(loaded)sync();else siteSound.setActive(true)}
 }

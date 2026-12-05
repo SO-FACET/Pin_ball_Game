@@ -76,11 +76,11 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   if(!selected.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.className='board-empty';cell.textContent='No scores yet.';row.append(cell);rows.append(row)}
   setBrandText(status,board.mode==='rewards'&&!board.me?'Your personal rewards rank requires an identified SO/ FACET customer session.':'');
  }
- async function submit(target:Run){
+ async function submit(target:Run,touchGrid?:Partial<Record<'portrait'|'landscape',number[]>>){
   if(target.submitted)return;
   if(target.error||!target.id)throw new Error(target.error||'This game could not connect for verification. Please play again with a connection.');
   try{sessionStorage.setItem('sofacet-pending-replay',JSON.stringify({id:target.id,inputs:target.inputs,version:REPLAY_VERSION}))}catch{}
-  target.submission??=request<{score?:number;best_score?:number;pending?:boolean}>('/api/games/'+target.id+'/finish',{version:REPLAY_VERSION,inputs:target.inputs},15000).then(async result=>{
+  target.submission??=request<{score?:number;best_score?:number;pending?:boolean}>('/api/games/'+target.id+'/finish',{version:REPLAY_VERSION,inputs:target.inputs,touchGrid},15000).then(async result=>{
    if(result.pending)result=await waitForVerification(target.id!,{request,onPending:(message:string)=>{if(target===run)status.textContent=message}});
    const verified=result as {score:number;best_score:number};
    return verified;
@@ -116,7 +116,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   dialog,ready,
   get gameId(){return run.id},
   setAnalyticsContext(context:{run_sequence?:number}){run.analyticsContext=context},
-  finish(){run.ended=true;return submit(run)},
+  finish(touchGrid?:Partial<Record<'portrait'|'landscape',number[]>>){run.ended=true;return submit(run,touchGrid)},
   async start(){
    const next:Run={inputs:[],ticks:0,ended:false,submitted:false,previousBest:player?.member?player.best_score:null};
    type Started={id:string;seed:number;version:number};

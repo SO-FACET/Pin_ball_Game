@@ -17,6 +17,7 @@ function game(){
  const context={events,loaded:true,physics,starting:false,inspecting:false,infoOpen:false,parentVisible:true,gamePageVisible:true,cookieSettingsOpen:false,
   analyticsGameActivity:undefined,previousUi:[],previousCharge:-1,completedRunRecorded:false,phone:true,highScore:null,holdCharge:false,
   accumulator:0,lastFrame:0,animationFrame:0,resumeAfterInfo:false,resumeAfterMembership:false,
+  heatmap:{reset(){},snapshot(){return undefined}},
   document,window:{parent,top:{removeEventListener(){}},addEventListener:(name,fn)=>listeners[name]=fn},location:{origin:'https://site.test'},
   addEventListener:(name,fn)=>listeners[name]=fn,cancelAnimationFrame(){},syncLoadingAnimation(){},requestGameFrame(){},restoreScreenRoute(){},
   $:element,chargeFill:element('charge'),chargeMeter:element('charge-meter'),mobileLives:element('lives'),lifeHearts:[],stage:element('stage'),settings:element('settings'),launchButton:element('launch'),
