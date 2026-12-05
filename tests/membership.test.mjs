@@ -286,3 +286,12 @@ test('outage recovery retains idempotency after an ambiguous credit timeout',asy
  assert.equal(f.store.rewardAccounts.cus_test.creditedUnits,410);
  assert.equal([...f.credited.values()].reduce((a,b)=>a+b,0),410);
 });
+test('unlinked outage claims require fresh OTP ownership, persist once and never award points',async()=>{
+ const f=setup();await assert.rejects(f.api('/api/account/outage-claim',{supportReference:'support-1234'},'one'),status(401));
+ const verificationToken=await verified(f);await f.api('/api/membership',{...valid,verificationToken},'one');const calls=f.calls.length;
+ const first=await f.api('/api/account/outage-claim',{supportReference:'support-1234'},'one');assert.equal(first.claim.status,'pending_review');assert.equal(f.calls.length,calls);
+ const retry=await f.api('/api/account/outage-claim',{supportReference:'support-5678'},'one');assert.equal(retry.claim.id,first.claim.id);assert.equal(Object.keys(f.store.outageClaims).length,1);
+ assert.equal((await f.api('/api/account',{},'one')).outageClaim.id,first.claim.id);
+ await assert.rejects(f.api('/api/account/outage-claim',{score:199000,supportReference:'support-1234'},'one'),status(400));
+ f.advance(31*60000);await assert.rejects(f.api('/api/account/outage-claim',{supportReference:'support-1234'},'one'),status(401));
+});
