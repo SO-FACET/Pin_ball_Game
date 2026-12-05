@@ -18,6 +18,7 @@ export function renderSEO(html,path){
   if(existsSync(new URL('logo-512.png',root)))organization.logo={'@type':'ImageObject',url:origin+'/logo-512.png',width:512,height:512};
   tags.push('<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':[{'@type':'WebSite','@id':origin+'/#website',url:origin+'/',name:'SO/ FACET',inLanguage:'en-IN',publisher:{'@id':origin+'/#organization'}},organization]}).replaceAll('<','\\u003c')+'</script>');
  }
+ if(path==='/join')html=html.replace('<div id="membership-root"></div>','<div id="membership-root"><main><h1 style="margin:0;padding:96px 24px 0;text-align:center;font:400 clamp(32px,5vw,56px)/1.15 \'Brilliant Cut Pro\',sans-serif;color:#f6f4f7">Join the SO/ COLLECTIVE</h1></main></div>');
  return html.replace(/<html\b[^>]*>/i,tag=>tag.replace(/\s+lang=(?:"[^"]*"|'[^']*')/i,'').replace('>',' lang="en-IN">'))
   .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
   .replace(/<meta\b[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi,'')
