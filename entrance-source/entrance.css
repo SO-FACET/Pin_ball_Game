@@ -1,7 +1,11 @@
 :root{--travel:11096px}
-body[data-loading]{overflow:hidden}
+body[data-loading],body[data-journey-locked]{overflow:hidden}
+body[data-journey-locked] #scene-viewport{touch-action:pinch-zoom}
 #scene-frame{will-change:transform}
 #scene-frame canvas{display:block;width:100%;height:100%}
+#doorway-scene{position:absolute;top:0;left:0;pointer-events:none}
+#doorway-scene img,#doorway-scene canvas{position:absolute;display:block}
+#doorway-scene img{inset:0;width:100%;height:100%}
 #scene-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* The opening copy shares a clear slot above the relocated ball. Keep the
    welcome and scroll chapters exclusive, even when a fast swipe skips ahead. */
@@ -37,6 +41,7 @@ body[data-phase="buffering"] #scroll-hint{visibility:hidden}
 #scene-loading-status{position:absolute;z-index:6;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:10px;justify-items:center;max-width:90vw;padding:12px 20px;border-radius:12px;background:#080b15c9;color:#fff;font:13px/1.4 'Josefin Sans',sans-serif;text-align:center}
 body[data-loading] #scene-loading-status,body[data-game-loading] #scene-loading-status,body[data-phase="buffering"] #scene-loading-status{visibility:hidden}
 
-body[data-loading] #scroll-hint{visibility:hidden}
+body[data-loading] #scroll-hint,body[data-journey-locked] #scroll-hint{visibility:hidden}
+body[data-journey-locked][data-phase="assembly"] #scene-loading-status{visibility:hidden}
 #scene-loading-status[data-ready]{bottom:calc(132px + env(safe-area-inset-bottom,0px));pointer-events:none}
 #scene-loading-status[data-ready] progress{display:none}

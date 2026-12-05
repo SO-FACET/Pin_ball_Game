@@ -31,13 +31,21 @@ export function createAssemblyPoses({objects,anchor,sample,targetFrame}) {
     });
   }
   sample(targetFrame);
+  return createAssemblyPlayback(objects,values);
+}
+
+export function createAssemblyPlayback(objects,values,frameCount=240){
+  const stride=objects.length*10;
+  if(!stride||values.length!==frameCount*stride)throw Error('Invalid doorway assembly poses.');
+  const position=new Vector3(),quaternion=new Quaternion(),scale=new Vector3();
   return {
     byteLength:values.byteLength,
     apply(frame) {
-      const at=Math.max(0,Math.min(239,frame-1)),a=Math.floor(at),b=Math.min(239,a+1),weight=at-a;
+      const last=frameCount-1;
+      const at=Math.max(0,Math.min(last,frame-1)),a=Math.floor(at),b=Math.min(last,a+1),weight=at-a;
       for(let index=0;index<objects.length;index++){
         const object=objects[index];
-        const x=(a*objects.length+index)*10,y=(b*objects.length+index)*10;
+        const x=a*stride+index*10,y=b*stride+index*10;
         object.position.fromArray(values,x).lerp(position.fromArray(values,y),weight);
         object.quaternion.fromArray(values,x+3).slerp(quaternion.fromArray(values,y+3),weight);
         object.scale.fromArray(values,x+7).lerp(scale.fromArray(values,y+7),weight);
