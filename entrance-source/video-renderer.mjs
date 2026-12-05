@@ -1,5 +1,6 @@
 import {JOURNEY_START_FRAME} from './journey-scroll.mjs';
 import {createAdaptiveVideoPreload} from './adaptive-video-preload.mjs';
+import {createPreloadedVideo} from './preloaded-video.mjs';
 import {loadEntranceMedia} from './video-delivery.mjs';
 import {createSegmentedVideoSource} from './segmented-video.mjs';
 import {createStreamedVideoSource} from './streamed-video.mjs';
@@ -16,8 +17,9 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
   stage.prepend(canvas);
   const events=new AbortController(),videos={};
   const loadingTimers=new Set();
-  const preload=createAdaptiveVideoPreload({manifest,clips,selectionReason},{onProgress});
-  let buffer=null;
+  const preload=createAdaptiveVideoPreload({manifest,clips,selectionReason},{onProgress,includeOpening:false});
+  let buffer=null,openingBuffer,localJourneyBuffer,localJourneyLoading;
+  let openingClip=clips.opening,openingWidth=manifest.width,openingHeight=manifest.height;
   const size={width:manifest.width,height:manifest.height,fetcher:(...args)=>buffer.fetch(...args),cacheStorage:null,diagnostics};
   let segmented=null;
   let disposed=false,suspended=false,wanted=null,painted=null,pending=null,prepared=null,targetIndex=null,timeout=null,failure=null;
@@ -108,7 +110,7 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
           pending=null;segmented.dispose();segmented=createSegmentedVideoSource(clips.journey.segments,size);pump();return;
         }
         pending=null;segmented?.dispose();segmented=null;
-        try{await loadNative('journey',true);pump()}catch(error){fail(error)}
+        try{await loadNative('journey',await bufferedLocalJourney());pump()}catch(error){fail(error)}
       });
       return;
     }
@@ -140,11 +142,29 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
     stopOpening();openingReady=false;delete videos.opening;
     // The canvas now owns a journey picture. Unload the finished native
     // decoder; retain compressed bytes so assembly replay/BFCache stays local.
-    video.removeAttribute('src');video.load();buffer.revokeURL?.(clips.opening.url);
+    video.removeAttribute('src');video.load();openingBuffer?.revokeURL(openingClip.url);
   }
   function ensureOpening(){
     if(videos.opening)return openingLoading??Promise.resolve();
-    return openingLoading=loadNative('opening').finally(()=>{openingLoading=null});
+    return openingLoading??=(async()=>{
+      async function download(){
+        openingBuffer=createPreloadedVideo([openingClip],{
+          fetcher:(url,options)=>fetch(url,{...options,priority:'high'}),
+        });
+        await openingBuffer.load();
+        await loadNative('opening');
+      }
+      try{await download();}
+      catch(error){
+        if(disposed||openingClip.url===openingClip.local)throw error;
+        releaseOpening();
+        openingBuffer.dispose();
+        openingClip={...openingClip,url:openingClip.local,bytes:openingClip.localBytes};
+        openingWidth=openingClip.localWidth??1920;
+        openingHeight=openingClip.localHeight??1080;
+        await download();
+      }
+    })().finally(()=>{openingLoading=null});
   }
   function playOpening(){
     const video=videos.opening;
@@ -157,30 +177,43 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
     });
     if(video.paused)video.play().catch(()=>{autoplayBlocked=true;stopOpening();pump();});
   }
-  function loadNative(kind,forceLocal=false){
+  function bufferedLocalJourney(){
+    const clip=clips.journey;
+    if(!clip.segments&&clip.url===clip.local)return Promise.resolve(buffer);
+    return localJourneyLoading??=(async()=>{
+      localJourneyBuffer=createPreloadedVideo([{url:clip.local,bytes:clip.localBytes}],{onProgress});
+      await localJourneyBuffer.load();
+      return localJourneyBuffer;
+    })();
+  }
+  function loadNative(kind,localMedia=null){
     if(disposed)return Promise.reject(new DOMException('Entrance disposed','AbortError'));
     return new Promise((resolve,reject)=>{
       const video=document.createElement('video');videos[kind]=video;
       video.crossOrigin='anonymous';video.muted=true;video.playsInline=true;video.preload='auto';video.setAttribute('webkit-playsinline','');
-      let local=forceLocal||clips[kind].url===clips[kind].local,timer;
+      let local=!!localMedia||clips[kind].url===clips[kind].local,timer;
       const clear=()=>{clearTimeout(timer);loadingTimers.delete(timer)};
       const arm=()=>{clear();timer=setTimeout(()=>retryOrFail(Error('Rendered entrance loading timed out')),30000);loadingTimers.add(timer)};
       const retryOrFail=error=>{
         if(videos[kind]!==video||disposed)return;
         clear();
+        if(kind==='opening'){reject(error);return;}
         if(!local&&!disposed){
           local=true;
           if(pending?.kind===kind){pending=null;clearTimeout(timeout)}
           if(painted?.kind===kind)painted=null;
-          if(kind==='opening')stopOpening();
-          video.src=clips[kind].local;arm();video.load();
+          void bufferedLocalJourney().then(localBuffer=>{
+            if(disposed||videos[kind]!==video)return;
+            video.src=localBuffer.url(clips[kind].local);arm();video.load();
+          }).catch(error=>{reject(error);fail(error);});
         }else{reject(error);fail(error)}
       };
       arm();
       events.signal.addEventListener('abort',()=>{clearTimeout(timer);reject(new DOMException('Entrance disposed','AbortError'));},{once:true});
       const loaded=()=>{
         if(videos[kind]!==video||disposed)return;
-        const width=local?(clips[kind].localWidth??1920):manifest.width,height=local?(clips[kind].localHeight??1080):manifest.height;
+        const width=kind==='opening'?openingWidth:local?(clips[kind].localWidth??1920):manifest.width;
+        const height=kind==='opening'?openingHeight:local?(clips[kind].localHeight??1080):manifest.height;
         if(video.videoWidth!==width||video.videoHeight!==height||Math.abs(video.duration-manifest.clips[kind].frameCount/60)>.02){retryOrFail(Error('Rendered entrance media does not match its manifest'));return}
         clear();if(kind==='opening')openingReady=true;resolve();pump();
       };
@@ -192,7 +225,9 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
         const request=pending;pending=null;clearTimeout(timeout);
         paint(request);pump();
       },{signal:events.signal});
-      video.src=forceLocal?clips[kind].local:buffer.url(clips[kind].url);video.load();
+      video.src=kind==='opening'?openingBuffer.url(openingClip.url)
+        :localMedia?localMedia.url(clips[kind].local):buffer.url(clips[kind].url);
+      video.load();
     });
   }
   async function prepareJourney(){
@@ -201,7 +236,7 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
       if(disposed)throw error;
       const streaming=segmented.engine==='webcodecs';segmented.dispose();
       segmented=streaming?createSegmentedVideoSource(clips.journey.segments,size):null;
-      return segmented?prepareJourney():loadNative('journey',true);
+      return segmented?prepareJourney():loadNative('journey',await bufferedLocalJourney());
     }
   }
   let variantLoading;
@@ -212,10 +247,10 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
     sourceWidth=manifest.width;sourceHeight=manifest.height;size.width=manifest.width;size.height=manifest.height;
     segmented=clips.journey.segments?(await createStreamedVideoSource(clips.journey.segments,clips.journey.decoder,size)||createSegmentedVideoSource(clips.journey.segments,size)):null;
     if(disposed){segmented?.dispose();segmented=null;throw new DOMException('Entrance disposed','AbortError');}
-    await Promise.all([ensureOpening(),prepareJourney()]);
+    await prepareJourney();
   })();}
   return {
-    loadVariant,
+    loadVariant,loadOpening:ensureOpening,
     renderAt(frame,target){
       stopOpening();targetIndex=Number.isFinite(target)?Math.max(0,Math.min(1830,Math.round(target-JOURNEY_START_FRAME))):null;
       select('journey',Math.max(0,Math.min(1830,Math.round(frame-JOURNEY_START_FRAME))));
@@ -225,7 +260,9 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
       if(!video)void ensureOpening().catch(fail);
       // Frame 1 stays paused under the loader. Once the assembly clock starts,
       // native playback delivers consecutive frames without repeated seeks.
-      if(index>0&&painted?.kind==='opening'&&!pending&&!autoplayBlocked&&video?.requestVideoFrameCallback){
+      // Pause and select the exact last pose before handing off to the live ball.
+      if(frame>=240)stopOpening();
+      if(frame<240&&index>0&&painted?.kind==='opening'&&!pending&&!autoplayBlocked&&video?.requestVideoFrameCallback){
         wanted={kind:'opening',index};openingPlaying=true;playOpening();
       }else select('opening',index);
     },
@@ -243,6 +280,8 @@ export async function createJourneyRenderer({stage,renderView=()=>null,diagnosti
       if(disposed)return;stopOpening();disposed=true;clearTimeout(timeout);events.abort();
       segmented?.dispose();segmented=null;prepared=null;
       preload.dispose();
+      openingBuffer?.dispose();
+      localJourneyBuffer?.dispose();
       for(const timer of loadingTimers)clearTimeout(timer);loadingTimers.clear();
       for(const video of Object.values(videos)){video.pause();video.removeAttribute('src');video.load();}
       for(const waiter of waiters)waiter.reject(new DOMException('Entrance disposed','AbortError'));waiters.clear();canvas.remove();

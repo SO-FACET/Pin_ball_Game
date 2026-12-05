@@ -1,5 +1,27 @@
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+export const cinematicGrade=`
+vec3 gradeCinematic(vec3 original,vec2 uv,float strength,float vignette){
+  vec3 color=clamp(original,0.,1.);
+  float luma=dot(color,vec3(.2126,.7152,.0722));
+  // A smooth toe and shoulder deepen low mids without a hard black cutoff.
+  // Applying the curve to luminance keeps the violet/blue material hues.
+  float shaped=luma*luma*(3.-2.*luma);
+  float gradedLuma=mix(luma,shaped,.56);
+  color*=gradedLuma/max(luma,.0001);
+  // Restrain saturated bright blue reflections; keep luminous sign faces white.
+  float highlights=smoothstep(.58,.96,luma);
+  color=mix(vec3(gradedLuma),color,.96-.08*highlights);
+  color*=mix(vec3(.99,.995,1.01),vec3(1.012,1.004,.985),highlights);
+  color/=max(1.,max(color.r,max(color.g,color.b)));
+  // Wide, soft optical falloff: no border, letterbox, blur or altered framing.
+  vec2 lens=(uv-vec2(.5,.52))*vec2(1.,.88);
+  float edge=smoothstep(.06,.42,dot(lens,lens));
+  color*=1.-vignette*edge;
+  return mix(original,color,strength);
+}
+`;
+
 // Approximate the video's baked violet wash in the existing panel materials.
 // Panel order follows the authored facade: dim left edge, bright front/corner,
 // then a falloff along the right wall. This also colours the existing reflections
@@ -35,26 +57,10 @@ export function createCinematicPass(){
   pass.uniforms.uCinematicVignette={value:.04};
   pass.material.fragmentShader=pass.material.fragmentShader
     .replace('uniform sampler2D tDiffuse;',`uniform sampler2D tDiffuse;
-      uniform float uCinematicStrength,uCinematicVignette;`)
+      uniform float uCinematicStrength,uCinematicVignette;
+      ${cinematicGrade}`)
     .replace(/\n\s*}\s*$/,`
-      vec3 original=gl_FragColor.rgb;
-      vec3 color=clamp(original,0.,1.);
-      float luma=dot(color,vec3(.2126,.7152,.0722));
-      // A smooth toe and shoulder deepen low mids without a hard black cutoff.
-      // Applying the curve to luminance keeps the violet/blue material hues.
-      float shaped=luma*luma*(3.-2.*luma);
-      float gradedLuma=mix(luma,shaped,.56);
-      color*=gradedLuma/max(luma,.0001);
-      // Restrain saturated bright blue reflections; keep luminous sign faces white.
-      float highlights=smoothstep(.58,.96,luma);
-      color=mix(vec3(gradedLuma),color,.96-.08*highlights);
-      color*=mix(vec3(.99,.995,1.01),vec3(1.012,1.004,.985),highlights);
-      color/=max(1.,max(color.r,max(color.g,color.b)));
-      // Wide, soft optical falloff: no border, letterbox, blur or altered framing.
-      vec2 lens=(vUv-vec2(.5,.52))*vec2(1.,.88);
-      float edge=smoothstep(.06,.42,dot(lens,lens));
-      color*=1.-uCinematicVignette*edge;
-      gl_FragColor.rgb=mix(original,color,uCinematicStrength);
+      gl_FragColor.rgb=gradeCinematic(gl_FragColor.rgb,vUv,uCinematicStrength,uCinematicVignette);
     }`);
   pass.setLook=(chamber,gallery,enabled,outside=0)=>{
     // The video keeps bright violet exterior mids. The stronger indoor grade

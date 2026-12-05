@@ -9,7 +9,7 @@ import {framePlacement} from '../frame-placement.js';
 
 const source=readFileSync(new URL('../entrance-source/video-renderer.mjs',import.meta.url),'utf8');
 async function fixture({cdn=false,segmentSource,streamSource,previewSource,width=1920,height=1080,preloadFailure=false,renderView=()=>null,onRender=()=>{},diagnostics=false,
-  media:providedMedia,preloadedFactory,adaptiveOptions={},load=true}={}){
+  media:providedMedia,preloadedFactory,openingBufferFactory,adaptiveOptions={},load=true}={}){
   const videos=[],draws=[],errors=[];
   class Video extends EventTarget{
     readyState=2;videoWidth=width;videoHeight=height;time=0;seeking=false;seeks=[];
@@ -22,15 +22,16 @@ async function fixture({cdn=false,segmentSource,streamSource,previewSource,width
   let removed=false;
   const canvas={style:{},getContext:()=>({drawImage:(video,...args)=>draws.push({video,index:Math.floor(video.time*60),args,width:canvas.width,height:canvas.height})}),remove(){removed=true}};
   const manifest={version:1,width,height,fps:60,firstFrame:334,lastFrame:2164,clips:{opening:{frameCount:240,sha256:'a'.repeat(64)},journey:{frameCount:1831,sha256:'b'.repeat(64)}}};
-  const media=providedMedia??{manifest,clips:Object.fromEntries(['opening','journey'].map(kind=>[kind,{url:(cdn?'https://media.example/':'/local/')+kind+'.mp4',local:'/local/'+kind+'.mp4',localWidth:1920,localHeight:1080,...((segmentSource||streamSource)&&kind==='journey'?{segments:[],...(previewSource?{preview:{width:512,height:288}}:{})}:{} )}]))};
+  const media=providedMedia??{manifest,clips:Object.fromEntries(['opening','journey'].map(kind=>[kind,{url:(cdn||width===3840?'https://media.example/':'/local/')+kind+'.mp4',local:'/local/'+kind+'.mp4',localWidth:1920,localHeight:1080,...((segmentSource||streamSource)&&kind==='journey'?{segments:[],...(previewSource?{preview:{width:512,height:288}}:{})}:{} )}]))};
   const createBuffer=preloadedFactory??(()=>({load:async()=>{if(preloadFailure){preloadFailure=false;throw Error('CDN unavailable')}},url:url=>url,fetch:async()=>{},dispose(){},ready:true,bytes:100}));
   const context={JOURNEY_START_FRAME:334,visibleVideoCrop,
+    createPreloadedVideo:openingBufferFactory??(()=>({load:async()=>{},url:url=>url,revokeURL(){},dispose(){},ready:true})),
     createAdaptiveVideoPreload:(initial,options)=>createAdaptiveVideoPreload(initial,{...options,createBuffer,loadMedia:async()=>media,document:null,...adaptiveOptions}),
     createStreamedVideoSource:async(_parts,_metadata,size)=>size?.width===512?previewSource:typeof streamSource==='function'?streamSource(size):streamSource??null,createSegmentedVideoSource:()=>segmentSource,loadEntranceMedia:async()=>media,document:{createElement:type=>type==='canvas'?canvas:new Video()},
     fetch:async()=>({ok:true,json:async()=>manifest}),AbortController,DOMException,setTimeout,clearTimeout,console,performance};
   vm.runInNewContext(source.replace(/^import .*;\r?\n/gm,'').replace('export async function','async function')+';this.create=createJourneyRenderer',context);
   const renderer=await context.create({stage:{prepend(){}},renderView,onRender,diagnostics,onError:error=>errors.push(error)});
-  if(load)await renderer.loadVariant();
+  if(load){await renderer.loadOpening();await renderer.loadVariant();}
   return{renderer,videos,draws,errors,media,get removed(){return removed}};
 }
 
@@ -233,7 +234,7 @@ test('opening uses consecutive decoded video frames after the loader, then cance
 test('the finished native opening unloads after a journey paint and assembly replay stays local across hide/show',async()=>{
   const revoked=[],urls=[];
   const high={engine:'webcodecs',frameAt:async index=>({time:index/60,displayWidth:3840,displayHeight:2160}),dispose(){}};
-  const f=await fixture({cdn:true,width:3840,height:2160,streamSource:high,preloadedFactory:()=>({
+  const f=await fixture({cdn:true,width:3840,height:2160,streamSource:high,openingBufferFactory:()=>({
     load:async()=>{},fetch:async()=>{},url:url=>{urls.push(url);return url},revokeURL:url=>revoked.push(url),dispose(){},ready:true,bytes:100,
   })});
   const opening=f.videos[0];let finish;
@@ -271,7 +272,7 @@ test('CDN playback failure retries the matching local timeline once and preserve
     f.renderer.renderAt(1500);
     const ready=f.renderer.whenSettled();
     video.dispatchEvent(new Event('error'));
-    await Promise.resolve();
+    await new Promise(resolve=>setImmediate(resolve));
     assert.equal(video.src,'/local/journey.mp4');assert.equal(f.errors.length,0);
     video.complete();await ready;assert.equal(f.renderer.displayedFrame,1500);
     f.renderer.renderAt(1600);
@@ -343,7 +344,7 @@ test('failed CDN preloading retries the complete bundled journey before preparin
  const f=await fixture({cdn:true,width:3840,height:2160,streamSource:high,preloadFailure:true});
  try{
   assert.equal(released,0,'do not allocate a decoder for a failed unbuffered variant');assert.equal(f.renderer.policy.segmented,false);assert.equal(f.renderer.policy.preloaded,true);
-  assert.equal(f.videos[0].src,'/local/opening.mp4');assert.equal(f.videos[1].src,'/local/journey.mp4');
+  assert.equal(f.videos[0].src,'https://media.example/opening.mp4');assert.equal(f.videos[1].src,'/local/journey.mp4');
   f.renderer.renderAt(1840);f.videos[1].complete();await f.renderer.whenSettled();
   assert.equal(f.renderer.policy.sourceWidth,1920);assert.deepEqual(f.errors,[]);
  }finally{f.renderer.dispose()}
@@ -413,10 +414,11 @@ test('segmented 4K readiness waits for the complete preloaded variant before any
    url:url=>{assert.equal(loaded,true);return url},dispose(){},get ready(){return loaded},bytes:4238};
  }});
  try{
+  await f.renderer.loadOpening();
   const readiness=f.renderer.loadVariant();await new Promise(resolve=>setImmediate(resolve));
-  assert.deepEqual(catalog,[media.clips.opening,...media.clips.journey.segments].map(file=>({url:file.url,bytes:file.bytes})));
-  assert.equal(catalog.length,32);assert.equal(f.renderer.policy.preloaded,false);
-  assert.deepEqual(prepared,[]);assert.equal(f.videos.length,0,'keep the loader opaque until all sections are available');
+  assert.deepEqual(catalog,media.clips.journey.segments.map(file=>({url:file.url,bytes:file.bytes})));
+  assert.equal(catalog.length,31);assert.equal(f.renderer.policy.preloaded,false);
+  assert.deepEqual(prepared,[]);assert.equal(f.videos.length,1,'the opening is ready while the journey has no prepared frames');
   finish();await readiness;
   assert.equal(f.renderer.policy.preloaded,true);assert.equal(f.renderer.policy.preloadedBytes,4238);
   assert.deepEqual(prepared,[0]);assert.equal(f.renderer.policy.streaming,true);assert.equal(f.videos.length,1);
@@ -432,7 +434,7 @@ test('concurrent variant preparation shares one preload, decoder and first-pictu
  const f=await fixture({streamSource:high,load:false});
  try{
   const first=f.renderer.loadVariant(),second=f.renderer.loadVariant();assert.equal(first,second);
-  await Promise.all([first,second]);assert.equal(prepared,1);assert.equal(f.videos.length,1);assert.deepEqual(f.errors,[]);
+  await Promise.all([first,second]);assert.equal(prepared,1);assert.equal(f.videos.length,0);assert.deepEqual(f.errors,[]);
  }finally{f.renderer.dispose()}
 });
 
@@ -477,10 +479,10 @@ test('a failed segmented 4K preload never allocates its decoder and retries the 
  }});
  try{
   assert.equal(bufferDisposals,1);assert.equal(decoderDisposals,0,'only a fully buffered selected variant may create a decoder');assert.equal(preloads.length,2);
-  assert.equal(preloads[0].length,32);
-  assert.deepEqual(preloads[1],[{url:media.clips.opening.local,bytes:80},{url:media.clips.journey.local,bytes:128}]);
+  assert.equal(preloads[0].length,31);
+  assert.deepEqual(preloads[1],[{url:media.clips.journey.local,bytes:128}]);
   assert.equal(f.renderer.policy.streaming,false);assert.equal(f.renderer.policy.segmented,false);assert.equal(f.renderer.policy.preloaded,true);
-  assert.match(f.videos[0].src,/^\/assets\/entrance-video\/opening\.mp4/);assert.match(f.videos[1].src,/^\/assets\/entrance-video\/journey\.mp4/);
+  assert.equal(f.videos[0].src,media.clips.opening.url);assert.match(f.videos[1].src,/^\/assets\/entrance-video\/journey\.mp4/);
   f.renderer.renderAt(1840);f.videos[1].complete();await f.renderer.whenSettled();
   assert.equal(f.renderer.displayedFrame,1840);assert.equal(f.renderer.policy.sourceWidth,1920);assert.equal(f.renderer.policy.sourceHeight,1080);
   assert.deepEqual(f.errors,[]);
