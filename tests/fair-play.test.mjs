@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {mkdtemp, readFile, writeFile, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {checkChallenge} from '../fair-play.mjs';
+import {checkChallenge,checkRecentGames} from '../fair-play.mjs';
 import {REPLAY_VERSION} from '../game-source/src/simulation.ts';
 
 const keys={TURNSTILE_SITE_KEY:'public-widget',TURNSTILE_SECRET_KEY:'private-key'};
@@ -78,4 +78,19 @@ test('new starts bound old play time across account cookies and preserve submitt
  assert.equal(after.rewardAccounts,undefined);
  // A delayed submission within its original time budget still reaches the replay verifier.
  assert.equal((await finish([[0,1]])).status,202);
+});
+
+test('burst protection counts distinct game receipts for the cookie or account and expires automatically',async t=>{
+ const now=Date.now(),customerId='member',games={};
+ for(let i=0;i<10;i++)games[i]={player:i%2?playerA:playerB,startedByCustomer:customerId,submittedAt:now-i*30_000};
+ games.old={player:playerA,finishedAt:now-600_000};
+ games.other={player:'other',submittedAt:now};
+ assert.throws(()=>checkRecentGames(games,playerA,customerId,now),e=>e.status===429&&e.retryAfter===330);
+ checkRecentGames(games,playerA,customerId,now+330_000);
+ checkRecentGames(games,'other',null,now);
+ const api=await withServer(t,{}, {players:{[playerA]:{profile:{customerId}}},games});
+ const response=await api.post('/api/games/start',{},playerA);
+ assert.equal(response.status,429);assert.ok(Number(response.headers.get('Retry-After'))>0);
+ assert.equal((await response.json()).code,'game_fair_play');
+ assert.equal(Object.keys((await api.store()).games).length,Object.keys(games).length);
 });

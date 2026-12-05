@@ -19,6 +19,24 @@ export function checkBrowser(headers, webdriver) {
   }
 }
 
+// A rolling start limit counts distinct submitted games, including jobs awaiting
+// verification. Retries of the same submission retain their first timestamp.
+export function checkRecentGames(games, playerId, customerId, now) {
+  const windowMs = 10 * 60_000, limit = 10;
+  const recent = [];
+  for (const game of Object.values(games)) {
+    const sameCustomer = customerId && (game.startedByCustomer === customerId || game.rewardCustomer === customerId);
+    if (game.player !== playerId && !sameCustomer) continue;
+    const submitted = game.submittedAt ?? game.finishedAt;
+    if (submitted > now - windowMs) recent.push(submitted);
+  }
+  if (recent.length < limit) return;
+  recent.sort((a, b) => b - a);
+  const seconds = Math.ceil((recent[limit - 1] + windowMs - now) / 1000);
+  console.warn(JSON.stringify({event: 'game-fair-play', reason: 'rapid_submissions', games: recent.length, retryAfter: seconds}));
+  throw new ServiceError(429, 'Several games were submitted in quick succession. Please try again in ' + seconds + ' seconds.', 'game_fair_play', seconds);
+}
+
 export async function checkChallenge(data, hostname, env = process.env, send = fetch) {
   const siteKey = env.TURNSTILE_SITE_KEY, secret = env.TURNSTILE_SECRET_KEY;
   if (!siteKey && !secret) return {};

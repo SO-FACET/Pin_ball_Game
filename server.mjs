@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {normalisePhone} from './membership-source/src/phone.js';
 import {ServiceError,rewardsLeaderboard,awardPoints} from './rewards.mjs';
 import {validateInputs,verifyGame} from './verify-game.mjs';
-import {checkBrowser,checkChallenge,rejectPlay} from './fair-play.mjs';
+import {checkBrowser,checkChallenge,checkRecentGames,rejectPlay} from './fair-play.mjs';
 import {createVerificationJobs} from './verification-jobs.mjs';
 import {REPLAY_VERSION} from './game-source/src/simulation.ts';
 import {createMembershipApi} from './membership-api.mjs';
@@ -105,7 +105,9 @@ async function api(request,response,path){
   // commit there is no await, so only one can mint a seed on this service.
   if(tokenHash&&Object.values(store.games).some(game=>game.startTokenHash===tokenHash))rejectPlay('challenge_reused',403,'Please complete the player check again.');
   const [id,p]=player(request,response),customerId=p.profile?.customerId;
-  const gameId=randomUUID(),now=Date.now(),seed=randomBytes(4).readUInt32LE();
+  const now=Date.now();
+  checkRecentGames(store.games,id,customerId,now);
+  const gameId=randomUUID(),seed=randomBytes(4).readUInt32LE();
   commit(()=>{
    for(const [key,game] of Object.entries(store.games)){
     if(now-game.startedAt>86400000&&(!game.submittedHash||game.verified)){delete store.games[key];continue}
