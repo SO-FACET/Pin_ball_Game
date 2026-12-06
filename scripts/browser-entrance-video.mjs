@@ -59,7 +59,8 @@ try{
       await page.waitForFunction(()=>window.entrancePreview.phase==='idle',null,{timeout:10000});
     }
     await page.screenshot({path:new URL(`${engine}-${name}-opening.png`,output).pathname});
-    assert.equal(requests.some(url=>/\.glb(?:\?|$)|camera-motion\.json/.test(url)),false,'Video entrance must not download a 3D model');
+    const modelRequests=requests.map(url=>new URL(url).pathname).filter(path=>/\.glb$|camera-motion\.json$/.test(path));
+    assert.deepEqual([...new Set(modelRequests)],reducedMotion==='reduce'?[]:['/assets/entrance-3d/doorway-loader.glb']);
     if(process.env.SOFACET_EXPECT_ENTRANCE_CDN){
       const origin=new URL(process.env.SOFACET_EXPECT_ENTRANCE_CDN).origin;
       for(const kind of ['opening','journey'])assert.ok(requests.some(url=>new URL(url).origin===origin&&new URL(url).pathname.includes(`entrance-${kind}-`)),`Expected ${kind} from the configured CDN`);
@@ -145,7 +146,7 @@ try{
     if(!cropOnly)await page.waitForFunction(()=>window.entrancePreview.gameVisible,null,{timeout:60000});
     if(process.env.SOFACET_EXPECT_ENTRANCE_CDN)assert.equal(requests.some(url=>/\/assets\/entrance-video\/(opening|journey)\.mp4/.test(url)),false,'The complete journey must stay on CDN media');
     assert.deepEqual(errors,[]);
-    report.push({name,engine,option,loadingLogo,startup,quality,openingResponse,coldJump,completion,geometry,...name==='desktop'||cropOnly?{pixelFidelity}:{},noModelDownload:true,forwardReverseAndRotation:true,gameHandoff:!cropOnly,cdn:process.env.SOFACET_EXPECT_ENTRANCE_CDN||null,errors});
+    report.push({name,engine,option,loadingLogo,startup,quality,openingResponse,coldJump,completion,geometry,...name==='desktop'||cropOnly?{pixelFidelity}:{},modelRequests,forwardReverseAndRotation:true,gameHandoff:!cropOnly,cdn:process.env.SOFACET_EXPECT_ENTRANCE_CDN||null,errors});
     await context.close();
   }
   // The explicit live 3D alternative must not prefetch video media.

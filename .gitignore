@@ -47,5 +47,6 @@ __pycache__/
 /sounds/game-over.mp3
 /sounds/victory.mp3
 
-# Generated HTTP compression for the entrance model.
+# Generated HTTP compression for entrance models and scripts.
 assets/entrance-3d/*.glb.br
+assets/entrance-3d/*.js.br
