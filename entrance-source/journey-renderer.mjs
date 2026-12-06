@@ -14,6 +14,7 @@ import { entranceRenderPolicy } from './render-policy.mjs';
 import { createEntranceResolution, entranceResolutionBounds } from './entrance-resolution.mjs';
 import { createAnimatedMeshBatch } from './animated-mesh-batch.mjs';
 import { createAssemblyPoses, findAssemblyObjects } from './assembly-poses.mjs';
+import { createDoorwayPlates } from './doorway-plates.mjs';
 import { createBallHandoff } from './ball-handoff.mjs';
 import { createPreparedTransforms } from './prepared-transforms.mjs';
 import { JOURNEY_START_FRAME } from './journey-scroll.mjs';
@@ -24,7 +25,7 @@ import { createInteriorLook } from './interior-look.mjs';
 import { createChessLook } from './chess-look.mjs';
 import { createCinematicPass, matchExteriorPalette } from './cinematic-look.mjs';
 
-export async function createJourneyRenderer({stage,pixelRatio=()=>Math.min(2,devicePixelRatio),cinematicEnabled=()=>true,onStatus=()=>{},onRender=()=>{},profile=false,performanceMode=false,renderView=()=>null}){
+export async function createJourneyRenderer({stage,pixelRatio=()=>Math.min(2,devicePixelRatio),cinematicEnabled=()=>true,onStatus=()=>{},onRender=()=>{},profile=false,performanceMode=false,enableDoorway=false,renderView=()=>null}){
 const base='/assets/entrance-3d/';
 const policy=entranceRenderPolicy({quality:performanceMode?new URLSearchParams(location.search).get('quality'):'reference',
   userAgent:navigator.userAgent,platform:navigator.platform,maxTouchPoints:navigator.maxTouchPoints});
@@ -63,11 +64,12 @@ const fxaa=policy.mobile?new ShaderPass(FXAAShader):null;
 if(fxaa)composer.addPass(fxaa);
 renderer.info.autoReset=false;
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const hoverSpec=enableDoorway?fetch('/assets/hover-spec.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
 const motion=await fetch(base+'camera-motion.json').then(r=>r.json());
 const metadataPromise=fetch(base+'variants.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
 let model,mixer,actions=[],frame=JOURNEY_START_FRAME,preparing=false,loadID=0,suspended=false,disposed=false;
 let assemblyPoses,assemblyPose=null,assemblyBaseNeedsReset=true,lastAssemblyReflectionPose=null;
-let openingFraming,ballHandoff,preparedTransforms;
+let openingFraming,ballHandoff,preparedTransforms,doorwayPlates,doorway=null;
 let loadMs=0,modelBytes=0,renderRequested=0;
 let ballBatches=[];
 const batchingMode=!performanceMode?'individual':policy.mobile||!renderer.extensions.has('WEBGL_multi_draw')?'portable':'multi-draw';
@@ -217,6 +219,14 @@ function updateBallBatches(){
 function render(){
   renderRequested=0;if(!model||preparing||suspended||disposed)return;
   rendering=true;try{
+  let doorwayActive=false;
+  if(doorway){
+    assemblyPoses.apply(240);
+    if(preparedTransforms)preparedTransforms.update();else model.updateMatrixWorld(true);
+    sampleCamera(frame);
+    doorwayPlates.apply(doorway.pointer,camera,stage,doorway.elapsed,doorway.now,doorway.strength);
+    doorwayActive=true;
+  }
   if(resolutionReady&&(frame!==lastResolutionFrame||assemblyPose!==lastResolutionPose)){
     lastResolutionFrame=frame;lastResolutionPose=assemblyPose;resolution?.motion();
   }
@@ -225,11 +235,11 @@ function render(){
   const beginTimer=()=>{if(timerExtension){query=gl.createQuery();gl.beginQuery(timerExtension.TIME_ELAPSED_EXT,query);}};
   beginTimer();
   const mark=name=>{if(profile){const now=performance.now();timings[name]=now-measured;measured=now;if(query){gl.endQuery(timerExtension.TIME_ELAPSED_EXT);pendingTimers.push({query,timings,name});query=null;}if(name!=='main')beginTimer();}};
-  if(assemblyPose!==null){
+  if(!doorway&&assemblyPose!==null){
     if(assemblyBaseNeedsReset){mixer.setTime(JOURNEY_START_FRAME/motion.fps);assemblyBaseNeedsReset=false;}
     assemblyPoses.apply(assemblyPose);
-  }else{mixer?.setTime(frame/motion.fps);ballHandoff?.apply(frame);}
-  updateBallBatches();sampleCamera(frame);
+  }else if(!doorway){mixer?.setTime(frame/motion.fps);ballHandoff?.apply(frame);}
+  updateBallBatches();if(!doorway)sampleCamera(frame);
   mark('animation');
   const outside=1-THREE.MathUtils.smoothstep(frame,780,940);
   const chamber=interior.update(frame);
@@ -255,12 +265,21 @@ function render(){
   mark('chamber');chess.capture(camera,frame);mark('gallery');composer.render();mark('main');
   if(profile){timings.total=performance.now()-started;timings.calls=renderer.info.render.calls;timings.triangles=renderer.info.render.triangles;timings.programs=renderer.info.programs.length;profileFrames.push(timings);if(profileFrames.length>1200)profileFrames.shift();}
   onRender({frame,triangles:renderer.info.render.triangles,calls:renderer.info.render.calls,width:renderer.domElement.width,height:renderer.domElement.height});
-  }finally{rendering=false;}
+  return doorwayActive;
+  }finally{if(doorway)assemblyPoses.apply(240);rendering=false;}
 }
 function requestRender(){if(!renderRequested&&!suspended&&!disposed)renderRequested=requestAnimationFrame(render);}
 function selectFrame(value){assemblyPose=null;assemblyBaseNeedsReset=true;lastAssemblyReflectionPose=null;frame=THREE.MathUtils.clamp(value,JOURNEY_START_FRAME,2164);}
 function setFrame(value){selectFrame(value);requestRender();}
 function renderAt(value){if(renderRequested)cancelAnimationFrame(renderRequested);selectFrame(value);render();}
+function renderDoorway(pointer,elapsed,now,strength){
+  if(!doorwayPlates)return false;
+  if(renderRequested)cancelAnimationFrame(renderRequested);
+  frame=JOURNEY_START_FRAME;assemblyPose=240;
+  if(assemblyBaseNeedsReset){mixer.setTime(frame/motion.fps);assemblyBaseNeedsReset=false;}
+  doorway={pointer,elapsed,now,strength};
+  try{return render();}finally{doorway=null;}
+}
 function renderAssemblyAt(value){
   if(renderRequested)cancelAnimationFrame(renderRequested);
   frame=JOURNEY_START_FRAME;assemblyPose=THREE.MathUtils.clamp(value,1,240);render();
@@ -268,7 +287,7 @@ function renderAssemblyAt(value){
 function disposeModel(){
   if(!model)return;mixer?.stopAllAction();mixer?.uncacheRoot(model);scene.remove(model);
   preparedTransforms?.restore();preparedTransforms=null;
-  assemblyPoses=null;openingFraming=null;ballHandoff=null;assemblyPose=null;assemblyBaseNeedsReset=true;lastAssemblyReflectionPose=null;
+  assemblyPoses=null;doorwayPlates=null;openingFraming=null;ballHandoff=null;assemblyPose=null;assemblyBaseNeedsReset=true;lastAssemblyReflectionPose=null;
   for(const {batch,portable} of ballBatches){if(portable)portable.dispose();else batch.dispose();}ballBatches=[];
   for(const material of reflectionMaterials.values())material.dispose();reflectionMaterials.clear();reflectionBindings=[];
   lastReflectionFrame=null;entryReflectionTurn=0;
@@ -299,6 +318,9 @@ async function loadVariant(name,{download}={}){
     ballHandoff=createBallHandoff(model,{restoreFrame:JOURNEY_START_FRAME,
       sample:at=>mixer.setTime(at/motion.fps)});
     openingFraming=createOpeningFraming(model,assemblyObjects);
+    const spec=await hoverSpec;
+    if(id!==loadID||disposed)return;
+    if(spec)doorwayPlates=createDoorwayPlates(assemblyObjects,assemblyPoses,spec);
     if(performanceMode)preparedTransforms=createPreparedTransforms(model,gltf.animations,{dynamicObjects:assemblyObjects.objects});
     onStatus('Preparing the lights…');
     const cancelled=()=>id!==loadID||disposed;
@@ -336,7 +358,7 @@ function dispose(){
   env.dispose();for(const pass of composer.passes)pass.dispose?.();composer.dispose();
   renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();
 }
-return {setFrame,renderAt,renderAssemblyAt,requestRender,loadVariant,resize,suspend,dispose,renderer,scene,camera,composer,profileFrames,policy,batchingMode,
+return {setFrame,renderAt,renderAssemblyAt,renderDoorway,resetDoorway:()=>doorwayPlates?.reset(),requestRender,loadVariant,resize,suspend,dispose,renderer,scene,camera,composer,profileFrames,policy,batchingMode,
   get resolution(){return resolution?{pixelRatio:renderer.getPixelRatio(),activePixelRatio:resolution.activePixelRatio,minPixelRatio:resolution.minPixelRatio,maxPixelRatio:resolution.maxPixelRatio}:null;},
   get model(){return model;},get mixer(){return mixer;},get frame(){return frame;},get geometryStats(){return geometryStats;}};
 }

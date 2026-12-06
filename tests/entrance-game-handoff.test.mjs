@@ -12,9 +12,10 @@ const handoff=source.slice(source.indexOf('function gameVisibility('),source.ind
 function videoView({initial=2162,target=2164,coarse=true,reducedMotion=false}={}){
  const handoffs=[],requests=[];
  let wanted;
- const context={raf:0,ready:true,gameRequested:false,phase:'idle',frame:initial,target,lastFrame:2164,lastTime:0,
+ const context={raf:0,ready:true,journeyUnlocked:true,gameRequested:false,phase:'idle',frame:initial,target,firstFrame:334,lastFrame:2164,lastTime:0,
   presentedFrame:initial,finalFramePresentedAt:Infinity,videoEntrance:true,advanceJourneyFrame,FINAL_FRAME_HOLD_MS,completion:createJourneyCompletion(2164),
-  coarse:{matches:coarse},reduced:{matches:reducedMotion},
+  pointer:null,renderDoorway:()=>false,settleDoorwayBeforeScroll:()=>false,doorwayEase:progress=>progress,
+  doorwayDepartureMs:260,doorwayDepartureElapsed:260,coarse:{matches:coarse},reduced:{matches:reducedMotion},
   document:{hidden:false},performance:{now:()=>0},
   journey:{settled:true,profileFrames:[],renderAt(frame){requests.push(frame);if(wanted!==frame){wanted=frame;this.settled=false}}},
   requestTick(){},enterGame:options=>handoffs.push(options),
@@ -92,7 +93,7 @@ function entrance(){
   show(options){this.shown++;this.options=options;events.push('show-loader')},fail(){this.failed=true;this.failures++},
   ready(){this.readyCalls++;if(!this.failed)context.showGame()},
  };
- const context={cancelStartup(){},game,gameLoader:loader,main:{setAttribute(){}},
+ const context={cancelStartup(){},disposeDoorway(){},game,gameLoader:loader,main:{setAttribute(){}},
   history:{state:null,replaceState(value){this.state=value},pushState(value){this.state=value}},
   journeyScroll:{scrollAtFrame:()=>100},lastFrame:40,scrollY:100,
   document:{body:{dataset:{},setAttribute(){}}},location:{origin:'http://localhost',replace:url=>redirects.push(url)},
