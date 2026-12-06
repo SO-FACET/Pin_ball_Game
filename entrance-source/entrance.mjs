@@ -33,6 +33,7 @@ let pointer=null,doorwayStage,doorwayRenderer,doorwayLoading=false,doorwayFailed
 let touchAim=null,touchGesture=null,touchPulseTimer=null;
 const touchTapSlop=12,touchTapMaxMs=280,touchPulseMs=440;
 const doorwayFadeMs=320,doorwayLiftMs=680;
+const doorwayPreparationLimitMs=8000;
 const doorwaySettleMs=560,doorwayExitFadeMs=180,doorwayDepartureMs=260;
 let doorwayExit=null,doorwayDepartureElapsed=doorwayDepartureMs;
 // The viewport is fixed throughout scrolling. Measure on resize rather than
@@ -100,6 +101,13 @@ function placeDoorway(){
 async function prepareDoorway(pointsReady,onHalfReady){
   if(doorwayLoading||doorwayRenderer||doorwayFailed||doorwayDownload.signal.aborted)return;
   doorwayLoading=true;
+  // A module import, image decode or renderer setup can stay pending after abort.
+  // Release the logo gate directly and let the buffered video own the first frame.
+  const deadline=setTimeout(()=>{
+    doorwayFailed=true;disposeDoorway();requestTick();
+  },doorwayPreparationLimitMs);
+  const release=()=>{clearTimeout(deadline);onHalfReady();};
+  doorwayDownload.signal.addEventListener('abort',release,{once:true});
   try{
     const sizes=document.body.dataset.doorwaySizes.split(',').map(Number);
     const [assets]=await Promise.all([
@@ -123,7 +131,10 @@ async function prepareDoorway(pointsReady,onHalfReady){
     if(!doorwayDownload.signal.aborted){
       doorwayFailed=true;disposeDoorway();console.warn('Doorway interaction unavailable.',error);
     }
-  }finally{doorwayLoading=false;onHalfReady();requestTick();}
+  }finally{
+    doorwayDownload.signal.removeEventListener('abort',release);
+    doorwayLoading=false;release();requestTick();
+  }
 }
 function disposeDoorway(){
   cancelDoorwayTouch();

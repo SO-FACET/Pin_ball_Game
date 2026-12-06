@@ -17,7 +17,7 @@ await mkdir(output,{recursive:true});
 
 // Representative budgets make the remaining-download decision realistic. The
 // browser receives timed prefixes at the real media URLs; every journey stays
-// incomplete, so no fake MP4 reaches a decoder and no large file is downloaded.
+// incomplete. The separately playable opening uses the real bundled HD clip.
 const local=JSON.parse(await readFile(new URL('../assets/entrance-video/manifest.json',import.meta.url)));
 const hd=structuredClone(local);
 hd.clips.opening.bytes=1_823_721;hd.clips.journey.bytes=62_000_000-hd.clips.opening.bytes;
@@ -66,7 +66,14 @@ function installMediaFixture({scenario,files}){
   if(!file)return realFetch(input,options);
   const signal=options.signal??input?.signal;
   const request={url:url.href,variant:file.variant,kind:file.kind,bytes:file.bytes,sent:0,startedAt:performance.now(),aborted:false,cancelled:false,complete:false,failed:false};
-  state.requests.push(request);if(file.variant==='4k')state.first4kAt??=request.startedAt;
+  state.requests.push(request);
+  if(file.kind==='opening'){
+   // Exercise the bundled opening fallback for 4K without needing a network CDN.
+   if(file.variant==='4k'){request.failed=true;throw new TypeError('Fixture has only the HD opening');}
+   const response=await realFetch('/assets/entrance-video/opening.mp4',options);
+   request.complete=true;return response;
+  }
+  if(file.variant==='4k')state.first4kAt??=request.startedAt;
   const profile=file.variant==='4k'?scenario.profile:file.variant==='hd'?(scenario.hdProfile||'hold'):'hold';
   if(profile==='fail'){request.failed=true;throw new TypeError('Fixture media connection failed')}
   let timer,controller,stopped=false;
@@ -130,13 +137,13 @@ try{
     // Seed in the app document while its manifest is held. WebKit does not
     // reliably retain a CacheStorage seed made from the prior JSON document.
     // Fulfill metadata only after the same-origin cache can read the entry.
-    const opening=mediaFiles.find(file=>file.variant==='4k'&&file.kind==='opening');
-    await page.evaluate(async({url,bytes})=>{
+    const opening=mediaFiles.find(file=>file.variant==='local'&&file.kind==='opening');
+    await page.evaluate(async url=>{
      const cache=await caches.open('sofacet-entrance-preloaded-v1');
-     await cache.put(url,new Response(new Uint8Array(bytes),{headers:{'Content-Type':'video/mp4','Content-Length':String(bytes)}}));
+     await cache.add(url);
      const stored=await cache.match(url);
      window.__videoConnectionTest.cacheSeed={stored:!!stored,bytes:Number(stored?.headers.get('Content-Length'))};
-    },opening);
+    },opening.url+'?v='+local.clips.opening.sha256);
    }
    return route.fulfill({json:url===cdn+'/4k/manifest.json'?ultra:hd,headers:{'Access-Control-Allow-Origin':'*'}});
   });
@@ -144,7 +151,7 @@ try{
    await page.goto(origin+'/'+(scenario.query||'')+'#experience',{waitUntil:'domcontentloaded'});
    await page.waitForFunction(({width,reason,variant})=>{
     const selection=window.entrancePreview?.quality?.networkSelection;
-    return selection?.width===width&&selection.reason===reason&&window.__videoConnectionTest?.requests.some(request=>request.variant===variant);
+    return selection?.width===width&&selection.reason===reason&&window.__videoConnectionTest?.requests.some(request=>request.variant===variant&&request.kind==='journey');
    },{width:scenario.variant==='4k'?3840:1920,reason:scenario.reason,variant:scenario.variant},{timeout:20000});
    await page.waitForTimeout(scenario.observeMs??350);
    const snapshot=await page.evaluate(()=>({selection:window.entrancePreview?.quality?.networkSelection,ready:window.entrancePreview?.ready,preloaded:window.entrancePreview?.quality?.preloaded,...window.__videoConnectionTest}));
@@ -157,11 +164,11 @@ try{
    assert.ok(snapshot.requests.some(request=>request.variant===scenario.variant&&request.kind==='journey'));
    const hdAt=snapshot.requests.find(request=>request.variant==='hd')?.startedAt;
    if(hdAt!==undefined)assert.ok(!snapshot.requests.some(request=>request.variant==='4k'&&request.startedAt>hdAt),`${scenario.name}: HD never upgrades back to 4K`);
-   const discarded=snapshot.requests.filter(request=>request.variant==='4k');
+   const discarded=snapshot.requests.filter(request=>request.variant==='4k'&&request.kind==='journey');
    if(scenario.variant!=='4k'){
     assert.ok(discarded.filter(request=>!request.complete&&!request.failed).every(request=>request.aborted||request.cancelled),`${scenario.name}: dispose all unfinished 4K transfers`);
-    const sent=discarded.reduce((sum,request)=>sum+request.sent,0),cached=scenario.seedOpening?ultra.clips.opening.bytes:0;
-    assert.ok(selection.discardedBytes<=sent+cached+2*MiB,`${scenario.name}: discarded bytes reflect bounded consumed data`);
+    const sent=discarded.reduce((sum,request)=>sum+request.sent,0);
+    assert.ok(selection.discardedBytes<=sent+2*MiB,`${scenario.name}: discarded bytes reflect bounded consumed data`);
     assert.ok(selection.discardedBytes<=(scenario.discardedLimit??8*MiB),`${scenario.name}: bounded discarded prefix`);
    }
    if(scenario.reason==='slow-network'){
@@ -172,12 +179,12 @@ try{
    }
    else if(['preferred','data-saver','connection-slow','option'].includes(scenario.reason))assert.equal(selection.switches,0);
    if(scenario.seedOpening){
-    assert.deepEqual(snapshot.cacheSeed,{stored:true,bytes:ultra.clips.opening.bytes},'Fixture must seed a readable opening before startup begins');
-    assert.equal(discarded.some(request=>request.kind==='opening'),false,'Cached opening bytes must not become network transfer samples');
+    assert.deepEqual(snapshot.cacheSeed,{stored:true,bytes:local.clips.opening.bytes},'Fixture must seed a playable opening before startup begins');
+    assert.equal(snapshot.requests.some(request=>request.kind==='opening'&&request.variant==='local'),false,'The bundled opening should come from cache');
    }
    assert.notEqual(snapshot.ready,true);assert.notEqual(snapshot.preloaded,true);
-   assert.deepEqual(snapshot.sources,[],`${scenario.name}: no native video source before the complete selected variant is buffered`);
-   assert.deepEqual(snapshot.decoderCalls,[]);assert.equal(snapshot.videoPaints,0);
+   assert.equal(snapshot.sources.length,1,`${scenario.name}: only the opening has a native video source while the journey buffers`);
+   assert.deepEqual(snapshot.decoderCalls,[]);assert.ok(snapshot.videoPaints>0);
    assert.equal(requests.some(url=>/\.glb(?:\?|$)|camera-motion\.json/.test(url)),false);
    assert.equal(await page.locator('body').getAttribute('data-error'),null);
    report.push({name:scenario.name,manifests,selection,transfers:snapshot.requests,cacheSeed:snapshot.cacheSeed,ready:snapshot.ready??false,nativeSources:snapshot.sources.length,decoderCalls:snapshot.decoderCalls.length,videoPaints:snapshot.videoPaints,transport:'Timed actual-media response fixture; no external speed-test request',errors});

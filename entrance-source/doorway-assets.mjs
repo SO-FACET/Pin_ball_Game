@@ -17,8 +17,13 @@ export function loadDoorwayAssets({sizes,signal,onHalfReady}){
     const img=new Image();
     img.alt='';
     img.fetchPriority='high';
-    img.src=url;
-    await img.decode();
+    const cancel=()=>img.removeAttribute('src');
+    signal.throwIfAborted();
+    signal.addEventListener('abort',cancel,{once:true});
+    try{
+      img.src=url;
+      await img.decode();
+    }finally{signal.removeEventListener('abort',cancel);}
     progress(index);
     return img;
   }
