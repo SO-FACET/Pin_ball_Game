@@ -2,6 +2,7 @@ import {integratedRamp,JOURNEY_START_FRAME} from './journey-scroll.mjs';
 
 // Leave the actual impact picture visible before the opaque cards replace it.
 export const FINAL_FRAME_HOLD_MS=200;
+export const FIRST_DEPARTURE_FRAME=JOURNEY_START_FRAME+2;
 
 // A swipe to the bottom must still show the final approach (frames 2000–2164).
 // applies only to automatic completion; ordinary scroll/reversal stays direct.
@@ -57,6 +58,8 @@ export function advanceJourneyFrame(current,target,deltaMs,{coarse=false,reduced
 // Accelerate away from the resting ball in source frames per second. Base the
 // next request on the visible picture so a slow seek cannot build up a backlog.
 export function limitDoorwayDeparture(next,presented,deltaMs){
+  // The segmented decoder can have this first step ready before input arrives.
+  if(presented===JOURNEY_START_FRAME)return Math.min(next,FIRST_DEPARTURE_FRAME);
   const distance=Math.max(0,presented-JOURNEY_START_FRAME);
   const speed=Math.min(1200,180+distance*8);
   const step=Math.max(1,speed*Math.min(32,Math.max(0,deltaMs))/1000);
