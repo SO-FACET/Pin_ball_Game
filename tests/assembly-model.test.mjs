@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {AnimationMixer,LoopOnce,Vector3,PerspectiveCamera,Quaternion} from 'three';
+import {AnimationMixer,Box3,LoopOnce,Vector3,PerspectiveCamera,Quaternion} from 'three';
 import {JOURNEY_START_FRAME} from '../entrance-source/journey-scroll.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-import {createAssemblyPoses,findAssemblyObjects} from '../entrance-source/assembly-poses.mjs';
+import {createAssemblyPlayback,createAssemblyPoses,findAssemblyObjects} from '../entrance-source/assembly-poses.mjs';
+import {createDoorwayPlates} from '../entrance-source/doorway-plates.mjs';
 import {createOpeningFraming} from '../entrance-source/opening-framing.mjs';
 import {framePlacement} from '../frame-placement.js';
 
@@ -69,5 +70,102 @@ test('the actual compressed model supplies animated facet wrappers and a seamles
   assert.ok(camera.position.equals(originalPosition),'Framing must retain the closer world position');
   assert.equal(fit(camera,view,640),null,'Opening fit must release before the doorway');
  }
+ sample(JOURNEY_START_FRAME);
+ const key=motion.camera.findLast(point=>point.frame<=JOURNEY_START_FRAME);
+ const camera=new PerspectiveCamera(key.fov,16/9,key.near,key.far);
+ camera.position.fromArray(key.position);camera.quaternion.fromArray(key.quaternion);camera.updateMatrixWorld(true);
+ const hoverSpec=JSON.parse(await readFile(new URL('../assets/hover-spec.json',import.meta.url)));
+ const hover=createDoorwayPlates(selected,poses,hoverSpec);
+ const rect={width:1920,height:1080,left:0,top:0},stage={getBoundingClientRect:()=>rect};
+ const center=selected.anchor.getWorldPosition(new Vector3()).project(camera);
+ const pointer={x:(center.x+1)*rect.width/2,y:(1-center.y)*rect.height/2};
+ const lifted=()=>selected.objects.filter((object,index)=>object.position.distanceTo(positions[index])>.01);
+ const currentPose=()=>selected.objects.map(object=>object.position.toArray());
+ const update=(input,elapsed,now,strength)=>{
+  poses.apply(240);data.scene.updateMatrixWorld(true);
+  hover.apply(input,camera,stage,elapsed,now,strength);
+ };
+ const assertLocalLift=()=>{
+  assert.ok(lifted().length>0&&lifted().length<selected.objects.length/2,'The lift affects a local group');
+  assert.ok(!lifted().includes(selected.anchor),'The core remains in place');
+ };
+
+ const ballBytes=await readFile(new URL('../assets/entrance-3d/doorway-ball.glb',import.meta.url));
+ const compactBall=await new GLTFLoader().parseAsync(Uint8Array.from(ballBytes).buffer,'');
+ const ballParts=findAssemblyObjects(compactBall.scene);
+ const motionView=compactBall.parser.json.extras.openingPoseView;
+ const packedPoses=createAssemblyPlayback(ballParts.objects,new Float32Array(await compactBall.parser.getDependency('bufferView',motionView)));
+ const fullParts=new Map(selected.objects.map(object=>[object.userData.source_name,object]));
+ for(const frame of [1,60,120,180,240]){
+  packedPoses.apply(frame);
+  poses.apply(frame);
+  for(const object of ballParts.objects){
+   const authored=fullParts.get(object.userData.source_name);
+   assert.ok(object.position.distanceTo(authored.position)<1e-4);
+   assert.ok(object.quaternion.angleTo(authored.quaternion)<1e-3);
+   assert.ok(object.scale.distanceTo(authored.scale)<1e-4);
+  }
+ }
+
+ update(null,0,0,0);
+ assert.equal(lifted().length,0,'The doorway starts assembled while it blends in');
+ const seenPlates=new Set();
+ const screenCenters=selected.objects.map(object=>new Box3().setFromObject(object,true).getCenter(new Vector3()).project(camera).x);
+ const sideLift=(side)=>selected.objects.reduce((sum,object,index)=>{
+  return side*(screenCenters[index]-center.x)>.035?sum+object.position.distanceTo(positions[index]):sum;
+ },0);
+ const frontCenters=new Set(['01','03','05','07','09','10','22','33']);
+ const isFrontCenter=selected.objects.map(object=>frontCenters.has(/Panel_(\d+)/.exec(object.userData.source_name)?.[1]));
+ let previousPose,peakPlateCount=0,frontMotion=0,totalMotion=0,minimumFrontLift=Infinity;
+ const frontAtStart=selected.objects.map((_,index)=>index).filter(index=>isFrontCenter[index]);
+ const waveSamples=['11','07','36'].map(number=>({
+  index:selected.objects.findIndex(object=>object.userData.source_name.includes('Panel_'+number)),
+  time:0,lift:0,
+ }));
+ // Exercise the staggered startup and then two loops at the render loop rate.
+ for(let now=0;now<=23000;now+=16){
+  update(null,now===0?0:16,now);
+  const moving=lifted();
+  if(now>=5000)assert.ok(moving.length>=1,'The travelling wave keeps the idle ball in motion');
+  const left=sideLift(-1),right=sideLift(1);
+  if(now>=5000)assert.ok(Math.min(left,right)>.2*Math.max(left,right),`Idle motion stays visible on both sides at ${now}ms (${left}, ${right})`);
+  peakPlateCount=Math.max(peakPlateCount,moving.length);
+  if(now>=9000&&now<18000)for(const sample of waveSamples){
+   const lift=selected.objects[sample.index].position.distanceTo(positions[sample.index]);
+   if(lift>sample.lift){sample.time=now;sample.lift=lift;}
+  }
+  for(const object of moving)seenPlates.add(object);
+  const pose=currentPose();
+  const frontLift=frontAtStart.reduce((sum,index)=>sum+selected.objects[index].position.distanceTo(positions[index]),0);
+  if(now>=5000)minimumFrontLift=Math.min(minimumFrontLift,frontLift);
+  if(previousPose)pose.forEach((position,index)=>{
+   const distance=new Vector3().fromArray(position).distanceTo(new Vector3().fromArray(previousPose[index]));
+   if(now>=5000){
+    assert.ok(distance<.02,'The looping lift moves continuously between frames');
+    totalMotion+=distance;
+    if(isFrontCenter[index])frontMotion+=distance;
+   }
+  });
+  previousPose=pose;
+ }
+ assert.equal(seenPlates.size,31);
+ const [leftPeak,frontPeak,rightPeak]=waveSamples.map(sample=>sample.time);
+ const leftToFront=(frontPeak-leftPeak+9000)%9000,rightAfterFront=(rightPeak-frontPeak+9000)%9000;
+ assert.ok(leftToFront>500&&rightAfterFront>500&&leftToFront+rightAfterFront<4500,
+  `The crest crosses the front between the left and right plates (${leftPeak}, ${frontPeak}, ${rightPeak})`);
+ const frontShare=frontMotion/totalMotion;
+ assert.ok(frontShare>=.20&&frontShare<=.33,`The front participates without dominating the wave (${frontShare})`);
+ assert.ok(minimumFrontLift>.15,`The front stays active as the emphasis moves across the sides (${minimumFrontLift})`);
+ assert.ok(peakPlateCount>=30&&peakPlateCount<=32,`About 72% of the 43 plates lift together (peak ${peakPlateCount})`);
+ const beforeHover=currentPose();
+ update(pointer,0,23000);
+ assert.deepEqual(currentPose(),beforeHover,'Taking over with the cursor preserves the current pose');
+ for(let now=23016;now<=23900;now+=16)update(pointer,16,now);
+ assertLocalLift();
+ const beforeRelease=currentPose();
+ update(null,0,23896);
+ assert.deepEqual(currentPose(),beforeRelease,'Releasing the cursor preserves the current pose');
+ for(let now=23912;now<=24900;now+=16)update(null,16,now);
+ assert.ok(lifted().length>=1&&lifted().length<=peakPlateCount,'Releasing the cursor returns to the softer idle motion');
  mixer.stopAllAction();mixer.uncacheRoot(data.scene);
 });

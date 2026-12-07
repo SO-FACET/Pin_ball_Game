@@ -14,7 +14,7 @@ function bundledMedia(media){
 
 // Measure useful video bytes while the loader is opaque. A one-way downgrade
 // avoids both a throwaway speed-test request and hot-swapping painted frames.
-export function createAdaptiveVideoPreload(initialMedia,{onProgress=()=>{},fetcher=fetch,
+export function createAdaptiveVideoPreload(initialMedia,{onProgress=()=>{},fetcher=fetch,includeOpening=true,
   createBuffer=createPreloadedVideo,loadMedia=loadEntranceMedia,clock=()=>performance.now(),
   document=globalThis.document,timers=globalThis}={}){
   const lifetime=new AbortController();
@@ -23,7 +23,8 @@ export function createAdaptiveVideoPreload(initialMedia,{onProgress=()=>{},fetch
   const check=()=>lifetime.signal.throwIfAborted();
   const makeBuffer=()=>{
     loaded=0;
-    return createBuffer(filesFor(media),{fetcher,clock,bypassHTTPCache:media.manifest.width===3840,
+    const files=filesFor(media);
+    return createBuffer(includeOpening?files:files.slice(1),{fetcher,clock,bypassHTTPCache:media.manifest.width===3840,
       onProgress:(value,total)=>{loaded=value;onProgress(value,total)}});
   };
   const isBundled=()=>['opening','journey'].every(kind=>media.clips[kind].url===media.clips[kind].local);

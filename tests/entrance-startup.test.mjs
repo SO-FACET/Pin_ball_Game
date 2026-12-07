@@ -69,16 +69,16 @@ test('the logo overlay requires real readiness and its existing reveal, with no 
 
 const source=read('entrance-source/entrance.mjs');
 const startup=source.slice(source.lastIndexOf('\ntry{')).replace("import('./journey-renderer.mjs')",'Promise.resolve(rendererModuleFixture)');
-const opening=source.slice(source.indexOf('function startScene(){'),source.indexOf('function gameVisibility('));
+const opening=source.slice(source.indexOf('function unlockJourney(){'),source.indexOf('function gameVisibility('));
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return{promise,resolve,reject}}
 async function startupFixture({reduced=false,reveal=Promise.resolve()}={}){
  const model=deferred(),nodes=new Map(),rendered=[],assemblyRendered=[],copyFrames=[],errors=[];let removed=0,disposed=0,aborted=0,handoffs=0,redirect,prepared=0,rendererError;
  const element=()=>({hidden:true,dataset:{},removeAttribute(){},setAttribute(){},load(){},remove(){removed++}});
  const renderer={loadVariant:()=>model.promise,resize(){},renderAt(frame){rendered.push(frame)},renderAssemblyAt(frame){assemblyRendered.push(frame)},dispose(){disposed++}};
- const context={console:{error(){}},captureError:(error,context)=>errors.push({error,context}),URLSearchParams,Promise,parameters:new URLSearchParams(),videoEntrance:false,performanceMode:true,showFPS:false,stage:{},renderView:{},placement:{width:1920,height:1080},devicePixelRatio:1,
+ const context={console:{error(){}},captureError:(error,context)=>errors.push({error,context}),URLSearchParams,Promise,parameters:new URLSearchParams(),videoEntrance:false,performanceMode:true,showFPS:false,hoverInput:{matches:false},stage:{},renderView:{},placement:{width:1920,height:1080},devicePixelRatio:1,
   $:id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},
-  document:{body:{dataset:{}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
-  gameRequested:false,startupFailed:false,ready:false,firstFrame:334,assembly:createAssemblyClock({reducedMotion:reduced}),
+  document:{body:{dataset:{},removeAttribute(){}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
+  gameRequested:false,startupFailed:false,ready:false,journeyUnlocked:false,firstFrame:334,assembly:createAssemblyClock({reducedMotion:reduced}),
   gameLoader:{},enterGame(){handoffs++;context.gameRequested=true},location:{replace(url){redirect=url}},
   history:{state:null},window:{scrollTo(){}},
   presentationReady:reveal,modelDownload:model.promise,
@@ -110,6 +110,18 @@ test('welcome text and fragments advance together while the new spawn stays fixe
  view.context.tick(100);view.context.tick(1100);
  assert.equal(view.copyFrames.at(-1),61);assert.equal(view.assemblyRendered.at(-1),61);
  assert.equal(view.context.frame,334);assert.equal(view.context.phase,'assembly');
+});
+
+test('the doorway waits for the fully assembled opening frame to paint',async()=>{
+ const view=await startupFixture();view.model.resolve();await view.done;
+ vm.runInContext(source.slice(source.indexOf('function tick(now){'),source.indexOf('function requestTick(){')),view.context);
+ view.context.journey.settled=false;
+ view.context.tick(100);view.context.tick(4100);
+ assert.equal(view.assemblyRendered.at(-1),240);
+ assert.equal(view.context.phase,'assembly');
+ view.context.journey.settled=true;
+ view.context.tick(4116);
+ assert.equal(view.context.phase,'idle');
 });
 
 test('the prepared opening replaces the old poster before the loader fades, with assembly held at its first pose',async()=>{
