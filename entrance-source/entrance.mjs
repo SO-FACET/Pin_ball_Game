@@ -109,6 +109,12 @@ async function prepareDoorway(pointsReady,onHalfReady){
   const release=()=>{clearTimeout(deadline);onHalfReady();};
   doorwayDownload.signal.addEventListener('abort',release,{once:true});
   try{
+    // WebKit can withhold animation frames until the document finishes loading.
+    // A hung optional import must never become one of its load dependencies.
+    if(document.readyState!=='complete'){
+      await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+      if(doorwayDownload.signal.aborted)return;
+    }
     const sizes=document.body.dataset.doorwaySizes.split(',').map(Number);
     const [assets]=await Promise.all([
       loadDoorwayAssets({sizes,signal:doorwayDownload.signal,onHalfReady}),
