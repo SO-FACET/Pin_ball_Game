@@ -1,4 +1,4 @@
-import {integratedRamp} from './journey-scroll.mjs';
+import {integratedRamp,JOURNEY_START_FRAME} from './journey-scroll.mjs';
 
 // Leave the actual impact picture visible before the opaque cards replace it.
 export const FINAL_FRAME_HOLD_MS=200;
@@ -52,4 +52,13 @@ export function advanceJourneyFrame(current,target,deltaMs,{coarse=false,reduced
     next=current+(next-current)*(low+high)/2;
   }
   return Math.abs(target-next)<.15?target:next;
+}
+
+// Accelerate away from the resting ball in source frames per second. Base the
+// next request on the visible picture so a slow seek cannot build up a backlog.
+export function limitDoorwayDeparture(next,presented,deltaMs){
+  const distance=Math.max(0,presented-JOURNEY_START_FRAME);
+  const speed=Math.min(1200,180+distance*8);
+  const step=Math.max(1,speed*Math.min(32,Math.max(0,deltaMs))/1000);
+  return presented+Math.sign(next-presented)*Math.min(Math.abs(next-presented),step);
 }

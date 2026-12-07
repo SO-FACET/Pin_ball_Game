@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {advanceJourneyFrame,createJourneyCompletion,FINAL_FRAME_HOLD_MS} from '../entrance-source/journey-motion.mjs';
+import {advanceJourneyFrame,limitDoorwayDeparture,createJourneyCompletion,FINAL_FRAME_HOLD_MS} from '../entrance-source/journey-motion.mjs';
 
 // Run the production handoff with a fake clock and child document. Network
 // speed must not turn a still-loading iframe into a permanent error screen.
@@ -14,8 +14,7 @@ function videoView({initial=2162,target=2164,coarse=true,reducedMotion=false}={}
  let wanted;
  const context={raf:0,ready:true,journeyUnlocked:true,gameRequested:false,phase:'idle',frame:initial,target,firstFrame:334,lastFrame:2164,lastTime:0,
   presentedFrame:initial,finalFramePresentedAt:Infinity,videoEntrance:true,advanceJourneyFrame,FINAL_FRAME_HOLD_MS,completion:createJourneyCompletion(2164),
-  pointer:null,renderDoorway:()=>false,settleDoorwayBeforeScroll:()=>false,doorwayEase:progress=>progress,
-  doorwayDepartureMs:260,doorwayDepartureElapsed:260,coarse:{matches:coarse},reduced:{matches:reducedMotion},
+  renderDoorway:()=>false,doorwayLoading:false,departingDoorway:false,limitDoorwayDeparture,coarse:{matches:coarse},reduced:{matches:reducedMotion},
   document:{hidden:false},performance:{now:()=>0},
   journey:{settled:true,profileFrames:[],renderAt(frame){requests.push(frame);if(wanted!==frame){wanted=frame;this.settled=false}}},
   requestTick(){},enterGame:options=>handoffs.push(options),
@@ -24,24 +23,23 @@ function videoView({initial=2162,target=2164,coarse=true,reducedMotion=false}={}
  return {context,handoffs,requests,decoded(){context.journey.settled=true;context.presentedFrame=context.frame;context.finalFramePresentedAt=Infinity}};
 }
 
-test('touch scrolling immediately requests the latest opening pose while an older decode is pending',()=>{
- const view=videoView({initial:334,target:1100});view.context.journey.settled=false;
- view.context.tick(16.67);
- assert.equal(view.context.frame,1100,'the start must follow the scroll instead of advancing two video frames');
- assert.equal(view.requests.at(-1),1100);
- view.context.target=500;view.context.tick(33.34);
- assert.equal(view.requests.at(-1),500,'reverse input replaces the pending destination immediately');
- assert.equal(view.handoffs.length,0);
-});
-
-test('desktop opening scrolling follows the existing easing without a normal-playback speed limit',()=>{
- const view=videoView({initial:334,target:1100,coarse:false});view.context.journey.settled=false;
- view.context.tick(16.67);
- assert.ok(view.context.frame>400&&view.context.frame<1100,'retain easing, without the two-frame step');
- for(let now=33.34;now<1000;now+=16.67)view.context.tick(now);
- assert.equal(view.context.frame,1100,'a large opening scroll settles in less than a second');
- assert.equal(view.handoffs.length,0);
-});
+for(const coarse of [true,false]){
+ test(`the first ${coarse?'touch':'wheel'} scroll starts moving immediately and stays close to the decoded picture`,()=>{
+  const view=videoView({initial:334,target:1100,coarse});
+  view.context.tick(16.67);
+  const first=view.requests.at(-1);
+  assert.ok(first>334&&first<=340);
+  for(let now=33.34;now<700;now+=16.67)view.context.tick(now);
+  assert.ok(view.requests.at(-1)<=340,'a stalled decode cannot accumulate a jump');
+  view.decoded();
+  view.context.target=334;view.context.tick(720);
+  assert.ok(view.requests.at(-1)<first,'an immediate reversal follows the latest input');
+  view.context.target=1100;
+  for(let now=740;now<3000;now+=16.67){view.decoded();view.context.tick(now);}
+  assert.equal(view.context.frame,1100);
+  assert.equal(view.handoffs.length,0);
+ });
+}
 
 test('reduced-motion video scrolling directly selects its destination',()=>{
  const view=videoView({initial:334,target:1840,coarse:false,reducedMotion:true});

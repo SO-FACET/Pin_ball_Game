@@ -118,7 +118,6 @@ ${cinematicGrade}`+shader.fragmentShader
     renderer.render(scene,camera);
     renderer.autoClear=true;
   }
-  let lastStrength=0;
   resize();
   draw();
   return {
@@ -128,16 +127,8 @@ ${cinematicGrade}`+shader.fragmentShader
       plates.restore();
       scene.updateMatrixWorld(true);
       plates.apply(pointer,camera,canvas,elapsed,now,strength);
-      lastStrength=strength;
       draw(strength);
       return true;
-    },
-    captureSettle(){
-      const apply=plates.captureSettle(),strength=lastStrength;
-      return progress=>{
-        apply(progress);
-        draw(strength*(1-progress));
-      };
     },
     resetDoorway:()=>plates.reset(),
     dispose(){

@@ -122,7 +122,7 @@ test('all generated shells contain the approved React card artwork and replace t
  for(const file of ['index.html','play.html','about.html','account.html','faq.html','membership.html','privacy.html','terms.html','launching-soon.html','first-cuts-confirmation.html','entrance-3d.html','notify.html','404.html']){
   const html=readFileSync(new URL('../'+file,import.meta.url),'utf8'),markup=html.match(/<!-- game-loader-body -->([\s\S]*?)<!-- \/game-loader-body -->/)?.[1];assert.match(markup,/game-loader-cards-root/,file);assert.doesNotMatch(markup,/<canvas|id="loading-statement"/,file);
   assert.doesNotMatch(markup,/<h[1-6]\b/i,`${file} loader does not introduce page headings`);
-  assert.equal((html.match(/id="page-loader-css"/g)||[]).length,1,`${file} has one initial CSS loader`);
+  assert.equal((html.match(/id="page-loader-css"/g)||[]).length,file==='entrance-3d.html'?0:1,`${file} initial CSS loader count`);
   assert.equal((html.match(/id="game-loader-critical"/g)||[]).length,1,`${file} has one game loader stylesheet`);
  }
 });

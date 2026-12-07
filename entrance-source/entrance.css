@@ -1,9 +1,14 @@
 :root{--travel:11096px}
+body[data-loading] #site-loader{display:block}
+#site-loader #scene{visibility:visible}
+/* Match the opening pose until the reveal takes over the inline SVG. */
+html:not([data-skip-intro]) #loading-stage:not([data-phase]) #litMark [clip-path]{visibility:hidden}
 body[data-loading],body[data-journey-locked]{overflow:hidden}
-body[data-journey-locked] #scene-viewport{touch-action:pinch-zoom}
+#scene-viewport{touch-action:pan-y pinch-zoom}
 #scene-frame{will-change:transform}
 #scene-frame canvas{display:block;width:100%;height:100%}
 #doorway-scene{position:absolute;top:0;left:0;pointer-events:none}
+#doorway-scene.departing{transition:opacity 100ms linear,visibility 0s linear 100ms}
 #doorway-scene img,#doorway-scene canvas{position:absolute;display:block}
 #doorway-scene img{inset:0;width:100%;height:100%}
 #scene-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}

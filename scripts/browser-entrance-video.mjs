@@ -17,6 +17,23 @@ const scroll=createJourneyScrollMap(),report=[];
 const framing=JSON.parse(await readFile(new URL('../assets/ball-framing.json',import.meta.url)));
 const browser=await browserType.launch({...engine==='chromium'&&process.platform==='darwin'?{args:['--enable-gpu']}:{}});
 try{
+  // Inspect the server-rendered first paint while startup modules are unavailable.
+  // Include the return route, where the branded logo holds without replaying.
+  for(const hash of ['', '#experience']){
+    const page=await browser.newPage();
+    try{
+      await page.route('**/assets/entrance-3d/*.js',()=>{});
+      const url=new URL(base);url.hash=hash;
+      await page.goto(url.href,{waitUntil:'commit'});
+      await page.locator('#site-loader #scene').waitFor({state:'attached'});
+      assert.deepEqual(await page.evaluate(()=>({
+        body:getComputedStyle(document.body).visibility,
+        logo:getComputedStyle(document.querySelector('#site-loader #scene')).visibility,
+        overlay:getComputedStyle(document.querySelector('#site-loader')).display,
+        spinner:getComputedStyle(document.documentElement,'::before').content,
+      })),{body:'visible',logo:'visible',overlay:'block',spinner:'none'});
+    }finally{await page.close();}
+  }
   const pixelFidelity=await verifyVideoCropPixels(browser);
   const phoneMotion=process.env.SOFACET_VIDEO_PHONE_MOTION||'reduce';
   const cases=cropOnly?[['phone',{width:393,height:852},phoneMotion]]:[['desktop',{width:1440,height:900},'no-preference'],['phone',{width:393,height:852},phoneMotion]];
