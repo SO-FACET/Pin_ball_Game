@@ -1,7 +1,8 @@
-import {integratedRamp} from './journey-scroll.mjs';
+import {integratedRamp,JOURNEY_START_FRAME} from './journey-scroll.mjs';
 
 // Leave the actual impact picture visible before the opaque cards replace it.
 export const FINAL_FRAME_HOLD_MS=200;
+export const FIRST_DEPARTURE_FRAME=JOURNEY_START_FRAME+2;
 
 // A swipe to the bottom must still show the final approach (frames 2000–2164).
 // applies only to automatic completion; ordinary scroll/reversal stays direct.
@@ -52,4 +53,14 @@ export function advanceJourneyFrame(current,target,deltaMs,{coarse=false,reduced
     next=current+(next-current)*(low+high)/2;
   }
   return Math.abs(target-next)<.15?target:next;
+}
+
+// Grow the allowed step after each painted picture. Display refreshes can run
+// many times between seeks, so they must neither throttle nor accumulate travel.
+export function limitDoorwayDeparture(next,presented){
+  // The segmented decoder can have this first step ready before input arrives.
+  if(presented===JOURNEY_START_FRAME)return Math.min(next,FIRST_DEPARTURE_FRAME);
+  const distance=Math.max(0,presented-JOURNEY_START_FRAME);
+  const step=Math.min(48,3+distance*.25);
+  return presented+Math.sign(next-presented)*Math.min(Math.abs(next-presented),step);
 }

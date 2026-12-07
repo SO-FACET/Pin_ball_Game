@@ -64,7 +64,7 @@ for(const [,href] of source.matchAll(/<link rel="stylesheet" href="([^"]+)"[^>]*
   }
   sharedStyles+=`<style data-shared-style="${href}">${style}</style>\n`;
 }
-const html=withGameLoader(withEntrancePresentation(await readFile(resolve(root,'entrance-source/entrance.html'),'utf8'),source),{siteSound:false});
+const html=withGameLoader(withEntrancePresentation(await readFile(resolve(root,'entrance-source/entrance.html'),'utf8'),source),{siteSound:false,pageLoader:false});
 await writeFile(resolve(root,'entrance-3d.html'),html
   .replace('__ENTRANCE_JS__',`/assets/entrance-3d/${basename(entry)}`)
   .replace('__STARTUP_JS__',`/assets/entrance-3d/${basename(startup)}`)

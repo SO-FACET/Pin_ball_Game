@@ -145,23 +145,6 @@ export function createDoorwayPlates({objects,anchor},poses,hoverSpec){
         object.updateMatrix();
       }
     },
-    captureSettle(){
-      // Use the pose the visitor just saw, even when they scroll during hover.
-      const starts=parts.map(({object})=>({
-        position:object.position.clone(),
-        rotation:object.quaternion.clone(),
-        scale:object.scale.clone(),
-      }));
-      return progress=>{
-        parts.forEach(({object,rest,restRotation,restScale},index)=>{
-          const {position,rotation,scale}=starts[index];
-          object.position.lerpVectors(position,rest,progress);
-          object.quaternion.slerpQuaternions(rotation,restRotation,progress);
-          object.scale.lerpVectors(scale,restScale,progress);
-          object.updateMatrix();
-        });
-      };
-    },
     restore(){poses.apply(240);},
     reset(){
       idleTime=0;idleDriftTime=0;idleAge=0;hoverProgress=0;hasAim=false;

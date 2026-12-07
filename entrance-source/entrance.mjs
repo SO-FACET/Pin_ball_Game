@@ -3,7 +3,7 @@ import { createLandingCopy } from '/assets/kinetic-copy.js?v=welcome-scroll-3';
 import { createAssemblyClock } from './assembly-clock.mjs';
 import { storyFrameAt } from './story-timing.mjs';
 import { createJourneyScrollMap, JOURNEY_START_FRAME } from './journey-scroll.mjs';
-import { advanceJourneyFrame, createJourneyCompletion, FINAL_FRAME_HOLD_MS } from './journey-motion.mjs';
+import { advanceJourneyFrame, limitDoorwayDeparture, createJourneyCompletion, FIRST_DEPARTURE_FRAME, FINAL_FRAME_HOLD_MS } from './journey-motion.mjs';
 import { createFrameRatePanel } from './frame-rate-panel.js';
 import { framePlacement } from '/frame-placement.js';
 import { siteSound, CHESS_HIT_FRAME } from '/sounds/site-audio.js?v=frames-f48ace593c02';
@@ -34,8 +34,7 @@ let touchAim=null,touchGesture=null,touchPulseTimer=null;
 const touchTapSlop=12,touchTapMaxMs=280,touchPulseMs=440;
 const doorwayFadeMs=320,doorwayLiftMs=680;
 const doorwayPreparationLimitMs=8000;
-const doorwaySettleMs=560,doorwayExitFadeMs=180,doorwayDepartureMs=260;
-let doorwayExit=null,doorwayDepartureElapsed=doorwayDepartureMs;
+let departingDoorway=false;
 // The viewport is fixed throughout scrolling. Measure on resize rather than
 // forcing layout after each video's crop/copy style update.
 let viewportSize=viewport.getBoundingClientRect();
@@ -84,7 +83,6 @@ function placeStage(){
   if(stage.style.height!==height)stage.style.height=height;
   const transform=visibleArea?'none':`translate3d(${placement.x}px,${placement.y}px,0)`;
   if(stage.style.transform!==transform)stage.style.transform=transform;
-  placeDoorway();
 }
 function placeDoorway(){
   if(!doorwayStage)return;
@@ -155,8 +153,16 @@ function renderDoorway(now,dt){
   const canAnimate=phase==='idle'&&frame===firstFrame&&target===firstFrame&&!reduced.matches;
   const backgroundReady=!videoEntrance||doorwayActive||(presentedFrame===firstFrame&&journey.settled);
   if(!canAnimate||!backgroundReady||!renderer){
-    if(doorwayActive)renderer?.resetDoorway();
-    if(doorwayStage)doorwayStage.style.visibility='hidden';
+    if(doorwayActive){
+      // Let the compositor fade the last hover pose while the video starts moving.
+      // Redrawing the reflection here competes with decoding the first swipe.
+      if(doorwayStage){
+        doorwayStage.classList.toggle('departing',!reduced.matches);
+        doorwayStage.style.opacity='0';
+        doorwayStage.style.visibility='hidden';
+      }
+      renderer?.resetDoorway();
+    }
     doorwayActive=false;doorwayElapsed=0;
     return false;
   }
@@ -166,37 +172,12 @@ function renderDoorway(now,dt){
   const lift=doorwayEase((doorwayElapsed-doorwayFadeMs)/doorwayLiftMs);
   const active=!!renderer.renderDoorway(touchAim??pointer,dt,now,lift);
   if(doorwayStage){
+    if(!doorwayActive)doorwayStage.classList.remove('departing');
     doorwayStage.style.opacity=opacity;
     doorwayStage.style.visibility=active?'visible':'hidden';
   }
   doorwayActive=active;
   return active;
-}
-function settleDoorwayBeforeScroll(dt){
-  if(!videoEntrance||!doorwayActive||!doorwayRenderer||frame!==firstFrame||reduced.matches){
-    doorwayExit=null;
-    return false;
-  }
-  const leaving=target>firstFrame;
-  const duration=doorwaySettleMs+doorwayExitFadeMs;
-  if(!doorwayExit){
-    if(!leaving)return false;
-    doorwayExit={elapsed:0,draw:doorwayRenderer.captureSettle(),opacity:Number(doorwayStage.style.opacity)};
-  }else{
-    // Reversing to the doorway retraces the same pose and fade.
-    doorwayExit.elapsed=Math.max(0,Math.min(duration,doorwayExit.elapsed+(leaving?dt:-dt)));
-  }
-  const {elapsed,draw,opacity}=doorwayExit;
-  draw(doorwayEase(elapsed/doorwaySettleMs));
-  doorwayStage.style.opacity=opacity*(1-doorwayEase((elapsed-doorwaySettleMs)/doorwayExitFadeMs));
-  if(elapsed===duration){
-    doorwayStage.style.visibility='hidden';
-    doorwayRenderer.resetDoorway();
-    doorwayActive=false;doorwayElapsed=0;doorwayExit=null;doorwayDepartureElapsed=0;
-  }else if(!leaving&&elapsed===0){
-    doorwayExit=null;
-  }
-  return true;
 }
 function unlockJourney(){
   if(journeyUnlocked)return;
@@ -206,7 +187,7 @@ function unlockJourney(){
   finishStartupStatus();
   $('scene-loading-status').setAttribute('data-ready','');
   setTimeout(()=>{$('scene-loading-status').hidden=true},1500);
-  window.scrollTo(0,history.state?.sofacetWorldScroll || 0);
+  if(history.state?.sofacetWorldScroll)window.scrollTo(0,history.state.sofacetWorldScroll);
   syncScroll();requestTick();
 }
 function startScene(){
@@ -287,7 +268,7 @@ game.addEventListener('load',()=>{
 $('scroll-hint').addEventListener('click',()=>{siteSound.unlock();window.scrollTo({top:window.scrollY+innerHeight*.8,behavior:reduced.matches?'instant':'smooth'});});
 const touchPoint=event=>({x:event.clientX,y:event.clientY});
 function isTouchingBall(point){
-  return ready&&doorwayActive&&!doorwayExit&&target===firstFrame&&!reduced.matches
+  return ready&&doorwayActive&&target===firstFrame&&!reduced.matches
     &&doorwayRenderer?.containsPointer(point);
 }
 function clearTouchAim(){
@@ -361,27 +342,31 @@ function tick(now){
   const tickStart=performance.now();
   const dt=lastTime?Math.min(100,now-lastTime):16.67;lastTime=now;
   if(videoEntrance&&!journeyUnlocked){
-    const animatingDoorway=renderDoorway(now,dt);
-    const doorwayPresented=reduced.matches||doorwayFailed||doorwayElapsed>=doorwayFadeMs;
-    if(worldPrepared&&doorwayPresented){
-      journey.renderAt(firstFrame);
-      if(journey.displayedFrame===firstFrame&&journey.settled&&!touchGesture?.drag)unlockJourney();
+    if(worldPrepared){
+      journey.renderAt(firstFrame,reduced.matches?undefined:FIRST_DEPARTURE_FRAME);
+      if(journey.displayedFrame===firstFrame&&journey.settled)unlockJourney();
     }
+    const animatingDoorway=renderDoorway(now,dt);
     if(animatingDoorway)requestTick();else lastTime=0;
     return;
   }
-  if(settleDoorwayBeforeScroll(dt)){requestTick();return;}
-  // Ease into the queued scroll, including a long swipe made while the ball closes.
-  doorwayDepartureElapsed=target===firstFrame?doorwayDepartureMs:Math.min(doorwayDepartureMs,doorwayDepartureElapsed+dt);
-  const travelTarget=firstFrame+(target-firstFrame)*doorwayEase(doorwayDepartureElapsed/doorwayDepartureMs);
-  // Scroll chooses the destination while decoding catches up asynchronously.
-  // Only the final handoff below waits for a settled, visible picture.
-  frame=advanceJourneyFrame(frame,reduced.matches?target:travelTarget,dt,{coarse:coarse.matches,reducedMotion:reduced.matches});
+  if(videoEntrance&&frame===firstFrame&&presentedFrame===firstFrame&&target>firstFrame){
+    departingDoorway=true;
+    if(doorwayLoading)disposeDoorway();
+  }
+  frame=advanceJourneyFrame(frame,target,dt,{coarse:coarse.matches,reducedMotion:reduced.matches});
+  if(departingDoorway){
+    if(reduced.matches)departingDoorway=false;
+    else frame=limitDoorwayDeparture(frame,presentedFrame);
+  }
   if(videoEntrance)frame=completion.advance(frame,{target,presented:presentedFrame,now,reducedMotion:reduced.matches});
   if(!videoEntrance){placeStage();presentJourneyFrame(frame);}
   const pageTime=performance.now()-tickStart;
   const animatingDoorway=renderDoorway(now,dt);
-  if(videoEntrance||!animatingDoorway)journey.renderAt(frame);
+  // Warm one nearby picture while the resting ball is visible. The video
+  // renderer keeps it offscreen until the visitor actually scrolls.
+  const warmDeparture=videoEntrance&&frame===firstFrame&&target===firstFrame&&!reduced.matches;
+  if(videoEntrance||!animatingDoorway)journey.renderAt(frame,warmDeparture?FIRST_DEPARTURE_FRAME:undefined);
   if(journey.profileFrames.length)journey.profileFrames.at(-1).page=pageTime;
   if(frame===lastFrame&&target===lastFrame){
     // A completed scroll/seek is not enough: leave the decoded final picture
@@ -420,7 +405,7 @@ window.addEventListener('popstate',event=>{
 });
 const resizeObserver=new ResizeObserver(()=>{
   viewportSize=viewport.getBoundingClientRect();
-  placeStage();if(journey){journey.resize();requestTick();}
+  placeStage();placeDoorway();if(journey){journey.resize();requestTick();}
 });
 resizeObserver.observe(viewport);
 document.addEventListener('visibilitychange',()=>{
@@ -459,6 +444,10 @@ try{
       onRender:({frame:drawnFrame})=>{
         if(videoEntrance){
           presentedFrame=drawnFrame;finalFramePresentedAt=Infinity;placeStage();
+          // Keep successive small touch moves in the same departure. Release
+          // the speed limit once the video has caught up outside the opening.
+          if(departingDoorway&&(drawnFrame===firstFrame||drawnFrame>=firstFrame+64)
+            &&frame===target&&Math.abs(drawnFrame-target)<1)departingDoorway=false;
           if(ready&&phase!=='assembly'){
             presentJourneyFrame(drawnFrame);
             if(!journeyUnlocked||drawnFrame===firstFrame&&target===firstFrame&&doorwayRenderer&&!reduced.matches)requestTick();

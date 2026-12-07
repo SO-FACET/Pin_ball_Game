@@ -33,3 +33,11 @@ test('a failed font load or unavailable font API still reveals the page',async()
   assert.equal(root.dataset.loaded,'true');
  }
 });
+
+test('the entrance has one branded loader from its initial HTML, including after a rebuild',()=>{
+ const html=readFileSync(new URL('../entrance-3d.html',import.meta.url),'utf8');
+ assert.match(html,/id="site-loader"/);
+ assert.doesNotMatch(html,/id="page-(?:ready|loader-css)"/);
+ const rebuilt=withGameLoader(withGameLoader(html),{pageLoader:false});
+ assert.doesNotMatch(rebuilt,/id="page-(?:ready|loader-css)"/);
+});
