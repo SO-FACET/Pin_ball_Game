@@ -55,13 +55,12 @@ export function advanceJourneyFrame(current,target,deltaMs,{coarse=false,reduced
   return Math.abs(target-next)<.15?target:next;
 }
 
-// Accelerate away from the resting ball in source frames per second. Base the
-// next request on the visible picture so a slow seek cannot build up a backlog.
-export function limitDoorwayDeparture(next,presented,deltaMs){
+// Grow the allowed step after each painted picture. Display refreshes can run
+// many times between seeks, so they must neither throttle nor accumulate travel.
+export function limitDoorwayDeparture(next,presented){
   // The segmented decoder can have this first step ready before input arrives.
   if(presented===JOURNEY_START_FRAME)return Math.min(next,FIRST_DEPARTURE_FRAME);
   const distance=Math.max(0,presented-JOURNEY_START_FRAME);
-  const speed=Math.min(1200,180+distance*8);
-  const step=Math.max(1,speed*Math.min(32,Math.max(0,deltaMs))/1000);
+  const step=Math.min(48,3+distance*.25);
   return presented+Math.sign(next-presented)*Math.min(Math.abs(next-presented),step);
 }
