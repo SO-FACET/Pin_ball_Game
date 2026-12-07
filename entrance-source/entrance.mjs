@@ -3,7 +3,7 @@ import { createLandingCopy } from '/assets/kinetic-copy.js?v=welcome-scroll-3';
 import { createAssemblyClock } from './assembly-clock.mjs';
 import { storyFrameAt } from './story-timing.mjs';
 import { createJourneyScrollMap, JOURNEY_START_FRAME } from './journey-scroll.mjs';
-import { advanceJourneyFrame, limitDoorwayDeparture, createJourneyCompletion, FINAL_FRAME_HOLD_MS } from './journey-motion.mjs';
+import { advanceJourneyFrame, limitDoorwayDeparture, createJourneyCompletion, FIRST_DEPARTURE_FRAME, FINAL_FRAME_HOLD_MS } from './journey-motion.mjs';
 import { createFrameRatePanel } from './frame-rate-panel.js';
 import { framePlacement } from '/frame-placement.js';
 import { siteSound, CHESS_HIT_FRAME } from '/sounds/site-audio.js?v=frames-f48ace593c02';
@@ -343,7 +343,7 @@ function tick(now){
   const dt=lastTime?Math.min(100,now-lastTime):16.67;lastTime=now;
   if(videoEntrance&&!journeyUnlocked){
     if(worldPrepared){
-      journey.renderAt(firstFrame);
+      journey.renderAt(firstFrame,reduced.matches?undefined:FIRST_DEPARTURE_FRAME);
       if(journey.displayedFrame===firstFrame&&journey.settled)unlockJourney();
     }
     const animatingDoorway=renderDoorway(now,dt);
@@ -363,7 +363,10 @@ function tick(now){
   if(!videoEntrance){placeStage();presentJourneyFrame(frame);}
   const pageTime=performance.now()-tickStart;
   const animatingDoorway=renderDoorway(now,dt);
-  if(videoEntrance||!animatingDoorway)journey.renderAt(frame);
+  // Warm one nearby picture while the resting ball is visible. The video
+  // renderer keeps it offscreen until the visitor actually scrolls.
+  const warmDeparture=videoEntrance&&frame===firstFrame&&target===firstFrame&&!reduced.matches;
+  if(videoEntrance||!animatingDoorway)journey.renderAt(frame,warmDeparture?FIRST_DEPARTURE_FRAME:undefined);
   if(journey.profileFrames.length)journey.profileFrames.at(-1).page=pageTime;
   if(frame===lastFrame&&target===lastFrame){
     // A completed scroll/seek is not enough: leave the decoded final picture
