@@ -357,7 +357,7 @@ function tick(now){
   frame=advanceJourneyFrame(frame,target,dt,{coarse:coarse.matches,reducedMotion:reduced.matches});
   if(departingDoorway){
     if(reduced.matches)departingDoorway=false;
-    else frame=limitDoorwayDeparture(frame,presentedFrame,dt);
+    else frame=limitDoorwayDeparture(frame,presentedFrame);
   }
   if(videoEntrance)frame=completion.advance(frame,{target,presented:presentedFrame,now,reducedMotion:reduced.matches});
   if(!videoEntrance){placeStage();presentJourneyFrame(frame);}

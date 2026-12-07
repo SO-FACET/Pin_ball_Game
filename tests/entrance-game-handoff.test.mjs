@@ -41,6 +41,24 @@ for(const coarse of [true,false]){
  });
 }
 
+test('a 120 Hz display with a 10 fps decoder catches up to a long swipe within three seconds',()=>{
+ const view=videoView({initial:334,target:850,coarse:false});
+ const observed=[];
+ for(let tick=1;tick<=360;tick++){
+  view.context.tick(tick*1000/120);
+  if(tick%12===0){
+   view.decoded();
+   view.context.presentedFrame=Math.round(view.context.frame);
+   observed.push(view.context.presentedFrame);
+   if(view.context.frame===850)break;
+  }
+ }
+ assert.equal(observed[0],FIRST_DEPARTURE_FRAME);
+ assert.ok(observed.every((at,i)=>i===0||at-observed[i-1]<=48),'each decoded step must stay bounded');
+ assert.equal(observed.at(-1),850);
+ assert.ok(observed.length<30);
+});
+
 test('resting at the doorway prepares the first swipe without moving the visible picture',()=>{
  const view=videoView({initial:334,target:334});
  view.context.tick(10);
