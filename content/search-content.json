@@ -3,28 +3,70 @@
     "returns": {
       "title": "Returns",
       "approved": false,
-      "paragraphs": []
+      "paragraphs": [],
+      "missing_content": [
+        "Eligibility and exclusions",
+        "Return window and condition requirements",
+        "Process and contact details",
+        "Charges and refund method/timing"
+      ]
     },
     "exchange": {
       "title": "Exchange",
       "approved": false,
-      "paragraphs": []
+      "paragraphs": [],
+      "missing_content": [
+        "Eligibility and exclusions",
+        "Valuation of gold, diamonds and making charges",
+        "Deductions, taxes and process"
+      ]
     },
     "buyback": {
       "title": "Buyback",
       "approved": false,
-      "paragraphs": []
+      "paragraphs": [],
+      "missing_content": [
+        "Eligibility",
+        "Gold and diamond valuation basis",
+        "Deductions and payout timing",
+        "Required documents and process"
+      ]
     },
     "shipping": {
       "title": "Shipping",
       "approved": false,
-      "paragraphs": []
+      "paragraphs": [],
+      "missing_content": [
+        "Destinations",
+        "Ready-stock and made-to-order delivery times",
+        "Shipping charges, insurance and courier",
+        "Engraving delays, tracking and delivery verification"
+      ]
     },
     "press": {
       "title": "Press",
       "approved": false,
-      "paragraphs": []
+      "paragraphs": [],
+      "missing_content": [
+        "Approved press contact",
+        "Approved press kit assets and usage rights",
+        "Any real coverage links and attribution"
+      ]
     }
   },
-  "articles": []
+  "articles": [],
+  "pending_faq": [
+    {
+      "question": "Can I return or exchange my jewellery?",
+      "approved": false
+    },
+    {
+      "question": "How does buyback work?",
+      "approved": false
+    },
+    {
+      "question": "Where do you ship and how long does delivery take?",
+      "approved": false
+    }
+  ]
 }

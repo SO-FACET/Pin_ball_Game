@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {catalog} from './commerce-catalog.mjs';
-import {editorialPage,productPage,productGrid,pageDefinitions} from './search-pages.mjs';
+import {editorialPage,productPage,productGrid,pageDefinitions,contentPreview} from './search-pages.mjs';
 import {merchantFeed} from './merchant-feed.mjs';
 import {indexNowKey,authorizedSubmission,submitIndexNow} from './indexing.mjs';
 import {renderSEO,sitemap,pages} from './seo.mjs';
@@ -26,11 +26,12 @@ export async function searchHTTP(request,response,url,{catalogue=catalog,env=pro
   }catch{send(400,JSON.stringify({error:'indexing_submission_rejected'}),'application/json','no-store');}return true;
  }
  const feed=path==='/feeds/google.xml'||path==='/feeds/bing.xml';
- let page=editorialPage(path);
+ let page=editorialPage(path,{env});
  const product=/^\/products\/([a-z0-9-]+)$/.exec(path);
  const keyRequest=key&&path===`/${key}.txt`;
  if(!page&&!product&&!feed&&!keyRequest&&path!=='/sitemap.xml')return false;
  if(!methods.has(request.method)){response.setHeader('Allow','GET, HEAD');send(405,'Method not allowed','text/plain');return true;}
+ if(page?.reviewOnly&&!contentPreview(env)){response.setHeader('X-Robots-Tag','noindex, follow');send(404,'Page not published','text/plain; charset=utf-8','no-store');return true;}
  if(keyRequest){send(200,key,'text/plain; charset=utf-8');return true;}
  if(path==='/sitemap.xml'){
   try{const {products}=catalogue.configured===false?{products:[]}:await catalogue.read();send(200,sitemap(products),'application/xml; charset=utf-8');}

@@ -13,7 +13,7 @@ Master brief: https://app.notion.com/p/SO-FACET-website-changes-for-AI-search-43
 | Six collections | `/collections/so-{me,icon,pop,chrome,grand,sexy}`, plus index | Implemented using exact existing approved `llms.txt` descriptions and live Medusa products |
 | Jewellery FAQ | `/faq`, answers reused from published basics section | Implemented; additional launch-specific answers require approval |
 | Journal, Article schema | `/journal`, validated content model and `/journal/<slug>`, Article author/date metadata | Implemented publishing pipeline; no approved articles provided. Empty index is noindex |
-| Returns, exchange, buyback, shipping, press | Dedicated routes, content approval checks | Routes implemented, currently noindex contact destinations. Approved content is missing; these are NOT completed policy/press publications |
+| Returns, exchange, buyback, shipping, press | Dedicated routes, content approval checks | Routes implemented, review-only placeholders, unavailable in production. Approved content is missing; these are NOT completed policy/press publications |
 | Metadata | Existing `renderSEO` extended for dynamic content; clean canonicals, OG/Twitter, existing assets/fallbacks | Implemented |
 | Organization + WebSite | Existing homepage graph retained, not duplicated | Preserved; existing conditional logo remains dependent on approved asset |
 | FAQPage | Generated from exact visible answers | Implemented; no promise of Google FAQ rich results |
@@ -35,7 +35,7 @@ Master brief: https://app.notion.com/p/SO-FACET-website-changes-for-AI-search-43
 
 `content/search-content.json` is the editorial publishing source; `content/collections.json` contains the approved collection descriptions. The browser About bundle imports only collection descriptions, not unpublished editorial content. Collection wording is copied verbatim from the published reference file. Jewellery FAQ answers are imported from the already published FAQ. Existing About content is rendered directly, not paraphrased.
 
-The five policy/press entries have `approved:false` and empty paragraphs; journal has no articles. These routes return a minimal, noindex contact destination. They are not linked as completed policies in schema or submitted to search engines. Replace paragraphs with reviewed content and set `approved:true` only after approval. Article entries require `approved`, unique slug, title, description, named author, publication date, optional modified date/image and paragraph array; invalid approved content fails module loading/build tests.
+The five policy/press entries have `approved:false` and empty paragraphs; journal has no articles. These routes show explicit noindex review placeholders only with `SEARCH_CONTENT_PREVIEW=true` outside production. Production always returns 404 until approved, even if that flag is enabled; pending routes are omitted from public navigation and policy links. They are not linked as completed policies in schema or submitted to search engines. Replace paragraphs with reviewed content and set `approved:true` only after approval. Article entries require `approved`, unique slug, title, description, named author, publication date, optional modified date/image and paragraph array; invalid approved content fails module loading/build tests.
 
 The launch date in the internal brief is not published as a public launch promise. Existing wording remains unchanged until approved.
 
@@ -91,3 +91,9 @@ Regression scope includes login/OTP limits, reward-credit idempotency, game veri
 - `git diff --check`: passed.
 
 No Google Rich Results live URL check, indexing submission, Merchant Center account connection, real vendor-IP crawl or production manual OTP/coin-balance test is claimed. Readiness script reports the outstanding dependencies rather than marking them complete.
+
+## Content clarification applied
+
+The owner authorized reuse of existing approved brand/collection/product content, factual catalogue-based FAQs, and explicitly marked review placeholders. Re-audited the production repository: `terms.html`, `privacy.html`, `faq-source/src/questions.js`, `llms.txt` and README contain game/privacy/rewards rules, not approved jewellery sales policies. No draft storefront policy wording was promoted. Three catalogue-based procedural questions were added; unanswered policy questions appear only in local review mode and never in FAQ schema.
+
+Exact missing sections are listed per policy in `content/search-content.json` (`missing_content`). Journal still needs actual articles, authors, dates and approved imagery; press needs its approved contact/kit and any real coverage URLs. No invented coverage, dates or authors. The owner has deferred shop-domain and Google/Bing/Merchant account details; all existing submission/feed activation gates remain disabled and no credentials are requested in this update.

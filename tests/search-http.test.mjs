@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createServer} from 'node:http';import {once} from 'node:events';
 import {searchHTTP} from '../search-http.mjs';import {mapProduct} from '../commerce-catalog.mjs';import {pageDefinitions} from '../search-pages.mjs';
 const row={id:'prod_http',title:'HTTP Fixture',handle:'http-fixture',collection:{handle:'so-icon'},description:'Fixture lab-grown diamond',metadata:{},images:[],variants:[{id:'v1',title:'9K Yellow Gold',sku:'fixture',manage_inventory:false,calculated_price:{currency_code:'inr',calculated_amount:100}}]};
-async function fixture(run,{products=[mapProduct(row)],fail=false}={}){
+async function fixture(run,{products=[mapProduct(row)],fail=false,production=false}={}){
  const cat={configured:true,read:async()=>{if(fail)throw Error('offline');return {products}}};
- const env={INDEXNOW_KEY:'test-http-key',INDEXING_ADMIN_SECRET:'test-secret'};
+ const env={INDEXNOW_KEY:'test-http-key',INDEXING_ADMIN_SECRET:'test-secret',SEARCH_CONTENT_PREVIEW:'true',NODE_ENV:production?'production':'test'};
  const s=createServer(async(req,res)=>{if(!await searchHTTP(req,res,new URL(req.url,'http://local'),{catalogue:cat,env})){res.writeHead(404);res.end();}});s.listen(0,'127.0.0.1');await once(s,'listening');try{await run('http://127.0.0.1:'+s.address().port)}finally{s.closeAllConnections();await new Promise(r=>s.close(r));}
 }
 test('all new routes render with normal, Google and AI agents; GET and HEAD agree',async()=>fixture(async origin=>{
@@ -27,3 +27,12 @@ test('sitemap includes catalogue; crawler key and feed gates preserve setup boun
 test('upstream failures cannot silently remove products from sitemap or invent product prices',async()=>fixture(async origin=>{
  assert.equal((await fetch(origin+'/sitemap.xml')).status,503);assert.equal((await fetch(origin+'/products/http-fixture')).status,503);const r=await fetch(origin+'/collections/so-icon');assert.equal(r.status,200);assert.equal(r.headers.get('x-catalog-status'),'unavailable');assert.match(await r.text(),/SO\/ ICON/);
 },{fail:true}));
+
+test('production never publishes unapproved placeholders even when preview flag is enabled',async()=>fixture(async origin=>{
+ for(const path of ['/returns','/exchange','/buyback','/shipping','/press','/journal']){const response=await fetch(origin+path);assert.equal(response.status,404,path);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.doesNotMatch(await response.text(),/Review placeholder/);}
+ const faq=await (await fetch(origin+'/faq')).text();assert.doesNotMatch(faq,/Review placeholder/);assert.doesNotMatch(faq,/href="\/returns"/);
+},{production:true}));
+test('review placeholders are explicit and pending FAQ answers are never added to schema',async()=>fixture(async origin=>{
+ const policy=await (await fetch(origin+'/returns')).text();assert.match(policy,/Review placeholder/);assert.match(policy,/Return window/);assert.match(policy,/noindex/);
+ const faq=await (await fetch(origin+'/faq')).text();assert.match(faq,/approved answer required/);const data=JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(faq)[1]);assert.ok(data.mainEntity.every(q=>!q.name.includes('How does buyback')));
+}));

@@ -75,7 +75,7 @@ export function AboutPage(){
       <button className="action-button action-primary" data-destination="game">Play the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       <a className="action-button" href={accountNavigationHref('/join')} data-join-for-guests>JOIN THE SO/ COLLECTIVE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
-    <nav className="search-collection-links" aria-label="More about SO/ FACET"><a href="/faq">Jewellery FAQs</a><a href="/journal">Journal</a><a href="/press">Press</a></nav>
+    <nav className="search-collection-links" aria-label="More about SO/ FACET"><a href="/faq">Jewellery FAQs</a></nav>
     <a className="text-link" href="#top" data-reveal style={{"--order": "3"}}>Back to the top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </section>
 </main>

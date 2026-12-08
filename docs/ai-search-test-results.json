@@ -2,9 +2,27 @@
   "date": "2026-12-08",
   "base_commit": "452cea37df2f7dc16afbbd24092e81ba37c879a3",
   "production_build": "passed",
-  "regression_suite": {"tests": 815, "passed": 815, "failed": 0},
-  "final_focused_checks_after_content_module_split": {"tests": 17, "passed": 17, "failed": 0},
-  "browser": {"engine": "Chromium", "viewports": ["1440x1000", "390x844"], "javascript_disabled": true, "local_fixture_rewards": true, "live_catalogue_readonly": true, "passed": true},
+  "regression_suite": {
+    "tests": 815,
+    "passed": 815,
+    "failed": 0
+  },
+  "final_focused_checks_after_content_module_split": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "browser": {
+    "engine": "Chromium",
+    "viewports": [
+      "1440x1000",
+      "390x844"
+    ],
+    "javascript_disabled": true,
+    "local_fixture_rewards": true,
+    "live_catalogue_readonly": true,
+    "passed": true
+  },
   "live_catalogue_rendered_products": 310,
   "production_writes": 0,
   "real_otp_sends": 0,
@@ -13,5 +31,15 @@
     "Rich Results Test, vendor-IP crawler access, search-engine submissions, merchant account connections and manual OTP/balance checks were not performed against production.",
     "Existing About lightbox dynamic image and inherited typography generated detector warnings; existing presentation was preserved.",
     "Publishing readiness remains blocked on approved content, report-number data, account setup and purchase destination/variant handoff. See ai-search-implementation.md."
-  ]
+  ],
+  "content_clarification_checks": {
+    "tests": 19,
+    "passed": 19,
+    "failed": 0,
+    "includes": [
+      "production placeholder exclusion even with preview flag",
+      "review-only placeholder labelling",
+      "pending FAQ answers excluded from schema"
+    ]
+  }
 }

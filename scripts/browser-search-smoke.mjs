@@ -5,6 +5,8 @@ import {mkdir} from 'node:fs/promises';
 import {withRewardsSite} from '../tests/helpers/rewards-fixture.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SOFACET_PLAYWRIGHT_PATH||'playwright');
+// withRewardsSite always starts a NODE_ENV=test child; never enables production placeholders.
+process.env.SEARCH_CONTENT_PREVIEW='true';
 const dir=process.env.SOFACET_SCREENSHOT_DIR;
 if(dir)await mkdir(dir,{recursive:true});
 const productPath=process.env.CATALOG_PUBLISHABLE_KEY?'/products/'+(await (await import('../commerce-catalog.mjs')).catalog.read()).products[0].slug:null;
