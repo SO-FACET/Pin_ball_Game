@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "returns": {
+      "title": "Returns",
+      "approved": false,
+      "paragraphs": []
+    },
+    "exchange": {
+      "title": "Exchange",
+      "approved": false,
+      "paragraphs": []
+    },
+    "buyback": {
+      "title": "Buyback",
+      "approved": false,
+      "paragraphs": []
+    },
+    "shipping": {
+      "title": "Shipping",
+      "approved": false,
+      "paragraphs": []
+    },
+    "press": {
+      "title": "Press",
+      "approved": false,
+      "paragraphs": []
+    }
+  },
+  "articles": []
+}
