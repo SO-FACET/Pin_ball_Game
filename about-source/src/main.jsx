@@ -2,6 +2,7 @@ import React,{useLayoutEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {accountNavigationHref} from '../../shared/account-session.js';
 import content from './content.json';
+import collections from '../../content/collections.json';
 import {initializeAbout} from './motion.js';
 import './style.css';
 
@@ -41,6 +42,7 @@ export function AboutPage(){
       <p className="section-label" data-reveal>Our collections</p>
       <h2 id="collections-title" data-reveal style={{"--order": "1"}}>Six collections<br/>are on their way.</h2>
       <p className="story-copy" data-reveal style={{"--order": "2"}}>We’d rather show you than tell you.</p>
+      <nav className="search-collection-links" aria-label="Explore collections">{collections.map(collection=><a key={collection.handle} href={'/collections/'+collection.handle}>{collection.name}</a>)}</nav>
     </div>
     <div className="gallery">
       <div className="gallery-pair scene">
@@ -73,6 +75,7 @@ export function AboutPage(){
       <button className="action-button action-primary" data-destination="game">Play the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       <a className="action-button" href={accountNavigationHref('/join')} data-join-for-guests>JOIN THE SO/ COLLECTIVE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
+    <nav className="search-collection-links" aria-label="More about SO/ FACET"><a href="/faq">Jewellery FAQs</a></nav>
     <a className="text-link" href="#top" data-reveal style={{"--order": "3"}}>Back to the top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </section>
 </main>

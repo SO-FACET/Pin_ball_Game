@@ -59,7 +59,7 @@ async function loadMainPresentation(){
   ]);
   gameLoader=window.sofacetGameLoader;
   $('game-loading-screen').addEventListener('sofacet:game-loader-ready',showGame);
-  $('skip-game').addEventListener('click',event=>{event.preventDefault();enterGame();});
+  $('skip-game').addEventListener('click',event=>{event.preventDefault();enterGame({fromChess:document.body.dataset.journeyComplete==='true'});});
 }
 function placementAt(at,rect){
   const index=Math.floor(at),next=Math.min(index+1,framing.points.length-1);
@@ -379,7 +379,10 @@ function tick(now){
       if(finalFramePresentedAt===Infinity)finalFramePresentedAt=now;
       if(now-finalFramePresentedAt<FINAL_FRAME_HOLD_MS){requestTick();return;}
     }
-    enterGame({fromChess:true});return;
+    // Keep the final scene visible. Download/initialize pinball only after Play.
+    document.body.dataset.journeyComplete='true';
+    $('skip-game').textContent='Play SO/ PINBALL';
+    return;
   }
   if(frame!==target||animatingDoorway)requestTick();else lastTime=0;
 }
@@ -455,7 +458,7 @@ try{
         }
         frameRate?.record();
       },
-      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested)enterGame();},
+      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested){document.body.dataset.error='';$('skip-game').textContent='Play SO/ PINBALL';}},
     });
     if(gameRequested||startupFailed){journey.dispose();journey=null;return;}
     if(videoEntrance)await journey.loadOpening();
@@ -480,11 +483,11 @@ try{
   if(!gameRequested){
     document.body.dataset.error='';console.error(error);
     await presentationReady;
-    // The entrance is optional. Recover through the normal game loader instead
-    // of stopping visitors on a separate error screen that needs another tap.
+    // Keep the Play link available after an entrance failure; never start a game without a tap.
     if(!gameRequested){
-      if(gameLoader)enterGame();
-      else location.replace('/game');
+      $('site-loader')?.setAttribute('hidden','');
+      document.documentElement.dataset.loaded='true';
+      $('skip-game').textContent='Play SO/ PINBALL';
     }
   }
 }

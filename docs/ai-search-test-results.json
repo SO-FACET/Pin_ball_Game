@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-08",
+  "base_commit": "452cea37df2f7dc16afbbd24092e81ba37c879a3",
+  "production_build": "passed",
+  "regression_suite": {
+    "tests": 815,
+    "passed": 815,
+    "failed": 0
+  },
+  "final_focused_checks_after_content_module_split": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0
+  },
+  "browser": {
+    "engine": "Chromium",
+    "viewports": [
+      "1440x1000",
+      "390x844"
+    ],
+    "javascript_disabled": true,
+    "local_fixture_rewards": true,
+    "live_catalogue_readonly": true,
+    "passed": true
+  },
+  "live_catalogue_rendered_products": 310,
+  "production_writes": 0,
+  "real_otp_sends": 0,
+  "notes": [
+    "Initial media test failed on the checkout LFS pointer; production build materialized and SHA-256 verified the movie. The subsequent full suite passed.",
+    "Rich Results Test, vendor-IP crawler access, search-engine submissions, merchant account connections and manual OTP/balance checks were not performed against production.",
+    "Existing About lightbox dynamic image and inherited typography generated detector warnings; existing presentation was preserved.",
+    "Publishing readiness remains blocked on approved content, report-number data, account setup and purchase destination/variant handoff. See ai-search-implementation.md."
+  ],
+  "content_clarification_checks": {
+    "tests": 19,
+    "passed": 19,
+    "failed": 0,
+    "includes": [
+      "production placeholder exclusion even with preview flag",
+      "review-only placeholder labelling",
+      "pending FAQ answers excluded from schema"
+    ]
+  },
+  "dec9_main_sync_and_notion_completion": {
+    "main_commit": "0b2c9dc",
+    "production_build": "passed",
+    "full_regression": {
+      "tests": 821,
+      "passed": 821,
+      "failed": 0
+    },
+    "focused_search": {
+      "tests": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "browser": "passed: Chromium desktop/mobile, no-JavaScript reading content, fixture click-only pinball request",
+    "smoke": "passed",
+    "performance_report": "ai-search-performance-2026-12-09.json",
+    "performance_targets_met": false,
+    "merge_conflict": "tests/seo.test.mjs: retain dynamic union of main and generated sitemap URLs",
+    "production_deployed": false,
+    "pr_merged": false,
+    "external_indexing_submissions": 0,
+    "final_search_and_handoff": {
+      "tests": 54,
+      "passed": 54,
+      "failed": 0
+    }
+  }
+}

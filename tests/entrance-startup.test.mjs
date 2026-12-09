@@ -15,7 +15,7 @@ test('the 3D entrance shares copy, navigation and reveal without a video or a st
  assert.doesNotMatch(html,/<video\b|id="enter"/);
  assert.ok(html.includes('Updated approved copy,'));
  assert.equal((html.match(/id="site-loader"/g)||[]).length,1);
- assert.ok(html.includes('id="skip-game"'));
+ assert.match(html,/<a id="skip-game"[^>]*href="\.\/game"/);assert.doesNotMatch(html,/<a id="skip-game"[^>]*href="\.\/about"/);
  assert.ok(html.includes('data-scene-progress'));
  for(const page of [source,html]){assert.match(page,/class="social-links"/);assert.match(page,/social-links\.js/);assert.match(page,/instagram\.com/);assert.match(page,/linkedin\.com/);}
  assert.doesNotMatch(html,/__SHARED_(LOADER|COPY|BRAND|ENTER|NAVIGATION)__/);
@@ -77,7 +77,7 @@ async function startupFixture({reduced=false,reveal=Promise.resolve()}={}){
  const renderer={loadVariant:()=>model.promise,resize(){},renderAt(frame){rendered.push(frame)},renderAssemblyAt(frame){assemblyRendered.push(frame)},dispose(){disposed++}};
  const context={console:{error(){}},captureError:(error,context)=>errors.push({error,context}),URLSearchParams,Promise,parameters:new URLSearchParams(),videoEntrance:false,performanceMode:true,showFPS:false,hoverInput:{matches:false},stage:{},renderView:{},placement:{width:1920,height:1080},devicePixelRatio:1,
   $:id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},
-  document:{body:{dataset:{},removeAttribute(){}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
+  document:{body:{dataset:{},removeAttribute(){}},documentElement:{dataset:{}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
   gameRequested:false,startupFailed:false,ready:false,journeyUnlocked:false,firstFrame:334,assembly:createAssemblyClock({reducedMotion:reduced}),
   gameLoader:{},enterGame(){handoffs++;context.gameRequested=true},location:{replace(url){redirect=url}},
   history:{state:null},window:{scrollTo(){}},
@@ -163,22 +163,22 @@ test('skipping while a cold model loads releases its renderer without showing a 
  assert.equal(view.errors.length,0,'Intentional Skip cancellation is not an application exception');
 });
 
-test('a real scene failure automatically opens the game without another user action',async()=>{
+test('a scene failure exposes Play without downloading a game',async()=>{
  const view=await startupFixture();view.model.reject(Error('Network disconnected'));await view.done;
- assert.equal(view.handoffs,1);assert.equal(view.redirect,undefined);assert.equal(view.disposed,1);
- assert.equal(view.context.gameRequested,true);
+ assert.equal(view.handoffs,0);assert.equal(view.redirect,undefined);assert.equal(view.disposed,1);
+ assert.equal(view.context.gameRequested,false);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');
  assert.equal(view.errors.length,1);assert.equal(view.errors[0].context.source,'entrance_startup');assert.equal(view.errors[0].error.message,'Network disconnected');
 });
 
-test('a renderer recovery reports the same error through the sanitized analytics facade and still opens the game',async()=>{
+test('renderer failure keeps sanitized analytics and waits for Play',async()=>{
  const view=await startupFixture();view.model.resolve();await view.done;const error=Error('Renderer unavailable');view.failRenderer(error);
- assert.equal(view.handoffs,1);assert.equal(view.errors.length,1);assert.equal(view.errors[0].error,error);assert.equal(view.errors[0].context.source,'entrance_renderer');
+ assert.equal(view.handoffs,0);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');assert.equal(view.errors.length,1);assert.equal(view.errors[0].error,error);assert.equal(view.errors[0].context.source,'entrance_renderer');
 });
 
-test('failure before the shared game loader is available navigates directly to the game',async()=>{
+test('failure before loader readiness retains the ordinary Play link',async()=>{
  const view=await startupFixture();view.context.gameLoader=undefined;
  view.model.reject(Error('Presentation unavailable'));await view.done;
- assert.equal(view.redirect,'/game');assert.equal(view.handoffs,0);assert.equal(view.disposed,1);
+ assert.equal(view.redirect,undefined);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');assert.equal(view.handoffs,0);assert.equal(view.disposed,1);
 });
 
 test('manual Skip to Game during recovery does not start a second handoff',async()=>{

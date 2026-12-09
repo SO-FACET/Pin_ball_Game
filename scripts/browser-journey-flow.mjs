@@ -100,6 +100,9 @@ try{
  for(const bin of result.bins.slice(4))assert.ok(bin.p95LagFrames<=firstHalfLag+30,`Scroll lag accumulated after halfway: ${bin.fromPercent}-${bin.toPercent}%`);
  if(process.env.MEDIA_CDN_BASE_URL)assert.ok(requests.some(request=>request.url.startsWith(process.env.MEDIA_CDN_BASE_URL+'/videos/')&&request.status===206),'The test must exercise the actual R2 video ranges');
  await page.evaluate(()=>window.scrollTo(0,window.sofacetPreview.sequence.travel));
+ await page.waitForFunction(()=>document.body.dataset.journeyComplete==='true',{},{timeout:30000});
+ assert.equal(await page.locator('#game-page').getAttribute('src'),null);
+ await page.locator('#skip-game').click();
  await page.waitForFunction(()=>document.body.dataset.game==='visible',{},{timeout:30000});
  assert.deepEqual(errors,[]);
  console.log('Opening, all eight journey sections and final game handoff passed.',JSON.stringify({engine,profile,videoResponses:requests.length}));

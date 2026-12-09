@@ -17,6 +17,8 @@ import {leaderboardName} from './game-source/src/player-copy.ts';
 import {gameLeaderboard,playerBest} from './game-leaderboard.mjs';
 import {routeDocuments,canonicalHref} from './site-routes.js';
 import {renderSEO,sitemap,robots} from './seo.mjs';
+import {searchHTTP} from './search-http.mjs';
+import {startPublisher} from './indexnow-publisher.mjs';
 import {normaliseArtworkCDNBase} from './shared/artwork-assets.js';
 import {analyticsConfig,analyticsUserId} from './analytics-config.mjs';
 import {createServerTelemetry,installServerErrorHandlers} from './server-telemetry.mjs';
@@ -191,6 +193,7 @@ const server=createServer(async(request,response)=>{
   if(path==='/health'&&(request.method==='GET'||request.method==='HEAD'))return json(response,200,{status:'ok'});
   if(path==='/api/analytics-config'&&request.method==='GET')return json(response,200,analyticsConfig());
   if(path==='/api/media-config'&&request.method==='GET')return json(response,200,{baseURL:process.env.MEDIA_CDN_BASE_URL||'',artworkBaseURL:artworkCDN,entranceManifestURL:process.env.ENTRANCE_VIDEO_MANIFEST_URL||'',entrance4kManifestURL:process.env.ENTRANCE_VIDEO_4K_MANIFEST_URL||''});
+  if(await searchHTTP(request,response,requested))return;
   if(path.startsWith('/api/'))return await api(request,response,path);
   if(request.method!=='GET'&&request.method!=='HEAD')fail(405,'Method not allowed.');
   if(path==='/my-coins'||path==='/account.html'&&requested.searchParams.get('view')!=='signin'){
@@ -260,4 +263,6 @@ const server=createServer(async(request,response)=>{
 const port=Number(process.env.PORT||8766),host=process.env.HOST||'127.0.0.1';
 if(serverTelemetry.enabled)server.on('error',error=>serverErrors.fatal(error,'startup'));
 server.listen(port,host,()=>console.log(`SOFACET website and pinball: http://${host}:${server.address().port}`));
+const stopPublisher=startPublisher({directory:dir});
+server.on('close',stopPublisher);
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>serverTelemetry.shutdown().finally(()=>process.exit(process.exitCode===1?1:0))));
