@@ -24,7 +24,7 @@ test('all workbook routes have unique, crawler-readable metadata, including quer
    assert.equal(decode(/<title>(.*?)<\/title>/.exec(html)[1]),page.title);
    for(const key of ['description','robots','og:title','og:description','og:url','og:image','twitter:title','twitter:description'])assert.equal((html.match(new RegExp('(?:name|property)="'+key+'"','g'))||[]).length,1,page.path+' '+key);
    assert.ok(html.includes('href="'+page.canonical+'"'),page.path);
-   assert.ok(html.includes('lang="en-IN"'));
+   assert.ok(html.includes('lang="en-IN"'));assert.equal((html.match(/2026 SO\/ FACET \(SOFACET\)\. Lab-grown diamond jewellery from India\./g)||[]).length,1);assert.match(page.title,/\| SO\/ FACET \(SOFACET\) lab-grown diamond jewellery$/);
    assert.ok(html.includes(page.index?'content="index, follow, max-image-preview:large"':'content="noindex, follow"'));
    const image=/property="og:image" content="([^"]+)"/.exec(html)[1];
    assert.equal((await fetch(origin+new URL(image).pathname)).status,200);
@@ -45,7 +45,7 @@ test('structured data is homepage-only and contains no unavailable logo or Faceb
  assert.equal(data['@graph'][0]['@type'],'WebSite');
  assert.equal(data['@graph'][0].name,'SO/ FACET');
  assert.equal(data['@graph'][0].alternateName,undefined);assert.equal(data['@graph'][1]['@type'],'Organization');
- assert.equal(data['@graph'][1].sameAs.length,5);assert.equal(data['@graph'][1].logo,undefined);
+ assert.equal(data['@graph'][1].sameAs.length,5);assert.equal(data['@graph'][1].logo,'https://sofacet.com/assets/sofacet-wordmark.svg');assert.deepEqual(data['@graph'][1].alternateName,['SOFACET','SO/FACET','So/Facet']);assert.equal(data['@graph'][1].foundingDate,'2026');
  assert.ok(data['@graph'][1].sameAs.includes('https://www.facebook.com/people/SoFacet/61588252381812/'));
  assert.ok(data['@graph'][1].sameAs.every(url=>!url.includes('/share/')&&!url.includes('?')));
  assert.doesNotMatch(renderSEO(source,'/about'),/application\/ld\+json/);

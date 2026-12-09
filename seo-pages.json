@@ -2,181 +2,235 @@
   {
     "path": "/",
     "index": true,
-    "title": "SO/ FACET | Lab-grown diamond jewellery from India",
+    "title": "Home | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "SO/ FACET is a lab-grown diamond jewellery house from India. Play SO/ PINBALL, earn SO/ COINS and join the SO/ COLLECTIVE before we launch.",
-    "socialTitle": "SO/ FACET. What's yours?",
+    "socialTitle": "Home | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/"
   },
   {
     "path": "/game",
     "index": true,
-    "title": "Play SO/ PINBALL and earn SO/ COINS | SO/ FACET",
+    "title": "Play SO/ PINBALL and earn SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Play SO/ PINBALL for free. Your best score becomes SO/ COINS: 1,000 SO/ COINS = ₹100 off SO/ FACET lab-grown diamond jewellery.",
-    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "socialTitle": "Play SO/ PINBALL and earn SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/game"
   },
   {
     "path": "/how-coins-work",
     "index": true,
-    "title": "How SO/ COINS work | SO/ FACET",
+    "title": "How SO/ COINS work | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "How SO/ PINBALL and SO/ COINS work: what they're worth, when you can use them, the 10% cap, when they expire and how we keep your details safe.",
-    "socialTitle": "How SO/ COINS work",
+    "socialTitle": "How SO/ COINS work | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/how-coins-work"
   },
   {
     "path": "/join",
     "index": true,
-    "title": "Join the SO/ COLLECTIVE | SO/ FACET",
+    "title": "Join the SO/ COLLECTIVE | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Join the SO/ COLLECTIVE, free. Hear first about our lab-grown diamond jewellery, shop 48 hours before everyone else at launch and keep your SO/ COINS.",
-    "socialTitle": "Join the SO/ COLLECTIVE",
+    "socialTitle": "Join the SO/ COLLECTIVE | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-collective.jpg",
     "canonical": "https://sofacet.com/join"
   },
   {
     "path": "/launch",
     "index": true,
-    "title": "Launching soon | SO/ FACET",
+    "title": "Launching soon | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "SO/ FACET lab-grown diamond jewellery is launching soon. Join the SO/ COLLECTIVE to hear first and shop 48 hours before everyone else.",
-    "socialTitle": "SO/ FACET is launching soon",
+    "socialTitle": "Launching soon | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-collective.jpg",
     "canonical": "https://sofacet.com/launch"
   },
   {
     "path": "/about",
     "index": true,
-    "title": "About SO/ FACET | Diamonds, made for who you are",
+    "title": "About SO/ FACET | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Diamonds, made for who you are. SO/ FACET is a lab-grown diamond jewellery house from India, with six collections on their way.",
-    "socialTitle": "Diamonds, made for who you are.",
+    "socialTitle": "About SO/ FACET | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-about.jpg",
     "canonical": "https://sofacet.com/about"
   },
   {
     "path": "/terms",
     "index": true,
-    "title": "SO/ PINBALL terms and conditions | SO/ FACET",
+    "title": "SO/ PINBALL terms and conditions | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "The terms for SO/ PINBALL and SO/ COINS: who can play, saving scores, the leaderboard, what SO/ COINS are worth, expiry and fair play.",
-    "socialTitle": "SO/ PINBALL terms and conditions",
+    "socialTitle": "SO/ PINBALL terms and conditions | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/terms"
   },
   {
     "path": "/privacy",
     "index": true,
-    "title": "Privacy policy | SO/ FACET",
+    "title": "Privacy policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "How SO/ FACET collects, uses and protects your information when you play SO/ PINBALL, save a score or join the SO/ COLLECTIVE.",
-    "socialTitle": "Privacy policy",
+    "socialTitle": "Privacy policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/privacy"
   },
   {
     "path": "/contact",
     "index": false,
-    "title": "Contact us | SO/ FACET",
+    "title": "Contact us | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Questions about SO/ FACET, SO/ PINBALL or your SO/ COINS? Email hello@sofacet.com, Monday to Saturday, 10 am to 7 pm IST.",
-    "socialTitle": "Contact SO/ FACET",
+    "socialTitle": "Contact us | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/how-coins-work"
   },
   {
     "path": "/leaderboard",
     "index": false,
-    "title": "SO/ PINBALL leaderboard | SO/ FACET",
+    "title": "SO/ PINBALL leaderboard | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "See the top SO/ PINBALL scores and where you rank. Play free, save your best score and earn SO/ COINS.",
-    "socialTitle": "SO/ PINBALL leaderboard",
+    "socialTitle": "SO/ PINBALL leaderboard | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/leaderboard"
   },
   {
     "path": "/reward",
     "index": false,
-    "title": "Your score | SO/ FACET",
+    "title": "Your score | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "See your SO/ PINBALL score and what it's worth in SO/ COINS. Save it to keep your SO/ COINS for launch.",
-    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "socialTitle": "Your score | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/reward"
   },
   {
     "path": "/exit",
     "index": false,
-    "title": "SO/ PINBALL | SO/ FACET",
+    "title": "SO/ PINBALL | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Play SO/ PINBALL for free and earn SO/ COINS for SO/ FACET lab-grown diamond jewellery.",
-    "socialTitle": "Play SO/ PINBALL. Score SO/ COINS.",
+    "socialTitle": "SO/ PINBALL | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/exit"
   },
   {
     "path": "/claim",
     "index": false,
-    "title": "Save your SO/ COINS | SO/ FACET",
+    "title": "Save your SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Save your SO/ PINBALL score and SO/ COINS with your name, mobile number and email. It takes about 20 seconds.",
-    "socialTitle": "Save your SO/ COINS",
+    "socialTitle": "Save your SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/claim"
   },
   {
     "path": "/verify",
     "index": false,
-    "title": "Verify your mobile number | SO/ FACET",
+    "title": "Verify your mobile number | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Enter the code we sent by WhatsApp or SMS to verify your mobile number.",
-    "socialTitle": "Verify your mobile number",
+    "socialTitle": "Verify your mobile number | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/verify"
   },
   {
     "path": "/coins-saved",
     "index": false,
-    "title": "Your SO/ COINS are saved | SO/ FACET",
+    "title": "Your SO/ COINS are saved | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Your score and SO/ COINS are saved. Use them on SO/ FACET lab-grown diamond jewellery from launch.",
-    "socialTitle": "Your SO/ COINS are saved",
+    "socialTitle": "Your SO/ COINS are saved | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-game.jpg",
     "canonical": "https://sofacet.com/coins-saved"
   },
   {
     "path": "/sign-in",
     "index": false,
-    "title": "Sign in | SO/ FACET",
+    "title": "Sign in | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Sign in with your mobile number to see your SO/ COINS, best score and SO/ COLLECTIVE membership.",
-    "socialTitle": "Sign in to SO/ FACET",
+    "socialTitle": "Sign in | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/sign-in"
   },
   {
     "path": "/my-coins",
     "index": false,
-    "title": "My SO/ COINS | SO/ FACET",
+    "title": "My SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "See your SO/ COINS, your best SO/ PINBALL score and your SO/ COLLECTIVE membership.",
-    "socialTitle": "My SO/ COINS",
+    "socialTitle": "My SO/ COINS | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/my-coins"
   },
   {
     "path": "/notify",
     "index": false,
-    "title": "Launching soon | SO/ FACET",
+    "title": "Launching soon | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "SO/ FACET lab-grown diamond jewellery is launching soon. Join the SO/ COLLECTIVE to hear first and shop 48 hours before everyone else.",
-    "socialTitle": "SO/ FACET is launching soon",
+    "socialTitle": "Launching soon | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-collective.jpg",
     "canonical": "https://sofacet.com/notify"
   },
   {
     "path": "/confirmation",
     "index": false,
-    "title": "You're in | SO/ FACET",
+    "title": "You're in | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "You've joined the SO/ COLLECTIVE. You'll hear first and get in early when SO/ FACET launches.",
-    "socialTitle": "You're in the SO/ COLLECTIVE",
+    "socialTitle": "You're in | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-collective.jpg",
     "canonical": "https://sofacet.com/confirmation"
   },
   {
     "path": "/404",
     "index": false,
-    "title": "Page not found | SO/ FACET",
+    "title": "Page not found | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "This page doesn't exist. Head back to SO/ FACET to play SO/ PINBALL or join the SO/ COLLECTIVE.",
-    "socialTitle": "Page not found",
+    "socialTitle": "Page not found | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/404"
+  },
+  {
+    "path": "/shop",
+    "index": true,
+    "title": "Shop policies | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "Shop policies for SO/ FACET gold jewellery with laboratory-grown diamonds, sold by Caelura Corp. Private Limited.",
+    "socialTitle": "Shop policies | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop"
+  },
+  {
+    "path": "/shop/contact",
+    "index": true,
+    "title": "Contact Us and Grievance Redressal | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "Contact our support team or raise a complaint with our Grievance Officer.",
+    "socialTitle": "Contact Us and Grievance Redressal | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/contact"
+  },
+  {
+    "path": "/shop/terms-of-sale",
+    "index": true,
+    "title": "Terms of Sale | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "Ordering, prices, payment methods, shipping and delivery.",
+    "socialTitle": "Terms of Sale | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/terms-of-sale"
+  },
+  {
+    "path": "/shop/cancellation",
+    "index": true,
+    "title": "Cancellation Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "How to cancel ready-stock and made-to-order pieces, and how we issue refunds.",
+    "socialTitle": "Cancellation Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/cancellation"
+  },
+  {
+    "path": "/shop/returns-and-refunds",
+    "index": true,
+    "title": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "15-day returns, faulty pieces, lifetime exchange, repairs and refunds.",
+    "socialTitle": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/returns-and-refunds"
+  },
+  {
+    "path": "/shop/privacy",
+    "index": true,
+    "title": "Privacy Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "description": "How we use personal information and how to exercise your privacy rights.",
+    "socialTitle": "Privacy Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/privacy"
   }
 ]

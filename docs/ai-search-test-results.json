@@ -41,5 +41,32 @@
       "review-only placeholder labelling",
       "pending FAQ answers excluded from schema"
     ]
+  },
+  "dec9_main_sync_and_notion_completion": {
+    "main_commit": "0b2c9dc",
+    "production_build": "passed",
+    "full_regression": {
+      "tests": 821,
+      "passed": 821,
+      "failed": 0
+    },
+    "focused_search": {
+      "tests": 23,
+      "passed": 23,
+      "failed": 0
+    },
+    "browser": "passed: Chromium desktop/mobile, no-JavaScript reading content, fixture click-only pinball request",
+    "smoke": "passed",
+    "performance_report": "ai-search-performance-2026-12-09.json",
+    "performance_targets_met": false,
+    "merge_conflict": "tests/seo.test.mjs: retain dynamic union of main and generated sitemap URLs",
+    "production_deployed": false,
+    "pr_merged": false,
+    "external_indexing_submissions": 0,
+    "final_search_and_handoff": {
+      "tests": 54,
+      "passed": 54,
+      "failed": 0
+    }
   }
 }

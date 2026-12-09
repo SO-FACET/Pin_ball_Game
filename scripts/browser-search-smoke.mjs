@@ -23,6 +23,18 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' horizontal overflow');
     if(dir&&['/faq','/about','/collections/so-icon'].includes(path))await page.screenshot({path:dir+'/'+path.replaceAll('/','_')+'-'+viewport.width+'.png',fullPage:false});
    }
+   // Inspect the production entrance with a fixture child: no game download on load,
+   // and the About anchor stays independent of the Play handler.
+   let gameRequests=0;
+   await page.route('**/game?loader=parent',route=>{gameRequests++;return route.fulfill({contentType:'text/html',body:'<div id="stage" data-ready="true" aria-busy="false"></div>'});});
+   await page.goto(origin+'/');
+   await page.locator('#skip-game').waitFor({state:'visible'});
+   assert.equal(gameRequests,0);
+   assert.match(await page.locator('#skip-game').getAttribute('href'),/game$/);
+   assert.equal(await page.locator('a[href="./about"]').getAttribute('id'),null);
+   await page.locator('#skip-game').click();
+   await page.waitForFunction(()=>document.getElementById('game-page').getAttribute('src')!==null);
+   assert.equal(gameRequests,1);
    assert.deepEqual(errors,[]);
    await context.close();
    const plain=await browser.newContext({viewport,javaScriptEnabled:false});const noJS=await plain.newPage();

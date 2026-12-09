@@ -1,76 +1,98 @@
-# SO/ FACET AI-search implementation
+# SO/ FACET AI-search implementation — PR #87
 
-Base: production `SO-FACET/Pin_ball_Game` main `452cea37df2f7dc16afbbd24092e81ba37c879a3`, verified against Railway deployment `e19915a3-9643-44d6-ae2c-4e33ef71dd1e`. No deployment, merge, Meta/account changes, real OTP or production writes performed.
+Branch: `feat/ai-search-complete`, targeting `SO-FACET/Pin_ball_Game/main`. Latest main (including PR #88 approved shop policies) is merged into this branch. No production deployment, PR merge, account/configuration change, real OTP or reward write is authorized or performed.
 
-Master brief: https://app.notion.com/p/SO-FACET-website-changes-for-AI-search-43077fd2b504814398a2f77e62711b05 — read 8 December 2026. The page has four numbered sections and no referenced schema code blocks. The user's latest instruction adds policy/press pages, Bing/Google setup, IndexNow and performance work; these are included in this PR's scope.
+Master brief: https://app.notion.com/p/SO-FACET-website-changes-for-AI-search-43077fd2b504814398a2f77e62711b05
 
-## Checklist and evidence
+Re-read all **eight sections and both schema examples** on 9 December 2026. The earlier audit missed virtualized content below section four; that audit was incomplete. The checklist below supersedes it. “Implemented” means reviewable in this PR, not deployed or indexed.
 
-| Requirement | Implementation | Status / dependency |
-|---|---|---|
-| Homepage complete words and readable HTML | Existing `entrance-3d.html` semantic H1 preserved; existing SEO regression asserts one H1 and brand/diamond wording | Preserved. Additional promised copy not supplied |
-| About and existing coin FAQs full HTML | `scripts/build-search-html.mjs` pre-renders exact current React components into `search-rendered.json`; `seo.mjs` injects it, including no-JS visibility fixes | Implemented, full existing content; client effects retained |
-| Six collections | `/collections/so-{me,icon,pop,chrome,grand,sexy}`, plus index | Implemented using exact existing approved `llms.txt` descriptions and live Medusa products |
-| Jewellery FAQ | `/faq`, answers reused from published basics section | Implemented; additional launch-specific answers require approval |
-| Journal, Article schema | `/journal`, validated content model and `/journal/<slug>`, Article author/date metadata | Implemented publishing pipeline; no approved articles provided. Empty index is noindex |
-| Returns, exchange, buyback, shipping, press | Dedicated routes, content approval checks | Routes implemented, review-only placeholders, unavailable in production. Approved content is missing; these are NOT completed policy/press publications |
-| Metadata | Existing `renderSEO` extended for dynamic content; clean canonicals, OG/Twitter, existing assets/fallbacks | Implemented |
-| Organization + WebSite | Existing homepage graph retained, not duplicated | Preserved; existing conditional logo remains dependent on approved asset |
-| FAQPage | Generated from exact visible answers | Implemented; no promise of Google FAQ rich results |
-| Product information and Product schema | `commerce-catalog.mjs`, `/products/<handle>?variant=<id>`, `search-pages.mjs` | Implemented, live audit renders 310 products including 83 explicitly approved enquiry-only previews; 6,054 priced variants. Enquiry pieces have no offers |
-| IGI report number | Reads only explicit public report-number fields, never substitutes certification label | BLOCKED data: zero of 310 products exposes a report number. 18 pieces also have no diamond weight |
-| Product delivery time/policies | Approved shipping paragraphs and policy links in product HTML | Links implemented; factual delivery content BLOCKED approved policy |
-| Merchant feeds | `/feeds/google.xml`, `/feeds/bing.xml`, Google-compatible RSS XML shared by both | Exporter implemented/tested; live activation/connection BLOCKED below |
-| Sitemap | Existing sitemap expanded to public static pages, articles and actual catalogue handles; actual timestamps where available, no synthetic daily lastmod | Implemented. Upstream failure returns 503 rather than silently deleting product URLs; unconfigured installations retain original/static sitemap |
-| Crawler access | Existing wildcard allow retained; readable content is identical for users and bots | Code verified. Railway/CDN configuration untouched; real vendor-IP edge access still external verification |
-| Google/Bing ownership | Optional escaped verification meta values; protected setup instructions | Implemented hooks; values absent in current production environment |
-| Google sitemap submission | Dry-run-by-default operator script using official Search Console API | Implemented, not submitted; verified-property OAuth required |
-| Bing indexing | Sitemap discovery + verification meta + IndexNow | Implemented hooks; Webmaster property verification and sitemap registration require account owner |
-| IndexNow | Validated key file, authenticated notify endpoint, explicit operator CLI; clean current indexable URLs only at endpoint | Implemented/tested; key/enable flag/admin credential absent. No submission performed |
-| llms.txt | Existing approved text retained, six collection and jewellery FAQ links appended | Implemented; promised replacement text not supplied |
-| Performance | 60s catalogue cache, concurrent upstream-request deduplication, ETag/304 on generated responses, lazy non-primary images, self-hosted fonts, zero new browser JS/dependencies on reading/product pages | Implemented; cold whole-catalogue audit roughly 5–6s, not a Lighthouse performance claim |
-| Rich Results Test | Local JSON parsing, HTML/schema agreement and injection tests | Automated checks implemented; public URL Rich Results Test must run after approved deployment, not falsely reported as completed |
+## Notion checklist
 
-## Approved content and blockers
+### 1. Text in HTML
 
-`content/search-content.json` is the editorial publishing source; `content/collections.json` contains the approved collection descriptions. The browser About bundle imports only collection descriptions, not unpublished editorial content. Collection wording is copied verbatim from the published reference file. Jewellery FAQ answers are imported from the already published FAQ. Existing About content is rendered directly, not paraphrased.
+- [x] Homepage readable approved copy and one semantic, whole-word H1; preserve existing visual animation.
+- [x] About and existing coin FAQs rendered from their original React components at build time (`scripts/build-search-html.mjs`, `search-rendered.json`, `seo.mjs`); no-JavaScript visibility fixes.
+- [x] Six collection pages and `/faq` return complete HTML using existing approved descriptions/answers (`search-pages.mjs`, `content/collections.json`).
+- [x] `/journal` and article rendering/templates implemented; unpublished copy never exposed in production.
+- [ ] Publish actual journal content: approved articles, author names, publication/updated dates and any licensed images are still needed.
+- [ ] Any replacement copy promised in Notion remains an editorial dependency; existing approved text is reused meanwhile.
 
-The five policy/press entries have `approved:false` and empty paragraphs; journal has no articles. These routes show explicit noindex review placeholders only with `SEARCH_CONTENT_PREVIEW=true` outside production. Production always returns 404 until approved, even if that flag is enabled; pending routes are omitted from public navigation and policy links. They are not linked as completed policies in schema or submitted to search engines. Replace paragraphs with reviewed content and set `approved:true` only after approval. Article entries require `approved`, unique slug, title, description, named author, publication date, optional modified date/image and paragraph array; invalid approved content fails module loading/build tests.
+### 2. Crawler access
 
-The launch date in the internal brief is not published as a public launch promise. Existing wording remains unchanged until approved.
+- [x] Preserve wildcard robots allow for GPTBot, OAI-SearchBot, PerplexityBot, ClaudeBot, Google-Extended, Googlebot and Bingbot. Noindex pages are not disallowed.
+- [x] Automatic sitemap from static registry, approved new pages/articles and configured catalogue; no invented daily timestamps. An upstream catalogue failure returns 503 rather than silently deleting product URLs.
+- [x] Local HTTP tests compare normal/search/AI user agents.
+- [ ] Actual provider-IP access through Railway/CDN must be verified after approved deployment. A spoofed user-agent test does not prove vendor network access.
 
-The real catalogue is Medusa at `https://backend-production-082b.up.railway.app`; source is its public Store API with an INR region and the explicitly approved `/store/custom/catalog-preview` endpoint. No admin API or customer data is needed. The public adapter exposes only selected display fields, never arbitrary metadata/source provenance. Draft previews have no purchasable variants. No product prices, images, variants, inventory or certificates are written.
+### 3. Product pages — deferred by owner
 
-The existing purchase destination is `https://storefront-production-4d14.up.railway.app/collections/<handle>`. `COMMERCE_STOREFRONT_URL` can select the approved production shop. The current shop adapter does not establish that `?variant=` preselects the intended variant: this must be resolved in the ecommerce app or explicitly verified before merchant activation. This PR is restricted to Pin_ball_Game and therefore does not modify the other app. The informational product page itself correctly selects/renders `?variant=<id>` server-side.
+- [x] Existing read-only Medusa adapter, product HTML/schema and gated Google/Microsoft feed exporters are retained, not duplicated or activated.
+- [ ] Storefront launch domain, exact variant handoff, checkout/fulfilment and Merchant Center connection: explicitly deferred.
+- [ ] Real individual IGI report numbers (none in the previous 310-product public audit) and missing weights require catalogue data. Never substitute an IGI label for a report number or invent prices/certifications.
+- [ ] Merchant accounts/claimed domains/feed diagnostics and activation remain deferred. Both feed gates default off.
 
-Merchant activation requires:
+### 4. Schema and llms.txt
 
-- Approved shipping/return policies published in the content file.
-- A working, verified purchase destination, exact variant handoff, actual payment/checkout and fulfilment availability.
-- Account owner access to Google Merchant Center and Microsoft Merchant Center, verified/claimed domain and approved business information. Supply account IDs through normal chat; provide credentials only via secure secret entry.
-- `COMMERCE_CHECKOUT_CONFIRMED=true` and `MERCHANT_FEEDS_ENABLED=true` in an approved deployment. Both feed routes return 503 until prerequisites are satisfied, never a misleading empty successful feed.
-- Individual GTIN/manufacturer part-number evidence and actual made-to-order availability dates where required. Current exporter excludes made-to-order offers rather than inventing a date; it does not claim a generated catalogue SKU is a verified manufacturer part number. Review identifier diagnostics before connecting.
+- [x] Reuse existing homepage WebSite/Organization graph without duplicate Organization objects. Add the Notion Organization description, founding date, aliases and existing wordmark URL; retain verified Facebook and other existing social URLs.
+- [x] FAQPage matches visible FAQ answers; Article schema matches approved author/published/modified data.
+- [x] Existing approved llms.txt retained and collection/FAQ links added.
+- [ ] Live Google Rich Results Test and URL Inspection follow deployment approval. Local schema parsing/escaping tests are not presented as Google's certification.
 
-## Setup without production side effects
+### 5. Bing and indexing
 
-All added flags default off. `.env.example` documents values. No build or startup task sends notifications, changes accounts, or submits feeds.
+- [x] Optional Google/Bing verification meta hooks and dry-run-by-default Google sitemap submission script.
+- [x] IndexNow public key file, clean production URL validation, authenticated manual notification endpoint and CLI.
+- [x] Automatic publish/update/deletion notifications (`indexnow-publisher.mjs`): opt-in production job compares persistent hashes of published first-party HTML after startup and every 15 minutes; submits only changed URLs and saves hashes only after accepted submission. Failed submissions retry; concurrent ticks coalesce. Pending/private pages and deferred products are excluded.
+- [ ] Supply/verify Google Search Console and Bing Webmaster ownership, submit sitemap and confirm processing. Account details are deferred by owner.
+- [ ] Enable IndexNow only after approval: `INDEXNOW_KEY`, `INDEXNOW_SUBMISSIONS_ENABLED=true`, `INDEXNOW_AUTOPUBLISH=true`; persistent `DATA_DIR` required for deduplication across restarts. `INDEXING_ADMIN_SECRET` protects the separate manual endpoint. Defaults remain off; builds/tests send no real indexing notifications.
 
-1. Provide `CATALOG_PUBLISHABLE_KEY` and optional backend URL in the deployment environment through the secret manager. A public store key is sufficient; do not supply a rewards/admin key.
-2. Google: verify `sofacet.com` as a domain property via DNS or provide a URL-prefix verification value as `GOOGLE_SITE_VERIFICATION`. Never invent a verification token. Once approved/live, submit `https://sofacet.com/sitemap.xml` in Search Console or run `node scripts/submit-google-sitemap.mjs --submit` with a scoped OAuth token (`webmasters` scope). Without `--submit` the script only displays the intended property/URL.
-3. Bing: verify/import the same site in Bing Webmaster Tools, provide `BING_SITE_VERIFICATION` if using meta verification, and register the same sitemap. Merchant Center verification is separate from Webmaster verification.
-4. IndexNow: create an 8–128 character key in the secret manager; set `INDEXNOW_KEY`, a separate long `INDEXING_ADMIN_SECRET`, and only enable `INDEXNOW_SUBMISSIONS_ENABLED` after the key file and sitemap are live. The key file is public verification material; the admin secret stays private. `node scripts/submit-indexnow.mjs /private/urls.json` is a dry run; `--submit` explicitly sends. Alternatively POST `{"urls":["https://sofacet.com/..."]}` to `/api/indexing/notify` with `x-indexing-secret` in a header. Never put secrets in URLs. Builds and startup do not send. Schedule/change notifications require an approved operational trigger; no production scheduler was created.
-5. Google/Microsoft Merchant Center: register scheduled fetch feeds at `https://sofacet.com/feeds/google.xml` and `/feeds/bing.xml` respectively only after the merchant prerequisites are met; inspect diagnostics and variant landing pages. Neither account connection has been performed.
-6. Inspect bot access using real provider requests/logs/IP verification, not only spoofed user-agent curl. An HTTP request with GPTBot's name confirms content availability, not access from the actual bot IP network. Do not disable WAF protections broadly.
+### 6. Name and titles
 
-## Validation and review
+- [x] Every registered page and new generated page uses `<Page> | SO/ FACET (SOFACET) lab-grown diamond jewellery`. Registry also drives client-side route metadata.
+- [x] Server HTML includes `2026 SO/ FACET (SOFACET). Lab-grown diamond jewellery from India.` footer, without duplicating it on generated reading pages.
+- [x] Existing canonical/social metadata, icons, responsive layouts and typography retained.
 
-See `ai-search-catalog-audit.json` for the read-only real-catalogue audit. Synthetic data in automated tests is explicitly fixture data and is never published.
+### 7. New pages
 
-Run `npm run build:search`, `npm run test:search`, and the existing full `node --test --test-concurrency=1 tests/*.test.mjs` under Node 24+. Run `npm run build` first to materialize the LFS movie before the media-delivery byte-index tests. Browser checks: `node scripts/browser-search-smoke.mjs` with local Playwright (`SOFACET_PLAYWRIGHT_PATH` if needed) and optional `SOFACET_SCREENSHOT_DIR`; desktop/mobile and JavaScript-disabled views use a local fixture rewards service. No real OTP is sent.
+- [x] `/faq` with factual existing FAQ/catalogue-based answers and approved delivery answers.
+- [x] Journal template: byline, published and visible “Updated” dates, accessible captioned tables with escaped cells, matching Article schema. Validate approved content before publication.
+- [x] `/returns`, `/exchange`, `/buyback`, `/shipping` reuse approved HTML from main's `/shop/returns-and-refunds` and `/shop/terms-of-sale`, with links to the complete source/PDF. No draft storefront policies promoted. Approved source effective-date limitations remain visible.
+- [x] `/press` structure/routing and explicit local review placeholder.
+- [ ] Approved press contact/kit/coverage and real journal content still missing. Unapproved press/empty journal are 404/noindex in production and excluded from sitemap. Preview is local development/test only, never production.
 
-Regression scope includes login/OTP limits, reward-credit idempotency, game verification, leaderboard, existing metadata, routes and media delivery. The PR must not merge/deploy automatically. After the owner approves deployment, validate Rich Results, URL Inspection, live canonical/robots, actual bot access, feed diagnostics and balances with a consenting test account. Search inclusion is never guaranteed by markup or submission.
+### 8. Speed
 
-## Primary documentation
+- [x] Pinball loads after an explicit Play action, not scrolling to the last frame or an entrance rendering error. Existing direct `/game` navigation, refresh/back restoration and loader/coins logic remain supported.
+- [x] Select the actual `/game` anchor explicitly; preserve About navigation. No confirmed pre-existing About-link bug: the previous exact class selector already distinguished it.
+- [x] Preserve existing 53 KB WebP opening poster, responsive/compressed hero media and 3D/video animation. Cache catalogue reads for 60 seconds, deduplicate concurrent reads, ETag/304 generated HTML, lazy-load non-primary images, self-host fonts, no new reading-page browser JS dependencies.
+- [ ] Okara High/Critical list is not present in this repository/brief. Need the actual report to map and verify those findings; do not invent its contents.
+- [ ] Mobile performance score >=70 and LCP <4 seconds require measured validation. No production target attainment is claimed. Keep existing animations rather than silently removing them to improve a score.
+
+## Implementation boundaries
+
+The approved policy documents from main are authoritative; `search-pages.mjs` loads their article HTML directly and fails if the source sections are missing. The JSON file still contains historical empty editorial entries; runtime policy approval is derived from these approved repository documents. Press and articles remain editorially gated. Existing version/effective-date language is not changed into a launch promise.
+
+The actual catalogue is Medusa, not an invented static product list. Public Store API only, INR region, approved enquiry-only preview endpoint, selected metadata allowlist, no admin credentials/customer data. No catalogue writes. Previous audit: 310 products, 6,054 priced variants, 83 enquiry-only pieces, zero exposed individual report numbers and 18 missing diamond weights. This historical audit is not a new inventory count.
+
+The automatic IndexNow job runs in the deployed application only after explicit opt-in; it hashes the actual rendered published first-party pages, including current policy/schema/footer output. `DATA_DIR/indexnow-published.json` holds accepted fingerprints; failed sends never advance state. First activation submits the current published pages once. Deletions notify previously published URLs. It does not submit private screens, pending placeholders, catalogue/merchant endpoints or staging URLs. Keys remain in environment variables; logs contain counts/status only. No production activation occurs in this PR.
+
+## Review/testing
+
+Run Node 24+: `npm run build`, `node --test --test-concurrency=1 tests/*.test.mjs`, `npm run smoke`, and `node scripts/browser-search-smoke.mjs` with `SOFACET_PLAYWRIGHT_PATH` if needed. Browser checks cover desktop/mobile, no-JavaScript content, policy tables/overflow and click-only game loading with a fixture child/rewards server. No real customer OTP/credits.
+
+The main merge preserves PR #88 policies, original PDFs, cookie settings and registration routes. The sole merge conflict was the SEO sitemap test; its resolution checks the union of main's approved pages and this branch's generated routes. No production main commits are overwritten, and no PR is merged/deployed.
+
+Latest execution results are recorded in `docs/ai-search-test-results.json`. Earlier 8 December results (815 full tests) are historical; do not mistake them for current GitHub check status. GitHub checks may run after pushing; cancelled checks are not reported as passing.
+
+## External completion after approval
+
+- Provide approved journal/press content and any replacement copy.
+- Provide Okara's report and verify mobile PageSpeed targets.
+- Supply deferred ownership/account/domain decisions when ready; activate IndexNow only on the approved live site.
+- After deployment: Rich Results, actual crawler network access, canonical/robots inspection, Google/Bing sitemap processing. Storefront/Merchant work remains deferred.
+- Search inclusion/AI citations are not guaranteed by structured data or indexing submissions.
+
+## Official references
 
 - https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
 - https://developers.openai.com/api/docs/bots
@@ -79,21 +101,12 @@ Regression scope includes login/OTP limits, reward-credit idempotency, game veri
 - https://support.google.com/merchants/answer/12631822
 - https://help.ads.microsoft.com/apex/index/3/en/60048
 
-## Results for this PR (8 December 2026)
+## 9 December verification
 
-- Production build: passed, including LFS video SHA-256 verification and the new pre-render build.
-- Full existing + added regression suite: **815 passed, 0 failed**. The initial run had one media failure on an unmaterialized LFS pointer; the successful run was after the build restored real movie bytes.
-- Final focused suite after content-module/canonical refinements: **17 passed, 0 failed**.
-- Chromium desktop 1440×1000 / mobile 390×844, with and without JavaScript: passed. Also exercised live catalogue reads/product rendering locally. No real OTP, production reward write or account mutation.
-- Read-only catalogue audit: **310 products**, six collections, **6,054 priced variants**, **83 enquiry-only** pieces without offers. Zero exposed individual certificate/report numbers; 18 pieces lack diamond-weight metadata.
-- Runtime HTML and bot-user-agent HTTP assertions, response status, ETag, sitemap, schema escaping and prerequisite tests passed.
-- Impeccable detector reported inherited About lightbox/typography warnings; no new reading-page warning was reported. Browser screenshots were inspected for the new reading layouts. The dynamic lightbox image remains intentional and existing typography is preserved.
-- `git diff --check`: passed.
+- Production build passed. Full Node regression: **821 passed, 0 failed**.
+- Final focused search/schema/publishing and entrance-handoff checks: **54 passed, 0 failed**.
+- Chromium desktop/mobile and no-JavaScript reading pages passed; Play requests only after click, using a fixture child. Existing smoke test passed.
+- Local Lighthouse 13.7.0, default mobile simulation: **44 performance**, **13,229 ms LCP**, **3,671 ms total blocking time**. Not a deployed PageSpeed comparison. The 70+/4-second goals are **not complete**. See `ai-search-performance-2026-12-09.json`.
+- No real OTP, account/config changes, indexing requests or production deployments.
 
-No Google Rich Results live URL check, indexing submission, Merchant Center account connection, real vendor-IP crawl or production manual OTP/coin-balance test is claimed. Readiness script reports the outstanding dependencies rather than marking them complete.
-
-## Content clarification applied
-
-The owner authorized reuse of existing approved brand/collection/product content, factual catalogue-based FAQs, and explicitly marked review placeholders. Re-audited the production repository: `terms.html`, `privacy.html`, `faq-source/src/questions.js`, `llms.txt` and README contain game/privacy/rewards rules, not approved jewellery sales policies. No draft storefront policy wording was promoted. Three catalogue-based procedural questions were added; unanswered policy questions appear only in local review mode and never in FAQ schema.
-
-Exact missing sections are listed per policy in `content/search-content.json` (`missing_content`). Journal still needs actual articles, authors, dates and approved imagery; press needs its approved contact/kit and any real coverage URLs. No invented coverage, dates or authors. The owner has deferred shop-domain and Google/Bing/Merchant account details; all existing submission/feed activation gates remain disabled and no credentials are requested in this update.
+Generated Three.js bundles preserve upstream GLSL whitespace; whitespace validation is applied to authored source, excluding generated entrance JavaScript.

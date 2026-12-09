@@ -138,7 +138,7 @@ try{
       const timer=setTimeout(()=>reject(Error('Video completion timed out')),60000);
       function sample(now){
         const state=window.entrancePreview;
-        if(document.body.hasAttribute('data-game-loading')||state.gameVisible){
+        if(document.body.dataset.journeyComplete==='true'){
           clearTimeout(timer);resolve({initialFrame,lastVisibleFrame,maxFrameStep,approachPictures,maxApproachStep,impactHoldMs:impactAt===null?0:now-impactAt,elapsedMs:now-start});return;
         }
         maxFrameStep=Math.max(maxFrameStep,Math.abs(state.displayedFrame-lastVisibleFrame));
@@ -160,7 +160,7 @@ try{
       }
     }
     // The original loader owns the reward story and actual game readiness.
-    if(!cropOnly)await page.waitForFunction(()=>window.entrancePreview.gameVisible,null,{timeout:60000});
+    if(!cropOnly){assert.equal(await page.locator('#game-page').getAttribute('src'),null,'Scrolling must not download pinball');await page.locator('#skip-game').click();await page.waitForFunction(()=>window.entrancePreview.gameVisible,null,{timeout:60000});}
     if(process.env.SOFACET_EXPECT_ENTRANCE_CDN)assert.equal(requests.some(url=>/\/assets\/entrance-video\/(opening|journey)\.mp4/.test(url)),false,'The complete journey must stay on CDN media');
     assert.deepEqual(errors,[]);
     report.push({name,engine,option,loadingLogo,startup,quality,openingResponse,coldJump,completion,geometry,...name==='desktop'||cropOnly?{pixelFidelity}:{},modelRequests,forwardReverseAndRotation:true,gameHandoff:!cropOnly,cdn:process.env.SOFACET_EXPECT_ENTRANCE_CDN||null,errors});

@@ -29,10 +29,10 @@ test('upstream failures cannot silently remove products from sitemap or invent p
 },{fail:true}));
 
 test('production never publishes unapproved placeholders even when preview flag is enabled',async()=>fixture(async origin=>{
- for(const path of ['/returns','/exchange','/buyback','/shipping','/press','/journal']){const response=await fetch(origin+path);assert.equal(response.status,404,path);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.doesNotMatch(await response.text(),/Review placeholder/);}
- const faq=await (await fetch(origin+'/faq')).text();assert.doesNotMatch(faq,/Review placeholder/);assert.doesNotMatch(faq,/href="\/returns"/);
+ for(const path of ['/press','/journal']){const response=await fetch(origin+path);assert.equal(response.status,404,path);assert.match(response.headers.get('x-robots-tag'),/noindex/);assert.doesNotMatch(await response.text(),/Review placeholder/);}
+ const faq=await (await fetch(origin+'/faq')).text();assert.doesNotMatch(faq,/Review placeholder/);assert.match(faq,/href="\/returns"/);
 },{production:true}));
 test('review placeholders are explicit and pending FAQ answers are never added to schema',async()=>fixture(async origin=>{
- const policy=await (await fetch(origin+'/returns')).text();assert.match(policy,/Review placeholder/);assert.match(policy,/Return window/);assert.match(policy,/noindex/);
+ const policy=await (await fetch(origin+'/press')).text();assert.match(policy,/Review placeholder/);assert.match(policy,/Approved press contact/);assert.match(policy,/noindex/);
  const faq=await (await fetch(origin+'/faq')).text();assert.match(faq,/approved answer required/);const data=JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(faq)[1]);assert.ok(data.mainEntity.every(q=>!q.name.includes('How does buyback')));
 }));

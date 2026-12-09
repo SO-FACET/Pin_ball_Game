@@ -3,19 +3,32 @@ import {escape as e,origin,link} from './search-html.mjs';
 import {sections} from './faq-source/src/questions.js';
 import {publicURL} from './commerce-catalog.mjs';
 export const content={...JSON.parse(readFileSync(new URL('content/search-content.json',import.meta.url),'utf8')),collections:JSON.parse(readFileSync(new URL('content/collections.json',import.meta.url),'utf8'))};
+// Read only the approved policy documents merged into production/main in PR #88.
+for(const key of ['returns','exchange','buyback','shipping']){
+ const file=key==='shipping'?'terms-of-sale':'returns-and-refunds';
+ const source=readFileSync(new URL('shop/'+file+'.html',import.meta.url),'utf8');
+ const article=/<article>([\s\S]*?)<\/article>/.exec(source)?.[1];
+ if(!article)throw Error('Approved policy source missing: '+file);
+ const body=key==='shipping'?/<h2 id="section-9">([\s\S]*?)(?=<h2 id="section-11">)/.exec(article)?.[0]:article.replace(/<h1>[\s\S]*?<\/h1>/,'');
+ if(!body)throw Error('Approved policy section missing');
+ Object.assign(content.pages[key],{approved:true,paragraphs:[key==='shipping'?'Ready stock: we dispatch within 7 business days of your payment.':'See the approved Returns, Refunds and Lifetime Return and Exchange Policy.'],approvedHTML:(key==='shipping'?(/<p class="version">[\s\S]*?<\/p>/.exec(article)?.[0]||''):'')+body+'<p>'+link('/shop/'+file,'Read the complete approved policy and original PDF')+'</p>',source:'/shop/'+file,missing_content:[]});
+}
 // All factual copy below is reused verbatim from the existing approved FAQ and llms.txt.
 export const jewelleryFAQ=[...sections[0].questions.filter(q=>!/(coin|pinball|score|game)/i.test(q.question)),
  {question:'Where can I see the gold options and prices for a piece?',answer:["See the piece’s gold options and prices on its product page."]},
  {question:'Where can I find the diamond and gold weights?',answer:['Product pages show diamond weight and gold weight where provided in the catalogue.']},
- {question:'Where can I find certification details?',answer:['Product pages show the certification details provided for each piece. An individual certificate number is shown only when it is available.']}];
+ {question:'Where can I find certification details?',answer:['Product pages show the certification details provided for each piece. An individual certificate number is shown only when it is available.']},
+ {question:'Where do you deliver?',answer:['We deliver across India through our courier partners, BVC Logistics or Shiprocket, depending on the order value. We pack every piece on video.']},
+ {question:'When is ready stock dispatched?',answer:['Ready stock: we dispatch within 7 business days of your payment.']}];
 export const contentPreview=env=>env.SEARCH_CONTENT_PREVIEW==='true'&&['development','test'].includes(env.NODE_ENV);
 export const missingNotice=items=>`<aside class="notice" aria-label="Content awaiting approval"><h2>Review placeholder — content awaiting approval</h2><p>This is not an approved policy, article or press statement.</p><ul>${items.map(item=>`<li>${e(item)}</li>`).join('')}</ul></aside>`;
 const textParts=value=>Array.isArray(value)?value.map(textParts).join(''):typeof value==='string'?value:value&&typeof value.text==='string'?value.text:'';
 const paragraphs=values=>values.map(p=>`<p>${e(textParts(p))}</p>`).join('');
+export const journalBody=a=>paragraphs(a.paragraphs)+(a.tables||[]).map(t=>`<div class="table-scroll" role="region" tabindex="0" aria-label="${e(t.caption)}"><table><caption>${e(t.caption)}</caption><thead><tr>${t.headers.map(h=>`<th scope="col">${e(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(row=>`<tr>${row.map(cell=>`<td>${e(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
 const links=()=>content.collections.map(c=>link('/collections/'+c.handle,c.name)).join(' · ');
 export function shell(title,body,{index=true,description=title,schema=[],path='/',env=process.env}={}){
  const canonical=origin+path;
- return {status:200,index,description,title:title+' | SO/ FACET',path,canonical,schema,html:`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} | SO/ FACET</title><link rel="stylesheet" href="/assets/search-pages.css"></head><body class="search-page"><a class="skip-link" href="#main">Skip to content</a><header class="search-header"><a href="/" aria-label="SO/ FACET home"><img src="/assets/sofacet-wordmark.svg" width="2048" height="278" alt="SO/ FACET"></a><nav aria-label="Main">${link('/about','About')}${link('/collections','Collections')}${link('/faq','FAQs')}${link('/game','Play SO/ PINBALL')}</nav></header><main id="main"><h1>${e(title)}</h1>${body}</main><footer><nav aria-label="Information">${['journal','returns','exchange','buyback','shipping','press'].filter(p=>contentPreview(env)||(p==='journal'?content.articles.some(a=>a.approved):content.pages[p]?.approved)).map(p=>link('/'+p,content.pages[p]?.title||p[0].toUpperCase()+p.slice(1))).join('')}${link('/privacy','Privacy')}${link('/terms','Game terms')}${link('/contact','Contact')}</nav></footer></body></html>`};
+ return {status:200,index,description,title:title+' | SO/ FACET (SOFACET) lab-grown diamond jewellery',path,canonical,schema,html:`<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} | SO/ FACET (SOFACET) lab-grown diamond jewellery</title><link rel="stylesheet" href="/assets/search-pages.css"></head><body class="search-page"><a class="skip-link" href="#main">Skip to content</a><header class="search-header"><a href="/" aria-label="SO/ FACET home"><img src="/assets/sofacet-wordmark.svg" width="2048" height="278" alt="SO/ FACET"></a><nav aria-label="Main">${link('/about','About')}${link('/collections','Collections')}${link('/faq','FAQs')}${link('/game','Play SO/ PINBALL')}</nav></header><main id="main"><h1>${e(title)}</h1>${body}</main><footer><p data-brand-footer>2026 SO/ FACET (SOFACET). Lab-grown diamond jewellery from India.</p><nav aria-label="Information">${['journal','returns','exchange','buyback','shipping','press'].filter(p=>contentPreview(env)||(p==='journal'?content.articles.some(a=>a.approved):content.pages[p]?.approved)).map(p=>link('/'+p,content.pages[p]?.title||p[0].toUpperCase()+p.slice(1))).join('')}${link('/privacy','Privacy')}${link('/terms','Game terms')}${link('/contact','Contact')}</nav></footer></body></html>`};
 }
 export const pageDefinitions=()=>[
  {path:'/collections',title:'Collections',description:'Six collections, six personalities. Full details will be announced at launch.',index:true},
@@ -37,12 +50,12 @@ export function editorialPage(path,{env=process.env}={}){
  }else if(path==='/journal')body=content.articles.filter(a=>a.approved).map(a=>`<article><h2>${link('/journal/'+a.slug,a.title)}</h2><p>${e(a.description)}</p></article>`).join('')||missingNotice(['Approved journal articles','Author names and publication dates','Approved article imagery and attribution']);
  else if(path.startsWith('/journal/')){
   const a=content.articles.find(a=>a.approved&&path==='/journal/'+a.slug);
-  body=`<p>${e(a.author)} · <time datetime="${e(a.publishedAt)}">${e(a.publishedAt)}</time></p>${paragraphs(a.paragraphs)}`;
+  body=`<p>${e(a.author)} · <time datetime="${e(a.publishedAt)}">${e(a.publishedAt)}</time> · <span>Updated <time datetime="${e(a.modifiedAt||a.publishedAt)}">${e(a.modifiedAt||a.publishedAt)}</time></span></p>${journalBody(a)}`;
   schema=[{'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.description,datePublished:a.publishedAt,dateModified:a.modifiedAt||a.publishedAt,author:{'@type':'Person',name:a.author},publisher:{'@id':origin+'/#organization'},mainEntityOfPage:origin+path,...(publicURL(a.image)?{image:a.image}:{})}];
  }else{
   const c=content.pages[path.slice(1)];
   // Pending policy/editorial content is a noindex contact destination, never an invented policy.
-  body=c.approved?paragraphs(c.paragraphs):missingNotice(c.missing_content||['Approved content'])+`<p>${link('mailto:hello@sofacet.com','hello@sofacet.com')}</p>`;
+  body=c.approved?(c.approvedHTML||paragraphs(c.paragraphs)):missingNotice(c.missing_content||['Approved content'])+`<p>${link('mailto:hello@sofacet.com','hello@sofacet.com')}</p>`;
  }
  const page=shell(def.title,body,{...def,schema,env});
  page.reviewOnly=path==='/journal'?!content.articles.some(a=>a.approved):!!content.pages[path.slice(1)]&&!content.pages[path.slice(1)].approved;
@@ -80,7 +93,7 @@ export function productPage(p,{variantId,env=process.env}={}){
 export function productGrid(products){return `<ul class="search-products">${products.map(p=>`<li><a href="/products/${e(p.slug)}">${p.images[0]?`<img src="${e(p.images[0])}" width="600" height="750" alt="${e(p.name)}" loading="lazy" decoding="async">`:''}<h2>${e(p.name)}</h2></a></li>`).join('')}</ul>`;}
 export function validateContent(c=content){
  for(const [key,page] of Object.entries(c.pages)){if(page.approved&&(!page.paragraphs.length||page.paragraphs.some(x=>typeof x!=='string'||!x.trim())))throw Error('Approved page needs content: '+key);}
- const slugs=new Set();for(const a of c.articles){if(!a.approved)continue;if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)||slugs.has(a.slug)||!a.title||!a.author||!a.description||!a.paragraphs?.length||!Number.isFinite(Date.parse(a.publishedAt))||a.modifiedAt&&!Number.isFinite(Date.parse(a.modifiedAt)))throw Error('Invalid approved article');slugs.add(a.slug);}
+ const slugs=new Set();for(const a of c.articles){if(!a.approved)continue;if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)||slugs.has(a.slug)||!a.title||!a.author||!a.description||!a.paragraphs?.length||!Number.isFinite(Date.parse(a.publishedAt))||a.modifiedAt&&!Number.isFinite(Date.parse(a.modifiedAt)))throw Error('Invalid approved article');for(const t of a.tables||[]){if(!t.caption||!Array.isArray(t.headers)||!t.headers.length||t.headers.some(x=>typeof x!=='string')||!Array.isArray(t.rows)||t.rows.some(row=>!Array.isArray(row)||row.length!==t.headers.length||row.some(x=>typeof x!=='string')))throw Error('Invalid article table');}slugs.add(a.slug);}
  return true;
 }
 validateContent();
