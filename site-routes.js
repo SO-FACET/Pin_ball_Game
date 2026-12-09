@@ -5,6 +5,12 @@ export const routeDocuments=Object.freeze({
  '/coins-saved':'membership.html',
  '/notify':'notify.html','/confirmation':'first-cuts-confirmation.html',
  '/about':'about.html','/how-coins-work':'faq.html','/contact':'faq.html',
+ '/shop':'shop/index.html',
+ '/shop/contact':'shop/contact.html',
+ '/shop/terms-of-sale':'shop/terms-of-sale.html',
+ '/shop/cancellation':'shop/cancellation.html',
+ '/shop/returns-and-refunds':'shop/returns-and-refunds.html',
+ '/shop/privacy':'shop/privacy.html',
  '/terms':'terms.html','/privacy':'privacy.html','/404':'404.html',
 });
 const legacy={

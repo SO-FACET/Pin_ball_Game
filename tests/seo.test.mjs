@@ -31,7 +31,7 @@ test('all workbook routes have unique, crawler-readable metadata, including quer
   const guest=await fetch(origin+'/my-coins',{redirect:'manual'});
   assert.equal(guest.status,302);assert.equal(guest.headers.get('location'),'/sign-in');
   const missing=await fetch(origin+'/unknown-seo-page');assert.equal(missing.status,404);assert.match(await missing.text(),/Page not found/);
-  const xml=await (await fetch(origin+'/sitemap.xml')).text();assert.equal((xml.match(/<url>/g)||[]).length,8);
+  const xml=await (await fetch(origin+'/sitemap.xml')).text();assert.equal((xml.match(/<url>/g)||[]).length,pages.filter(page=>page.index).length);
   for(const page of pages)assert.equal(xml.includes('<loc>'+page.canonical+'</loc>'),page.index||page.path==='/contact');
   const manifest=await (await fetch(origin+'/site.webmanifest')).json();assert.equal(manifest.name,'SO/ FACET');
   for(const icon of manifest.icons)assert.equal((await fetch(origin+icon.src)).status,200);

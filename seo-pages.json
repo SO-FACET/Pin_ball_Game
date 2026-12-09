@@ -178,5 +178,59 @@
     "socialTitle": "Page not found",
     "image": "https://sofacet.com/og/og-home.jpg",
     "canonical": "https://sofacet.com/404"
+  },
+  {
+    "path": "/shop",
+    "index": true,
+    "title": "Shop policies | SO/ FACET",
+    "description": "Shop policies for SO/ FACET gold jewellery with laboratory-grown diamonds, sold by Caelura Corp. Private Limited.",
+    "socialTitle": "Shop policies | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop"
+  },
+  {
+    "path": "/shop/contact",
+    "index": true,
+    "title": "Contact Us and Grievance Redressal | SO/ FACET",
+    "description": "Contact our support team or raise a complaint with our Grievance Officer.",
+    "socialTitle": "Contact Us and Grievance Redressal | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/contact"
+  },
+  {
+    "path": "/shop/terms-of-sale",
+    "index": true,
+    "title": "Terms of Sale | SO/ FACET",
+    "description": "Ordering, prices, payment methods, shipping and delivery.",
+    "socialTitle": "Terms of Sale | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/terms-of-sale"
+  },
+  {
+    "path": "/shop/cancellation",
+    "index": true,
+    "title": "Cancellation Policy | SO/ FACET",
+    "description": "How to cancel ready-stock and made-to-order pieces, and how we issue refunds.",
+    "socialTitle": "Cancellation Policy | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/cancellation"
+  },
+  {
+    "path": "/shop/returns-and-refunds",
+    "index": true,
+    "title": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET",
+    "description": "15-day returns, faulty pieces, lifetime exchange, repairs and refunds.",
+    "socialTitle": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/returns-and-refunds"
+  },
+  {
+    "path": "/shop/privacy",
+    "index": true,
+    "title": "Privacy Policy | SO/ FACET",
+    "description": "How we use personal information and how to exercise your privacy rights.",
+    "socialTitle": "Privacy Policy | SO/ FACET",
+    "image": "https://sofacet.com/og/og-home.jpg",
+    "canonical": "https://sofacet.com/shop/privacy"
   }
 ]
