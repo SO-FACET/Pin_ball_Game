@@ -180,57 +180,57 @@
     "canonical": "https://sofacet.com/404"
   },
   {
-    "path": "/shop",
+    "path": "/shop-policies",
     "index": true,
     "title": "Shop policies | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Shop policies for SO/ FACET gold jewellery with laboratory-grown diamonds, sold by Caelura Corp. Private Limited.",
     "socialTitle": "Shop policies | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop"
+    "canonical": "https://sofacet.com/shop-policies"
   },
   {
-    "path": "/shop/contact",
+    "path": "/shop-policies/contact",
     "index": true,
     "title": "Contact Us and Grievance Redressal | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Contact our support team or raise a complaint with our Grievance Officer.",
     "socialTitle": "Contact Us and Grievance Redressal | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop/contact"
+    "canonical": "https://sofacet.com/shop-policies/contact"
   },
   {
-    "path": "/shop/terms-of-sale",
+    "path": "/shop-policies/terms-of-sale",
     "index": true,
     "title": "Terms of Sale | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "Ordering, prices, payment methods, shipping and delivery.",
     "socialTitle": "Terms of Sale | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop/terms-of-sale"
+    "canonical": "https://sofacet.com/shop-policies/terms-of-sale"
   },
   {
-    "path": "/shop/cancellation",
+    "path": "/shop-policies/cancellation",
     "index": true,
     "title": "Cancellation Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "How to cancel ready-stock and made-to-order pieces, and how we issue refunds.",
     "socialTitle": "Cancellation Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop/cancellation"
+    "canonical": "https://sofacet.com/shop-policies/cancellation"
   },
   {
-    "path": "/shop/returns-and-refunds",
+    "path": "/shop-policies/returns-and-refunds",
     "index": true,
     "title": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "15-day returns, faulty pieces, lifetime exchange, repairs and refunds.",
     "socialTitle": "Returns, Refunds and Lifetime Return and Exchange Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop/returns-and-refunds"
+    "canonical": "https://sofacet.com/shop-policies/returns-and-refunds"
   },
   {
-    "path": "/shop/privacy",
+    "path": "/shop-policies/privacy",
     "index": true,
     "title": "Privacy Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "description": "How we use personal information and how to exercise your privacy rights.",
     "socialTitle": "Privacy Policy | SO/ FACET (SOFACET) lab-grown diamond jewellery",
     "image": "https://sofacet.com/og/og-home.jpg",
-    "canonical": "https://sofacet.com/shop/privacy"
+    "canonical": "https://sofacet.com/shop-policies/privacy"
   }
 ]
