@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {installAnalytics,cleanProperties} from '../analytics-source/runtime.js';
 import {providerLoaders} from '../analytics-source/provider-loaders.js';
+import {installGoogleAds} from '../analytics-source/google-ads.js';
 import {googleProvider} from '../analytics-source/providers.js';
 
 const settled=()=>new Promise(resolve=>setImmediate(resolve));
@@ -66,4 +67,61 @@ test('event property types reject phone, OTP, URL and token-like values while re
  assert.deepEqual(cleanProperties('share',{method:'012345'}),{});
  assert.deepEqual(cleanProperties('game_finished',{points:'919876543210',duration_ms:true}),{});
  assert.deepEqual(cleanProperties('navigation_click',{destination:'/customer/private',link_kind:'012345'}),{});
+});
+
+test('Ads and GA4 can start and stop independently while sharing one Google tag',()=>{
+ const ads='AW-18606355590',ga='G-TEST123';
+ for(const adsFirst of [true,false]){
+  let advertising=false;
+  const scripts=[],handlers={},expired=[];
+  const win={location:new URL('https://site.test/shop-policies/privacy?email=private@example.com#secret'),
+   sofacetCookiePreferences:{allows:category=>category==='advertising'&&advertising},
+   addEventListener:(name,fn)=>{handlers[name]=fn},
+   document:{querySelector:()=>({href:'https://site.test/shop-policies/privacy'}),createElement:()=>({}),getElementById:id=>scripts.find(s=>s.id===id),head:{append:s=>scripts.push(s)},
+    get cookie(){return '_ga=one; _gcl_au=two; essential=keep'},set cookie(value){expired.push(value.split('=')[0])}},
+  };
+  const configs=id=>(win.dataLayer||[]).filter(c=>c[0]==='config'&&c[1]===id);
+  const consent=()=>(win.dataLayer||[]).filter(c=>c[0]==='consent').reduce((state,c)=>Object.assign(state,c[2]),{});
+  const setAds=value=>{advertising=value;handlers['sofacet:cookie-preferences']()};
+  win.top=win;
+  installGoogleAds(win);
+  assert.equal(scripts.length,0);
+  let provider;
+  if(adsFirst){
+   setAds(true);
+   assert.equal(consent().analytics_storage,'denied');
+   assert.equal(configs(ga).length,0);
+   provider=googleProvider(win,{gaId:ga});
+  }else{
+   provider=googleProvider(win,{gaId:ga});
+   assert.equal(consent().ad_storage,'denied');
+   assert.equal(configs(ads).length,0);
+   setAds(true);
+  }
+  setAds(true);
+  handlers.pageshow();
+  assert.deepEqual(scripts.map(s=>s.src),['https://www.googletagmanager.com/gtag/js?id='+(adsFirst?ads:ga)]);
+  assert.equal(win.dataLayer.filter(c=>c[0]==='js').length,1);
+  assert.equal(configs(ads).length,1);
+  assert.equal(configs(ads)[0][2].page_location,'https://site.test/shop-policies/privacy');
+  assert.doesNotMatch(JSON.stringify(win.dataLayer),/private@example|#secret/);
+  assert.equal(consent().ad_storage,'granted');
+  provider.stop();
+  assert.equal(consent().analytics_storage,'denied');
+  assert.equal(consent().ad_storage,'granted');
+  assert.equal(configs(ads).length,1);
+  assert.ok(expired.every(name=>name==='_ga'));
+  googleProvider(win,{gaId:ga});
+  expired.length=0;
+  setAds(false);
+  assert.equal(configs(ads).length,0);
+  assert.equal(configs(ga).length,1);
+  assert.equal(consent().analytics_storage,'granted');
+  assert.equal(consent().ad_user_data,'denied');
+  assert.equal(consent().ad_personalization,'denied');
+  assert.ok(expired.includes('_gcl_au')&&expired.every(name=>name==='_gcl_au'));
+  setAds(true);
+  assert.equal(configs(ads).length,1);
+  assert.equal(scripts.length,1);
+ }
 });

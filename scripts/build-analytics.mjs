@@ -8,3 +8,4 @@ const output=entry=>'/'+Object.keys(result.metafile.outputs).find(name=>result.m
 await build({...common,entryPoints:['analytics-source/main.js'],format:'iife',outfile:'assets/analytics.js',external:['/assets/*'],
  define:{...common.define,__ANALYTICS_GOOGLE_MODULE__:JSON.stringify(output('analytics-source/providers.js')),
  __ANALYTICS_POSTHOG_MODULE__:JSON.stringify(output('analytics-source/posthog.js'))}},{label:'analytics-runtime'});
+await build({...common,entryPoints:['analytics-source/google-ads-entry.js'],format:'iife',outfile:'assets/google-ads.js'},{label:'google-ads'});

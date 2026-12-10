@@ -193,6 +193,7 @@ test('shared page shell inserts one versioned analytics controller after cookie 
  const html=withGameLoader(withGameLoader('<html><head></head><body></body></html>'));
  assert.equal((html.match(/src="\/assets\/analytics.js/g)||[]).length,1);
  assert.ok(html.indexOf('id="cookie-preferences"')<html.indexOf('src="/assets/analytics.js'));
+ assert.equal((html.match(/src="\/assets\/google-ads\.js/g)||[]).length,1);
 });
 test('API event facade distinguishes confirmed results from unsuccessful payloads and masks game IDs',()=>{
  const before=globalThis.window,calls=[];
