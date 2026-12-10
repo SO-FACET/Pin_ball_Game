@@ -258,3 +258,31 @@ test('support score uses the existing credited best and publishes only after a s
  await f.api('/api/membership',{...valid,verificationToken:proof},'one');
  assert.equal(f.calls.length,0);
 });
+
+test('outage recovery requires OTP session and credits a verified owned run only once',async()=>{
+ const f=setup();
+ await assert.rejects(f.api('/api/account/recover-outage',{},'one'),status(401));
+ const verificationToken=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken},'one');
+ f.store.games[otherGame].finishedAt=Date.parse('2026-12-05T16:00:00Z');
+ f.store.players.one.best=4100;f.store.players.one.bestVerified=true;
+ const first=await f.api('/api/account/recover-outage',{},'one');
+ assert.equal(first.status,'credited');assert.equal(first.recovered,true);
+ assert.equal(f.store.rewardAccounts.cus_test.creditedUnits,410);
+ const calls=f.calls.length;
+ const again=await f.api('/api/account/recover-outage',{},'one');
+ assert.equal(again.status,'already_credited');assert.equal(f.calls.length,calls);
+ f.advance(31*60000);
+ await assert.rejects(f.api('/api/account/recover-outage',{},'one'),status(401));
+});
+test('outage recovery retains idempotency after an ambiguous credit timeout',async()=>{
+ const f=setup();const verificationToken=await verified(f);
+ await f.api('/api/membership',{...valid,verificationToken},'one');
+ f.store.games[otherGame].finishedAt=Date.parse('2026-12-05T16:00:00Z');
+ f.store.players.one.best=4100;f.store.players.one.bestVerified=true;
+ f.failNext();await assert.rejects(f.api('/api/account/recover-outage',{},'one'),status(503));
+ assert.ok(f.store.rewardAccounts.cus_test.pending);
+ await Promise.all([f.api('/api/account/recover-outage',{},'one'),f.api('/api/account/recover-outage',{},'one')]);
+ assert.equal(f.store.rewardAccounts.cus_test.creditedUnits,410);
+ assert.equal([...f.credited.values()].reduce((a,b)=>a+b,0),410);
+});

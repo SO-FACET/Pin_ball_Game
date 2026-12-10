@@ -1,3 +1,4 @@
+import {outageRecovery} from './outage-recovery.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { ServiceError, rewardsScore, rewardsProfile, awardPoints } from './rewards.mjs';
 import { otpProvider } from './membership-otp.mjs';
@@ -65,6 +66,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
     cachedProfile(id, remote);
     const ledger = getStore().rewardAccounts?.[customer.customer_id], player = getStore().players[id];
     return { name: remote.name, leaderboardName: remote.leaderboard_name, email: remote.email, phoneNumber: remote.phone,
+      recoveryAvailable: outageRecovery(getStore(), id, customer.customer_id).missingCoins > 0,
       marketingConsent: remote.marketing_consent, savedPoints: standing.balance * POINTS_PER_RUPEE + (ledger && !ledger.pending ? ledger.bestScore % POINTS_PER_RUPEE : 0),
       bestPoints: Math.max(ledger?.bestScore || 0, player.bestVerified ? player.best : 0) };
   }
@@ -148,6 +150,18 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
   }
   const api = async (path, data, id) => {
     cleanup();
+    if (path === '/api/account/recover-outage') {
+      // readAccount requires a live OTP-authenticated session and a complete profile.
+      await readAccount(id);
+      const saved = getStore().players[id].profile;
+      const customer = session(id, saved.customerId, phone(saved.phone));
+      const candidate = outageRecovery(getStore(), id, customer.customer_id);
+      if (!candidate.best) return { recovered: false, status: 'ownership_evidence_required', account: await readAccount(id) };
+      const result = await recoverReward({ customerId: customer.customer_id, score: candidate.best,
+        maxCredit: candidate.missingCoins }, async ({points, eventId}) =>
+        award({token: session(id, customer.customer_id, customer.phone).token, points, eventId}), false);
+      return { recovered: result.status === 'credited', status: result.status, account: await readAccount(id) };
+    }
     if (path === '/api/account/session') {
       const current = sessions.get(id), saved = getStore().players[id]?.profile;
       const signedIn = Boolean(current && saved?.customerId === current.customer_id && saved.phone === current.phone);
