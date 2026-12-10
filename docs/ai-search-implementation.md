@@ -56,7 +56,7 @@ Re-read all **eight sections and both schema examples** on 9 December 2026. The 
 
 - [x] `/faq` with factual existing FAQ/catalogue-based answers and approved delivery answers.
 - [x] Journal template: byline, published and visible “Updated” dates, accessible captioned tables with escaped cells, matching Article schema. Validate approved content before publication.
-- [x] `/returns`, `/exchange`, `/buyback`, `/shipping` reuse approved HTML from main's `/shop/returns-and-refunds` and `/shop/terms-of-sale`, with links to the complete source/PDF. No draft storefront policies promoted. Approved source effective-date limitations remain visible.
+- [x] `/returns`, `/exchange`, `/buyback`, `/shipping` reuse approved HTML from main's `/shop-policies/returns-and-refunds` and `/shop-policies/terms-of-sale`, with links to the complete source/PDF. No draft storefront policies promoted. Approved source effective-date limitations remain visible.
 - [x] `/press` structure/routing and explicit local review placeholder.
 - [ ] Approved press contact/kit/coverage and real journal content still missing. Unapproved press/empty journal are 404/noindex in production and excluded from sitemap. Preview is local development/test only, never production.
 

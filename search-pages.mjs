@@ -6,12 +6,12 @@ export const content={...JSON.parse(readFileSync(new URL('content/search-content
 // Read only the approved policy documents merged into production/main in PR #88.
 for(const key of ['returns','exchange','buyback','shipping']){
  const file=key==='shipping'?'terms-of-sale':'returns-and-refunds';
- const source=readFileSync(new URL('shop/'+file+'.html',import.meta.url),'utf8');
+ const source=readFileSync(new URL('shop-policies/'+file+'.html',import.meta.url),'utf8');
  const article=/<article>([\s\S]*?)<\/article>/.exec(source)?.[1];
  if(!article)throw Error('Approved policy source missing: '+file);
  const body=key==='shipping'?/<h2 id="section-9">([\s\S]*?)(?=<h2 id="section-11">)/.exec(article)?.[0]:article.replace(/<h1>[\s\S]*?<\/h1>/,'');
  if(!body)throw Error('Approved policy section missing');
- Object.assign(content.pages[key],{approved:true,paragraphs:[key==='shipping'?'Ready stock: we dispatch within 7 business days of your payment.':'See the approved Returns, Refunds and Lifetime Return and Exchange Policy.'],approvedHTML:(key==='shipping'?(/<p class="version">[\s\S]*?<\/p>/.exec(article)?.[0]||''):'')+body+'<p>'+link('/shop/'+file,'Read the complete approved policy and original PDF')+'</p>',source:'/shop/'+file,missing_content:[]});
+ Object.assign(content.pages[key],{approved:true,paragraphs:[key==='shipping'?'Ready stock: we dispatch within 7 business days of your payment.':'See the approved Returns, Refunds and Lifetime Return and Exchange Policy.'],approvedHTML:(key==='shipping'?(/<p class="version">[\s\S]*?<\/p>/.exec(article)?.[0]||''):'')+body+'<p>'+link('/shop-policies/'+file,'Read the complete approved policy and original PDF')+'</p>',source:'/shop-policies/'+file,missing_content:[]});
 }
 // All factual copy below is reused verbatim from the existing approved FAQ and llms.txt.
 export const jewelleryFAQ=[...sections[0].questions.filter(q=>!/(coin|pinball|score|game)/i.test(q.question)),
