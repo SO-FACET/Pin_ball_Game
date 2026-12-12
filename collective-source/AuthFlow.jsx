@@ -17,21 +17,21 @@ import {track} from '../shared/analytics.js';
 
 const embedded=window.parent!==window&&window.name!=='sofacet-game-info';
 const post=data=>{if(embedded)window.parent.postMessage(data,location.origin);};
-export const joinPageTitle='SO/ FACET — Join THE SO/ COLLECTIVE';
+export const joinPageTitle='SO/FACET — Join THE SO/COLLECTIVE';
 export function SavedConfirmation({saved,status='',onReplay}) {
   const shareDialog=useRef(null);
   return brandText(<section className="auth-flow-notice saved-confirmation">
-    <p>SO/ SAVED</p><h1><span>WELCOME TO</span>{' '}<span>The SO/ COLLECTIVE</span></h1>
+    <p>SO/SAVED</p><h1><span>WELCOME TO</span>{' '}<span>The SO/COLLECTIVE</span></h1>
     <p className="saved-intro">We’re excited to have you here.</p>
     {saved?.pointsSaved?<>
-      <div className="saved-balance" aria-label={`${formatPoints(saved.savedPoints)} SO/ COINS`}><strong>{formatPoints(saved.savedPoints)}</strong><span>SO/ COINS</span></div>
-      <p className="saved-reward">You have {formatPoints(saved.savedPoints)} SO/ COINS. That’s <strong>{rewardMoney(saved.savedPoints)} off</strong> your SO/ FACET jewellery.</p>
-    </>:<p>Play a round to earn SO/ COINS for your SO/ FACET jewellery.</p>}
+      <div className="saved-balance" aria-label={`${formatPoints(saved.savedPoints)} SO/COINS`}><strong>{formatPoints(saved.savedPoints)}</strong><span>SO/COINS</span></div>
+      <p className="saved-reward">You have {formatPoints(saved.savedPoints)} SO/COINS. That’s <strong>{rewardMoney(saved.savedPoints)} off</strong> your SO/FACET jewellery.</p>
+    </>:<p>Play a round to earn SO/COINS for your SO/FACET jewellery.</p>}
     {status&&<p role="status">{status}</p>}
     <div className="auth-flow-actions">
       {saved?.pointsSaved&&<button type="button" data-analytics-control="open_score_share" aria-haspopup="dialog" onClick={()=>shareDialog.current.showModal()}>SHARE POINTS</button>}
       <button type="button" data-analytics-control={saved?.pointsSaved?"saved_replay":"saved_play"} onClick={onReplay??(()=>window.top.location.assign('/game'))}>PLAY AGAIN</button>
-      <button type="button" data-analytics-control="saved_about" onClick={()=>window.top.location.assign('/about')}>ABOUT&nbsp;SO/ FACET</button>
+      <button type="button" data-analytics-control="saved_about" onClick={()=>window.top.location.assign('/about')}>ABOUT&nbsp;SO/FACET</button>
     </div>
     {saved?.pointsSaved&&<ShareScoreDialog score={saved.savedPoints} dialogRef={shareDialog} sharePoints/>}
   </section>);
@@ -48,7 +48,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     if(restoredSaved.current?.pointsSaved!==true)return;
     const abort=new AbortController();
     request('/api/account',undefined,abort.signal).then(account=>{
-      if(!Number.isSafeInteger(account.savedPoints)||account.savedPoints<0)throw Error('Your saved SO/ COINS could not be confirmed.');
+      if(!Number.isSafeInteger(account.savedPoints)||account.savedPoints<0)throw Error('Your saved SO/COINS could not be confirmed.');
       const current={...restoredSaved.current,pointsSaved:account.savedPoints>0,savedPoints:account.savedPoints,score:account.savedPoints};
       writeScreenData('saved',current);setSaved(current);setStep('success');setMemberCheck('guest');savedRef.current=true;
     }).catch(error=>{if(abort.signal.aborted)return;restoredSaved.current=null;writeScreenData('saved',null);setSaved(null);setTab('registered');setMemberCheck('guest');setStatus(error.message);});
@@ -82,7 +82,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
         if(embedded)post({type:'sofacet:membership-existing'});
         else location.replace(accountNavigationHref('/notify'));
       }
-      else {setMemberCheck('guest');if(forceVerification){setTab('registered');setStatus('Please verify your phone again to save your SO/ COINS.');}}
+      else {setMemberCheck('guest');if(forceVerification){setTab('registered');setStatus('Please verify your phone again to save your SO/COINS.');}}
     }).catch(error=>{if(!abort.signal.aborted){setMemberCheck('error');setStatus(error.message);}});
     const receive=event=>{
       if(!embedded||event.origin!==location.origin||event.source!==window.parent)return;
@@ -123,7 +123,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
   }
   async function confirmedReward(value,signal){
     if(!value.verificationPending)return value;
-    setStatus('Your account is saved. Your submitted game is being verified; SO/ COINS are pending.');
+    setStatus('Your account is saved. Your submitted game is being verified; SO/COINS are pending.');
     await waitForVerification(value.gameId,{signal,request:path=>request(path,undefined,signal),onPending:message=>setStatus(message)});
     const reward=await request('/api/membership/rewards',{gameId:value.gameId},signal);
     return {...value,...reward};
@@ -144,15 +144,15 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
   });
   const createAccount=values=>perform(async signal=>{
     const profile=registrationDetails(values);
-    if(!pendingRef.current&&!profile.marketingConsent)throw Error("Please opt in to updates to join THE SO/ COLLECTIVE.");
+    if(!pendingRef.current&&!profile.marketingConsent)throw Error("Please opt in to updates to join THE SO/COLLECTIVE.");
     if(!challenge||challenge.kind!=='signup'||challenge.phoneNumber!==profile.phoneNumber)throw Error('Send a code to this mobile number first.');
     if(!/^\d{6}$/.test(values.otp||''))throw Error('Enter the six-digit code.');
     if(Date.now()>=challenge.expiresAt)throw Error('This code expired. Please request another code.');
-    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/ COINS.');
+    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/COINS.');
     let token=proof.current;
     if(!token){const verified=await request('/api/membership/otp/verify',{phoneNumber:profile.phoneNumber,otp:values.otp,challengeId:challenge.id},signal);if(verified.verified!==true||typeof verified.verificationToken!=='string')throw Error('Your code could not be verified.');token=verified.verificationToken;proof.current=token;}
     const response=await confirmedReward(await request('/api/membership',registrationPayload(profile,token,pendingRef.current?.gameId),signal),signal);
-    if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/ COINS have not been confirmed as saved. Please try again.');
+    if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/COINS have not been confirmed as saved. Please try again.');
     await complete(response);
   });
   const startClaim=values=>perform(async signal=>{
@@ -167,13 +167,13 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
   const requestSignIn=values=>perform(signal=>sendCode('signin',normaliseDesignPhone(values.phone),undefined,signal));
   const signIn=values=>perform(async signal=>{
     const phoneNumber=normaliseDesignPhone(values.phone);
-    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/ COINS.');
+    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/COINS.');
     if(!challenge||challenge.kind!=='signin'||challenge.phoneNumber!==phoneNumber)throw Error('Generate a code for this mobile number first.');
     if(!/^\d{6}$/.test(values.otp||''))throw Error('Enter the six-digit code.');
     if(!proof.current){if(Date.now()>=challenge.expiresAt)throw Error('This code expired. Please request another code.');const response=await request('/api/account/otp/verify',{phoneNumber,otp:values.otp,challengeId:challenge.id},signal);if(response.verified!==true)throw Error('Your code could not be verified.');proof.current='signed-in';}
     const player=await request('/api/player',undefined,signal);
     const reward=pendingRef.current?await confirmedReward(await request('/api/membership/rewards',{gameId:pendingRef.current.gameId},signal),signal):{pointsSaved:false,savedPoints:0,remainingPoints:0};
-    if(pendingRef.current&&reward.pointsSaved!==true)throw Error('Your SO/ COINS have not been confirmed as saved.');
+    if(pendingRef.current&&reward.pointsSaved!==true)throw Error('Your SO/COINS have not been confirmed as saved.');
     await complete({...reward,player});
   });
   const confirm=values=>perform(async signal=>{
@@ -181,7 +181,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     const phoneNumber=normaliseDesignPhone(values.mobile,values.dialCode);
     if(phoneNumber!==challenge.phoneNumber){if(claimFirst)throw Error('Request an OTP for this mobile number first.');const updated={...details,phoneNumber};setDetails(updated);setDefaults(current=>({...current,phone:values.mobile,country:values.dialCode}));return sendCode('signup',phoneNumber,{name:updated.name,consent:updated.termsAccepted},signal);}
     if(values.otp!==undefined&&!/^\d{6}$/.test(values.otp))throw Error('Enter the six-digit code.');
-    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/ COINS.');
+    if(pendingRef.current&&!pendingRef.current.gameId)throw Error('This game could not connect for verification. Play another round to save SO/COINS.');
     let token=proof.current;
     if(!token){if(!values.otp||Date.now()>=challenge.expiresAt)throw Error('This code expired. Please request another code.');const verified=await request('/api/membership/otp/verify',{phoneNumber,otp:values.otp,challengeId:challenge.id},signal);if(verified.verified!==true||typeof verified.verificationToken!=='string')throw Error('Your code could not be verified.');token=verified.verificationToken;proof.current=token;existingMember.current=verified.existingMember===true;}
     if(values.verifyOnly){
@@ -194,7 +194,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     }
     const profile=claimFirst?registrationDetails({name:details.name,phone:values.mobile,country:values.dialCode,email:values.email,terms:values.terms,updates:values.updates}):details;
     const response=await confirmedReward(await request('/api/membership',registrationPayload({...profile,phoneNumber},token,pendingRef.current?.gameId),signal),signal);
-    if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/ COINS have not been confirmed as saved. Please try again.');
+    if(response.success!==true||response.player?.member!==true||pendingRef.current&&response.pointsSaved!==true||!Number.isSafeInteger(response.savedPoints)||response.savedPoints<0)throw Error('Your account and SO/COINS have not been confirmed as saved. Please try again.');
     await complete(response);
   });
   const resend=()=>perform(signal=>sendCode('signup',challenge.phoneNumber,{name:details.name,consent:claimFirst||details.termsAccepted},signal));
@@ -209,7 +209,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
       <h1 ref={exitHeading} tabIndex={-1}>{copy.title}</h1>
       <p>{copy.support}</p>
       <div className="auth-flow-actions reward-notice-actions">
-        <button data-analytics-control="keep_reward" onClick={()=>setExit(null)}>Save my SO/ COINS</button>
+        <button data-analytics-control="keep_reward" onClick={()=>setExit(null)}>Save my SO/COINS</button>
         <button data-analytics-control="discard_reward" onClick={()=>{
           if(unsaved())track('reward_discarded');
           pendingRef.current=null;
@@ -222,7 +222,7 @@ export default function AuthFlow({pageTitle,pointsContext=false,initialTab='crea
     </section>);
   }
   if(memberCheck==='checking'||memberCheck==='member')return null;
-  if(memberCheck==='error')return brandText(<section className="auth-flow-notice" role="alert"><p>We couldn't load your SO/ COINS. Please try again.</p><button type="button" data-analytics-control="account_retry" onClick={()=>location.reload()}>Try again</button></section>);
+  if(memberCheck==='error')return brandText(<section className="auth-flow-notice" role="alert"><p>We couldn't load your SO/COINS. Please try again.</p><button type="button" data-analytics-control="account_retry" onClick={()=>location.reload()}>Try again</button></section>);
   const inlineSaved=step==='success'&&saved?.pointsSaved;
   const confirmation=step==='success'?<SavedConfirmation saved={saved} status={status} onReplay={replay}/>:null;
   if(confirmation&&!inlineSaved)return confirmation;

@@ -25,7 +25,7 @@ test('sitemap includes catalogue; crawler key and feed gates preserve setup boun
  assert.equal((await fetch(origin+'/api/indexing/notify',{method:'POST',headers:{'x-indexing-secret':'test-secret'},body:JSON.stringify({urls:['https://evil.invalid/']})})).status,400);
 }));
 test('upstream failures cannot silently remove products from sitemap or invent product prices',async()=>fixture(async origin=>{
- assert.equal((await fetch(origin+'/sitemap.xml')).status,503);assert.equal((await fetch(origin+'/products/http-fixture')).status,503);const r=await fetch(origin+'/collections/so-icon');assert.equal(r.status,200);assert.equal(r.headers.get('x-catalog-status'),'unavailable');assert.match(await r.text(),/SO\/ ICON/);
+ assert.equal((await fetch(origin+'/sitemap.xml')).status,503);assert.equal((await fetch(origin+'/products/http-fixture')).status,503);const r=await fetch(origin+'/collections/so-icon');assert.equal(r.status,200);assert.equal(r.headers.get('x-catalog-status'),'unavailable');assert.match(await r.text(),/SO\/ICON/);
 },{fail:true}));
 
 test('production never publishes unapproved placeholders even when preview flag is enabled',async()=>fixture(async origin=>{

@@ -1,5 +1,5 @@
-const title="SO/ FACET. What's yours?";
-const description='Play pinball, score SO/ COINS, and save them for SO/ FACET lab-grown diamond jewellery.';
+const title="SO/FACET. What's yours?";
+const description='Play pinball, score SO/COINS, and save them for SO/FACET lab-grown diamond jewellery.';
 const escape=value=>value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 // Resource URLs must resolve against the base before shared scripts or links run.
 export const documentHeadStart=/<head\b[^>]*>(?:\s*<meta\b[^>]*charset[^>]*>)?(?:\s*<base\b[^>]*>)?/i;
@@ -17,14 +17,14 @@ export function withSiteMetadata(html,origin=process.env.SITE_URL||process.env.A
 <link rel="icon" href="/assets/sofacet-favicon-32.png?v=134f3ac4" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/sofacet-touch-icon.png?v=f5ecd063" sizes="180x180">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="SO/ FACET">
+<meta property="og:site_name" content="SO/FACET">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="669">
-<meta property="og:image:alt" content="SO/ FACET What’s Yours campaign artwork with model and SO/ COINS message.">
+<meta property="og:image:alt" content="SO/FACET What’s Yours campaign artwork with model and SO/COINS message.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(title)}">
 <meta name="twitter:description" content="${escape(description)}">

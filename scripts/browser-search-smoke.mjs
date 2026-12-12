@@ -38,7 +38,7 @@ try{
    assert.deepEqual(errors,[]);
    await context.close();
    const plain=await browser.newContext({viewport,javaScriptEnabled:false});const noJS=await plain.newPage();
-   for(const path of ['/about','/how-coins-work','/faq']){await noJS.goto(origin+path);await noJS.locator('h1').first().waitFor({state:'visible'});assert.match(await noJS.locator('body').innerText(),/SO\/ FACET/);}
+   for(const path of ['/about','/how-coins-work','/faq']){await noJS.goto(origin+path);await noJS.locator('h1').first().waitFor({state:'visible'});assert.match(await noJS.locator('body').innerText(),/SO\/FACET/);}
    await plain.close();
   }
  });

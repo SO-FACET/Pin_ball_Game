@@ -44,19 +44,19 @@ try{
         await frame.locator('#login-otp').fill('012345');await frame.getByRole('button',{name:'SIGN IN',exact:true}).click();
       }else{
         await capture(page,'02-account-create-desktop');await frame.getByRole('tab',{name:'SIGN IN'}).click();
-        assert.equal(await frame.locator('body').evaluate(()=>window.sofacetPendingReward.gameId),gameId);await frame.getByRole('tab',{name:'JOIN THE SO/ COLLECTIVE'}).click();
+        assert.equal(await frame.locator('body').evaluate(()=>window.sofacetPendingReward.gameId),gameId);await frame.getByRole('tab',{name:'JOIN THE SO/COLLECTIVE'}).click();
         await fillCreate(frame);await frame.locator('#new-email').fill('');await frame.locator('input[name="terms"]').uncheck();await frame.locator('input[name="updates"]').uncheck();await frame.getByRole('button',{name:'SEND',exact:true}).click();await frame.getByRole('button',{name:'RESEND',exact:true}).waitFor();assert.ok(await frame.getByRole('button',{name:'RESEND',exact:true}).isDisabled());
-        await frame.locator('#new-email').fill('test@example.invalid');await frame.locator('#new-otp').fill('012345');await frame.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();assert.equal(events.filter(e=>e.path==='/rewards/auth/verify').length,0);
+        await frame.locator('#new-email').fill('test@example.invalid');await frame.locator('#new-otp').fill('012345');await frame.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();assert.equal(events.filter(e=>e.path==='/rewards/auth/verify').length,0);
         await frame.locator('input[name="terms"]').check();await frame.locator('input[name="updates"]').check();
-        await frame.locator('#new-otp').fill('000000');await frame.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();await frame.locator('#create-feedback').filter({hasText:'That code doesn’t match'}).waitFor();assert.equal(awards.size,0);
-        state.profileWriteError={status:503,code:'service_unavailable'};await frame.locator('#new-otp').fill('012345');await frame.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();
+        await frame.locator('#new-otp').fill('000000');await frame.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();await frame.locator('#create-feedback').filter({hasText:'That code doesn’t match'}).waitFor();assert.equal(awards.size,0);
+        state.profileWriteError={status:503,code:'service_unavailable'};await frame.locator('#new-otp').fill('012345');await frame.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();
         await frame.locator('#create-feedback').filter({hasText:/try again|unavailable/i}).waitFor();assert.equal(awards.size,0);state.profileWriteError=null;
-        await frame.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();
+        await frame.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();
       }
-      await frame.getByRole('heading',{name:'WELCOME TO The SO/ COLLECTIVE'}).waitFor();await frame.getByText('We’re excited to have you here.',{exact:true}).waitFor();await capture(page,'07-points-saved');assert.match(await frame.locator('.saved-balance').innerText(),/3,200\s+SO\/ COINS/);await page.setViewportSize({width:390,height:844});await capture(page,'07-points-saved-mobile');await page.setViewportSize({width:1440,height:900});
+      await frame.getByRole('heading',{name:'WELCOME TO The SO/COLLECTIVE'}).waitFor();await frame.getByText('We’re excited to have you here.',{exact:true}).waitFor();await capture(page,'07-points-saved');assert.match(await frame.locator('.saved-balance').innerText(),/3,200\s+SO\/COINS/);await page.setViewportSize({width:390,height:844});await capture(page,'07-points-saved-mobile');await page.setViewportSize({width:1440,height:900});
       await frame.locator('body').evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copiedScore=text}}});});
       await frame.getByRole('button',{name:'SHARE POINTS',exact:true}).click();await frame.getByRole('heading',{name:'Share your points'}).waitFor();await frame.getByRole('button',{name:'Copy points & link',exact:true}).click();await frame.getByRole('status').filter({hasText:'Your points and link are copied.'}).waitFor();
-      assert.match(await frame.locator('body').evaluate(()=>window.__copiedScore),/I have 3,200 SO\/ COINS with SO\/ FACET/);
+      assert.match(await frame.locator('body').evaluate(()=>window.__copiedScore),/I have 3,200 SO\/COINS with SO\/FACET/);
       assert.equal(awards.size,1);assert.deepEqual([...awards.values()],[320]);assert.equal(events.filter(e=>e.path==='/rewards/auth').length,1);assert.equal(events.filter(e=>e.path==='/rewards/auth/verify').length,2);
       const storage=await frame.locator('body').evaluate(()=>JSON.stringify({local:{...localStorage},session:{...sessionStorage}}));for(const v of ['fixture-signature','fixture-partner-key','test@example.invalid','9876543210'])assert.ok(!storage.includes(v));
       await page.goto(origin+'/sign-in');await page.locator('#account-screen').waitFor();await page.getByRole('textbox',{name:'Name',exact:true}).fill('Updated Member');await page.getByRole('textbox',{name:'Leaderboard name',exact:true}).fill('Updated M.');await page.getByRole('textbox',{name:'Email',exact:true}).fill('updated@example.invalid');
@@ -75,7 +75,7 @@ try{
       await frame.locator('#new-phone').fill('9876543211');assert.ok(await frame.getByRole('button',{name:'RESEND',exact:true}).isDisabled());
       await page.clock.fastForward(61000);await frame.getByRole('button',{name:'RESEND',exact:true}).click();
       assert.equal(sent[1].phoneNumber,'+919876543211');assert.equal(sent[1].name,'Test Member');assert.equal(sent[1].dateOfBirth,undefined);assert.equal(sent[1].city,undefined);
-      assert.equal(verified.length,0);await frame.locator('#new-otp').fill('123456');await frame.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();await frame.locator('#create-feedback').filter({hasText:'Enter the new code'}).waitFor();
+      assert.equal(verified.length,0);await frame.locator('#new-otp').fill('123456');await frame.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();await frame.locator('#create-feedback').filter({hasText:'Enter the new code'}).waitFor();
       assert.equal(verified[0].phoneNumber,'+919876543211');assert.equal(verified[0].challengeId,'client-check-2');assert.equal(await frame.locator('body').evaluate(()=>window.sofacetPendingReward.gameId),gameId);
       console.log(engine+': join OTP observes cooldown, requests a fresh code for a changed phone and preserves game ID');
     }finally{await context.close();}
@@ -83,7 +83,7 @@ try{
   await withRewardsSite(async({origin})=>{
     const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'}),page=await context.newPage();
     try{
-      await page.goto(origin+'/sign-in');await page.locator('.design-account[data-scene-ready="true"]').waitFor();await page.setViewportSize({width:390,height:844});await capture(page,'03-account-registered-mobile');await page.getByRole('tab',{name:'JOIN THE SO/ COLLECTIVE'}).click();await capture(page,'02-account-create-mobile');
+      await page.goto(origin+'/sign-in');await page.locator('.design-account[data-scene-ready="true"]').waitFor();await page.setViewportSize({width:390,height:844});await capture(page,'03-account-registered-mobile');await page.getByRole('tab',{name:'JOIN THE SO/COLLECTIVE'}).click();await capture(page,'02-account-create-mobile');
     }finally{await context.close();}
   });
   await withRewardsSite(async({origin})=>{
@@ -117,9 +117,9 @@ try{
       await frame.getByRole('button',{name:'← Back',exact:true}).click();await scoreRestored();
       await openClaim();await frame.locator('[name="fullName"]').press('Escape');await scoreRestored();
       await openClaim();await page.goBack();await scoreRestored();
-      await openClaim();await frame.getByRole('button',{name:'Sign in',exact:true}).click();await frame.locator('#login-phone').waitFor();assert.equal(await frame.locator('body').evaluate(()=>window.sofacetPendingReward.points),3205);await frame.getByRole('tab',{name:'JOIN THE SO/ COLLECTIVE'}).click();await frame.locator('[name="fullName"]').waitFor();
-      await frame.getByRole('button',{name:'Close account form'}).click();await frame.getByRole('heading',{name:/Leaving/i}).waitFor();await frame.getByRole('button',{name:'Save my SO/ COINS',exact:true}).click();await frame.locator('[name="fullName"]').waitFor();
-      assert.equal(await frame.locator('.claim-invitation').innerText(),'JOIN THE SO/ COLLECTIVE');assert.match(await frame.locator('.claim-score').innerText(),/3,205 SO\/ COINS/);
+      await openClaim();await frame.getByRole('button',{name:'Sign in',exact:true}).click();await frame.locator('#login-phone').waitFor();assert.equal(await frame.locator('body').evaluate(()=>window.sofacetPendingReward.points),3205);await frame.getByRole('tab',{name:'JOIN THE SO/COLLECTIVE'}).click();await frame.locator('[name="fullName"]').waitFor();
+      await frame.getByRole('button',{name:'Close account form'}).click();await frame.getByRole('heading',{name:/Leaving/i}).waitFor();await frame.getByRole('button',{name:'Save my SO/COINS',exact:true}).click();await frame.locator('[name="fullName"]').waitFor();
+      assert.equal(await frame.locator('.claim-invitation').innerText(),'JOIN THE SO/COLLECTIVE');assert.match(await frame.locator('.claim-score').innerText(),/3,205 SO\/COINS/);
       await context.addCookies([{name:'sofacet_pinball_player',value:member,url:origin,httpOnly:true,sameSite:'Lax'}]);
       await frame.locator('[name="fullName"]').fill('Test Member');await frame.locator('[name="mobile"]').fill('9876543210');
       await frame.getByRole('button',{name:'Send OTP',exact:true}).click();
@@ -127,12 +127,12 @@ try{
       assert.equal(await frame.getByRole('dialog',{name:'Confirm your details'}).count(),0);
       assert.equal(await frame.getByRole('textbox',{name:'Email address'}).count(),0);
       await frame.locator('#final-otp').fill('012345');
-      await frame.getByRole('button',{name:'SAVE MY SO/ COINS',exact:true}).click();
+      await frame.getByRole('button',{name:'SAVE MY SO/COINS',exact:true}).click();
       const details=frame.getByRole('region',{name:'Confirm your details'});
       await details.getByRole('textbox',{name:'Email address'}).fill('test@example.invalid');
       await details.locator('[name="terms"]').check();
-      await details.getByRole('button',{name:'SAVE MY SO/ COINS',exact:true}).click();
-      await frame.getByRole('heading',{name:'WELCOME TO The SO/ COLLECTIVE'}).waitFor();assert.ok(await page.locator('#registration-dialog').evaluate(e=>e.open));assert.equal(await page.locator('#leaderboard-dialog').isVisible(),false);
+      await details.getByRole('button',{name:'SAVE MY SO/COINS',exact:true}).click();
+      await frame.getByRole('heading',{name:'WELCOME TO The SO/COLLECTIVE'}).waitFor();assert.ok(await page.locator('#registration-dialog').evaluate(e=>e.open));assert.equal(await page.locator('#leaderboard-dialog').isVisible(),false);
       await frame.getByRole('button',{name:'SHARE POINTS',exact:true}).click();await frame.getByRole('heading',{name:'Share your points'}).waitFor();assert.match(await frame.getByRole('link',{name:'Share via WhatsApp'}).getAttribute('href'),/I%20have%203%2C200%20SO%2F%20COINS/);await frame.getByRole('button',{name:'Close share panel'}).click();
       await capture(page,'07-points-saved-game-desktop');await page.setViewportSize({width:375,height:844});await capture(page,'07-points-saved-game-mobile');
       await frame.getByRole('button',{name:'PLAY AGAIN',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#registration-dialog').open&&(!document.querySelector('#gameplay-controls').hidden||document.querySelector('#controls-tutorial')?.open));

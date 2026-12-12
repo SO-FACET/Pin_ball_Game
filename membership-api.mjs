@@ -22,7 +22,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
   const challenges = new Map(), proofs = new Map(), sessions = new Map(), cooldowns = new Map(), jobs = new Map();
   const policies = () => ({ terms: publicUrl(process.env.MEMBERSHIP_TERMS_URL), privacy: publicUrl(process.env.MEMBERSHIP_PRIVACY_URL) });
   const configured = () => typeof provider.request === 'function' && typeof provider.verify === 'function' && (!provider.configured || provider.configured());
-  const requireVerification = () => { throw new ServiceError(401, 'Please verify your phone again to save your SO/ COINS.', 'rewards_verification_required'); };
+  const requireVerification = () => { throw new ServiceError(401, 'Please verify your phone again to save your SO/COINS.', 'rewards_verification_required'); };
   function cleanup() {
     for (const map of [challenges, proofs, sessions]) for (const [key, item] of map) if (item.expiresAt <= now()) map.delete(key);
     for (const [key, until] of cooldowns) if (until <= now()) cooldowns.delete(key);
@@ -70,7 +70,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
   }
   function gameFor(gameId, id, customerId) {
     const game = getStore().games[gameId];
-    if (!game || game.player !== id || !game.verified || !Number.isSafeInteger(game.score) || game.score < 10) fail(409, 'You need at least 10 SO/ COINS to save your score.');
+    if (!game || game.player !== id || !game.verified || !Number.isSafeInteger(game.score) || game.score < 10) fail(409, 'You need at least 10 SO/COINS to save your score.');
     if (game.rewardCustomer && game.rewardCustomer !== customerId) fail(409, 'This game has already been saved to another membership.');
     return game;
   }
@@ -197,7 +197,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
       }
       return { success: true, ...await saveReward(profile.customerId, phone(profile.phone), data.gameId, id) };
     }
-    if (!configured()) fail(503, 'Phone verification is not connected yet. Your SO/ COINS have not been saved. Please try again later.');
+    if (!configured()) fail(503, 'Phone verification is not connected yet. Your SO/COINS have not been saved. Please try again later.');
     if (path === '/api/membership/otp/request') {
       const normalized = phone(data.phoneNumber), name = signingIn ? undefined : text(data.name, 80, 'your name');
       const member = getStore().players[id]?.profile;
@@ -282,7 +282,7 @@ export function createMembershipApi({ getStore, commit, phone, publicPlayer, pro
         details.birthDate = data.dateOfBirth;
       }
       if (data.termsAccepted !== true || typeof data.marketingConsent !== 'boolean') fail(400, 'Please accept the terms and check your contact preferences.');
-      if (data.gameId === undefined && !data.marketingConsent) fail(400, 'Please opt in to updates to join THE SO/ COLLECTIVE.');
+      if (data.gameId === undefined && !data.marketingConsent) fail(400, 'Please opt in to updates to join THE SO/COLLECTIVE.');
       const policy = policies(); if (!policy.terms || !policy.privacy) fail(503, 'Membership terms are not available yet. Please try again later.');
       if (data.gameId !== undefined) {
         if (typeof data.gameId !== 'string' || !uuid.test(data.gameId)) fail(400, 'This game session is invalid.');

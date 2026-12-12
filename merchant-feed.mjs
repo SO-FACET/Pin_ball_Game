@@ -14,8 +14,8 @@ export function merchantFeed(products,{env=process.env}={}){
    const colour=v.options.find(o=>/metal|colou?r/i.test(o.name))?.value;
    const size=v.options.find(o=>/size/i.test(o.name))?.value;
    const url='https://sofacet.com/products/'+p.slug+'?variant='+encodeURIComponent(v.id);
-   items.push('<item>'+tag('id',v.id)+tag('item_group_id',p.id)+tag('title',p.name+' — '+v.title)+tag('description',p.description)+tag('link',url)+tag('image_link',p.images[0])+p.images.slice(1,11).map(x=>tag('additional_image_link',x)).join('')+tag('price',v.price.toFixed(2)+' INR')+tag('availability',v.available?'in_stock':'out_of_stock')+tag('condition','new')+tag('brand','SO/ FACET')+tag('color',colour)+tag('size',size)+'</item>');
+   items.push('<item>'+tag('id',v.id)+tag('item_group_id',p.id)+tag('title',p.name+' — '+v.title)+tag('description',p.description)+tag('link',url)+tag('image_link',p.images[0])+p.images.slice(1,11).map(x=>tag('additional_image_link',x)).join('')+tag('price',v.price.toFixed(2)+' INR')+tag('availability',v.available?'in_stock':'out_of_stock')+tag('condition','new')+tag('brand','SO/FACET')+tag('color',colour)+tag('size',size)+'</item>');
   }
  }
- return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>SO/ FACET</title><link>https://sofacet.com/</link><description>SO/ FACET jewellery</description>${items.join('')}</channel></rss>`;
+ return `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>SO/FACET</title><link>https://sofacet.com/</link><description>SO/FACET jewellery</description>${items.join('')}</channel></rss>`;
 }

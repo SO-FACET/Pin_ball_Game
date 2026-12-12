@@ -46,10 +46,10 @@ if (gamePage) {
   const timeline = historyHost.history;
   const dialog = document.createElement('dialog');
   dialog.id = 'game-info-dialog';
-  dialog.setAttribute('aria-label', 'SO/ FACET site pages');
+  dialog.setAttribute('aria-label', 'SO/FACET site pages');
   const frame = document.createElement('iframe');
   frame.name = gameInfoFrame;
-  frame.title = 'SO/ FACET site page';
+  frame.title = 'SO/FACET site page';
   dialog.append(frame);
   document.body.append(dialog);
   let shown;
@@ -161,7 +161,7 @@ if (gamePage) {
 }
 function menuLink(label, href, className = 'menu-item') {
   const link = document.createElement('a');link.className = className;
-  label.split(/(SO\/ COINS)/).forEach(text=>{if(text==='SO/ COINS'){const coin=document.createElement('span');coin.className='coin-word';coin.textContent=text;link.append(coin)}else link.append(text)});
+  label.split(/(SO\/COINS)/).forEach(text=>{if(text==='SO/COINS'){const coin=document.createElement('span');coin.className='coin-word';coin.textContent=text;link.append(coin)}else link.append(text)});
   if (href) { link.href = contextual(href);link.target = '_top'; }
   else { link.setAttribute('role', 'link');link.setAttribute('aria-disabled', 'true'); }
   if (gamePage && href && infoHref(href)) link.setAttribute('data-game-info','');
@@ -170,11 +170,11 @@ function menuLink(label, href, className = 'menu-item') {
 const play = gamePage ? document.createElement('button') : menuLink('Play Pinball', '/game');
 if (gamePage) {play.type = 'button';play.className = 'menu-item';play.textContent = 'Play Pinball';play.setAttribute('data-menu-close', '');}
 if (inGameInfo) play.setAttribute('data-game-return','');
-const joinLink = menuLink('JOIN THE SO/ COLLECTIVE', '/join', 'menu-item menu-join');
-const coinsLink = menuLink('MY SO/ COINS', '/sign-in', 'menu-item menu-join');
+const joinLink = menuLink('JOIN THE SO/COLLECTIVE', '/join', 'menu-item menu-join');
+const coinsLink = menuLink('MY SO/COINS', '/sign-in', 'menu-item menu-join');
 let accountLink = joinLink;
 const about = menuLink('About ', '/about');
-const wordmark = document.createElement('span');wordmark.className = 'brand-word';wordmark.textContent = 'SO/ FACET';about.append(wordmark);
+const wordmark = document.createElement('span');wordmark.className = 'brand-word';wordmark.textContent = 'SO/FACET';about.append(wordmark);
 const small = document.createElement('div');small.className = 'menu-small-links';
 small.append(menuLink('TERMS','/terms',''),menuLink('PRIVACY','/privacy',''),menuLink('CONTACT','/contact',''));
 const cookieLink=menuLink('COOKIE SETTINGS','/privacy#privacy-9-cookies-pixels-and-similar-technologies','');cookieLink.setAttribute('data-cookie-settings','');small.append(cookieLink);
@@ -192,7 +192,7 @@ for (const [label, icon, href] of [
   item.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon + '</svg>';socials.append(item);
 }
 small.append(socials);
-panel.replaceChildren(about, play, menuLink('BUY NOW?', '/launch'), menuLink('How SO/ COINS work', '/how-coins-work'), accountLink, small);
+panel.replaceChildren(about, play, menuLink('BUY NOW?', '/launch'), menuLink('How SO/COINS work', '/how-coins-work'), accountLink, small);
 function syncAccountLink() {
   const next = document.documentElement.hasAttribute('data-signed-in') ? coinsLink : joinLink;
   if (next !== accountLink) { accountLink.replaceWith(next); accountLink = next; }

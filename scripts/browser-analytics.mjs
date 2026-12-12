@@ -265,11 +265,11 @@ try{
     await page.getByRole('button',{name:'Send OTP',exact:true}).click();
     await page.locator('#final-otp:not([disabled])').waitFor();
     await page.locator('#final-otp').fill('012345');
-    await page.getByRole('button',{name:'SAVE MY SO/ COINS',exact:true}).click();
+    await page.getByRole('button',{name:'SAVE MY SO/COINS',exact:true}).click();
     const details=page.getByRole('region',{name:'Confirm your details'});
     await details.getByRole('textbox',{name:'Email address'}).fill('test@example.invalid');
     await details.locator('[name="terms"]').check();
-    await details.getByRole('button',{name:'SAVE MY SO/ COINS',exact:true}).click();
+    await details.getByRole('button',{name:'SAVE MY SO/COINS',exact:true}).click();
     await page.waitForURL('**/coins-saved');
     await page.getByRole('button',{name:'SHARE POINTS',exact:true}).waitFor();
     await waitForGa('reward_saved',properties=>properties.points===3205);

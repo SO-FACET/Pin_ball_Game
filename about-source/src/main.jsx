@@ -17,12 +17,12 @@ export function AboutPage(){
 <div className="reading-progress" aria-hidden="true"><span></span></div>
 <main id="main">
   <section className="intro scene" aria-labelledby="intro-title">
-    <p className="intro-label" data-reveal>ABOUT <span className="wordmark inline-wordmark">SO/ FACET</span></p>
+    <p className="intro-label" data-reveal>ABOUT <span className="wordmark inline-wordmark">SO/FACET</span></p>
     <h1 id="intro-title" data-reveal style={{"--order": "1"}}><span>Diamonds,</span><span><span data-mesh-start>m</span>ade for who you are.</span></h1>
-    <p className="intro-copy" data-reveal style={{"--order": "2"}}><span className="wordmark inline-wordmark">SO/ FACET</span> is a lab-grown diamond jewellery house from India. Real diamonds, grown.</p>
+    <p className="intro-copy" data-reveal style={{"--order": "2"}}><span className="wordmark inline-wordmark">SO/FACET</span> is a lab-grown diamond jewellery house from India. Real diamonds, grown.</p>
   </section>
 
-  <figure className="opening-image" aria-label="SO/ FACET imagery">
+  <figure className="opening-image" aria-label="SO/FACET imagery">
     <div className="opening-pin"><div className="image-window"><img data-image="hero" data-caption="Diamonds, made for who you are." src="/assets/about/campaign/campaign-1.webp" width="1800" height="2234" alt="Campaign portrait with a diamond ring and reflective glove." style={{"objectPosition": "50% 44%"}} decoding="async"/></div></div>
   </figure>
 
@@ -30,7 +30,7 @@ export function AboutPage(){
     <div className="text-block">
       <p className="section-label" data-reveal>Our philosophy</p>
       <h2 id="philosophy-title" data-reveal style={{"--order": "1"}}><span className="heading-line">For generations,</span> <span className="heading-line">diamonds came with rules.</span></h2>
-      <p className="story-copy" data-reveal style={{"--order": "2"}}><span className="wordmark inline-wordmark">SO/ FACET</span> begins with who you are.<br/>Real diamonds, grown.<br/>Worn your way.</p>
+      <p className="story-copy" data-reveal style={{"--order": "2"}}><span className="wordmark inline-wordmark">SO/FACET</span> begins with who you are.<br/>Real diamonds, grown.<br/>Worn your way.</p>
     </div>
     <figure className="philosophy-image image-scene">
       <div className="image-window"><img data-image="philosophy" data-caption="A small detail. A personal signature." src="/assets/about/campaign/campaign-2.webp" width="1800" height="2234" alt="Detail of the campaign model’s diamond bracelet." style={{"objectPosition": "50% 70%"}} decoding="async"/></div>
@@ -55,7 +55,7 @@ export function AboutPage(){
       </div>
       <div className="gallery-pair scene">
         <figure className="gallery-figure image-scene"><button className="image-button" data-gallery-index="4" aria-label="Enlarge collection image 5"><span className="image-window"><img data-image="collection5" data-caption="Real diamonds, grown." src="/assets/about/campaign/campaign-5.webp" width="1800" height="2234" alt="Campaign portrait with a rectangular diamond pendant necklace." style={{"objectPosition": "50% 50%"}} decoding="async"/></span><span className="image-caption">Real diamonds, grown.</span></button></figure>
-        <figure className="gallery-figure image-scene"><button className="image-button" data-gallery-index="5" aria-label="Enlarge collection image 6"><span className="image-window"><img data-image="collection6" data-caption="So/ what’s yours?" src="/assets/about/campaign/sofacet-campaign-6.jpg" width="1856" height="2304" alt="Campaign portrait with a circular diamond pendant necklace." style={{"objectPosition": "50% 50%"}} decoding="async"/></span><span className="image-caption">So/ what’s yours?</span></button></figure>
+        <figure className="gallery-figure image-scene"><button className="image-button" data-gallery-index="5" aria-label="Enlarge collection image 6"><span className="image-window"><img data-image="collection6" data-caption="So/what’s yours?" src="/assets/about/campaign/sofacet-campaign-6.jpg" width="1856" height="2304" alt="Campaign portrait with a circular diamond pendant necklace." style={{"objectPosition": "50% 50%"}} decoding="async"/></span><span className="image-caption">So/what’s yours?</span></button></figure>
       </div>
     </div>
   </section>
@@ -66,16 +66,16 @@ export function AboutPage(){
     <h2 id="closing-title" data-reveal style={{"--order": "1"}}>
       <span className="closing-logo">
         <img className="closing-mark" src="/assets/sofacet-icon.svg" width="700" height="574" alt=""/>
-        <img src="/assets/sofacet-wordmark.svg" width="2048" height="278" alt="SO/ FACET"/>
+        <img src="/assets/sofacet-wordmark.svg" width="2048" height="278" alt="SO/FACET"/>
       </span>
       <span className="closing-question">What’s yours?</span>
     </h2>
     <div className="closing-actions" data-reveal style={{"--order": "2"}}>
       <button className="action-button" data-destination="world">Back to the world</button>
       <button className="action-button action-primary" data-destination="game">Play the game <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-      <a className="action-button" href={accountNavigationHref('/join')} data-join-for-guests>JOIN THE SO/ COLLECTIVE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+      <a className="action-button" href={accountNavigationHref('/join')} data-join-for-guests>JOIN THE SO/COLLECTIVE <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
-    <nav className="search-collection-links" aria-label="More about SO/ FACET"><a href="/faq">Jewellery FAQs</a></nav>
+    <nav className="search-collection-links" aria-label="More about SO/FACET"><a href="/faq">Jewellery FAQs</a></nav>
     <a className="text-link" href="#top" data-reveal style={{"--order": "3"}}>Back to the top <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
   </section>
 </main>

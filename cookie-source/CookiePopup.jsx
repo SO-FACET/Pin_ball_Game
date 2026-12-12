@@ -29,7 +29,7 @@ export default function CookiePopup({showNotice,settingsOpen,choice,persisted,op
     <h2 id="sf-cookie-title" tabIndex={-1} ref={title}>Cookie preferences</h2>
     <button className="icon-button" type="button" aria-label="Close cookie preferences" onClick={close}><CloseIcon/></button>
    </div>
-   <p id="sf-cookie-description" className="intro">Your game and SO/ COINS work with essential cookies only.</p>
+   <p id="sf-cookie-description" className="intro">Your game and SO/COINS work with essential cookies only.</p>
    <form onSubmit={event=>{event.preventDefault();save(analytics,advertising,recording)}}>
     <div className="preference-row">
      <div><div className="option-name">Essential</div><p className="option-description">Game settings, sign-in and security.</p></div>

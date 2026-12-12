@@ -166,19 +166,19 @@ test('skipping while a cold model loads releases its renderer without showing a 
 test('a scene failure exposes Play without downloading a game',async()=>{
  const view=await startupFixture();view.model.reject(Error('Network disconnected'));await view.done;
  assert.equal(view.handoffs,0);assert.equal(view.redirect,undefined);assert.equal(view.disposed,1);
- assert.equal(view.context.gameRequested,false);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');
+ assert.equal(view.context.gameRequested,false);assert.equal(view.context.$('skip-game').textContent,'Play SO/PINBALL');
  assert.equal(view.errors.length,1);assert.equal(view.errors[0].context.source,'entrance_startup');assert.equal(view.errors[0].error.message,'Network disconnected');
 });
 
 test('renderer failure keeps sanitized analytics and waits for Play',async()=>{
  const view=await startupFixture();view.model.resolve();await view.done;const error=Error('Renderer unavailable');view.failRenderer(error);
- assert.equal(view.handoffs,0);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');assert.equal(view.errors.length,1);assert.equal(view.errors[0].error,error);assert.equal(view.errors[0].context.source,'entrance_renderer');
+ assert.equal(view.handoffs,0);assert.equal(view.context.$('skip-game').textContent,'Play SO/PINBALL');assert.equal(view.errors.length,1);assert.equal(view.errors[0].error,error);assert.equal(view.errors[0].context.source,'entrance_renderer');
 });
 
 test('failure before loader readiness retains the ordinary Play link',async()=>{
  const view=await startupFixture();view.context.gameLoader=undefined;
  view.model.reject(Error('Presentation unavailable'));await view.done;
- assert.equal(view.redirect,undefined);assert.equal(view.context.$('skip-game').textContent,'Play SO/ PINBALL');assert.equal(view.handoffs,0);assert.equal(view.disposed,1);
+ assert.equal(view.redirect,undefined);assert.equal(view.context.$('skip-game').textContent,'Play SO/PINBALL');assert.equal(view.handoffs,0);assert.equal(view.disposed,1);
 });
 
 test('manual Skip to Game during recovery does not start a second handoff',async()=>{
