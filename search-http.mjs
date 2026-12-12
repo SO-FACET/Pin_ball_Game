@@ -41,8 +41,10 @@ export async function searchHTTP(request,response,url,{catalogue=catalog,env=pro
   if(feed){const {products}=await catalogue.read();send(200,merchantFeed(products,{env}),'application/xml; charset=utf-8','public, max-age=60');return true;}
   if(product){const {products}=await catalogue.read();const p=products.find(p=>p.slug===product[1]);if(!p){send(404,'Product not found','text/plain');return true;}page=productPage(p,{variantId:url.searchParams.get('variant'),env});if(!page){send(404,'Variant not found','text/plain');return true;}}
   else if(path==='/collections'||path.startsWith('/collections/')){
-   try{const {products}=await catalogue.read();const handle=path.split('/')[2];page.html=page.html.replace('</main>',productGrid(products.filter(p=>!handle||p.collection===handle))+'</main>');}
-   catch{response.setHeader('X-Catalog-Status','unavailable');/* Approved collection copy still remains useful without upstream. */}
+   try{const {products}=await catalogue.read();const handle=path.split('/')[2];const selected=products.filter(p=>!handle||p.collection===handle);
+    if(!selected.length)throw Error('Collection not available');
+    page.html=page.html.replace('</main>',productGrid(selected)+'</main>');}
+   catch{response.setHeader('X-Catalog-Status','unavailable');response.setHeader('Location','/about');send(307,'Collections are coming soon.','text/plain; charset=utf-8','no-store');return true;}
   }
   send(200,renderSEO(page.html,path,page),'text/html; charset=utf-8','public, max-age=60');
  }catch{send(503,'This catalogue information is temporarily unavailable. Please try again.','text/plain; charset=utf-8','no-store');}

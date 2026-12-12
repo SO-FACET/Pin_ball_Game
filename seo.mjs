@@ -29,10 +29,6 @@ export function renderSEO(html,path,override){
  if(path==='/how-coins-work'||path==='/contact')tags.push('<noscript><style>.faq-shell[hidden],.faq-panel[hidden]{display:block!important}.help-grid{display:none!important}</style></noscript>');
  if(path==='/about')tags.push('<noscript><style>#about-root [data-reveal]{opacity:1!important;transform:none!important;visibility:visible!important}#about-root .about-mesh{display:none}</style></noscript>');
  if(path==='/join')html=html.replace('<div id="membership-root"></div>','<div id="membership-root"><main><h1 style="margin:0;padding:96px 24px 0;text-align:center;font:400 clamp(32px,5vw,56px)/1.15 \'Brilliant Cut Pro\',sans-serif;color:#f6f4f7">Join the SO/COLLECTIVE</h1></main></div>');
- if(!html.includes('data-brand-footer')){
-  const brand='<p data-brand-footer>2026 SO/FACET (SOFACET). Lab-grown diamond jewellery from India.</p>';
-  html=/<footer\b/i.test(html)?html.replace(/(<footer\b[^>]*>)/i,'$1'+brand):html.replace('</body>','<footer style="padding:24px;text-align:center;font:inherit;color:inherit">'+brand+'</footer></body>');
- }
  return html.replace(/<html\b[^>]*>/i,tag=>tag.replace(/\s+lang=(?:"[^"]*"|'[^']*')/i,'').replace('>',' lang="en-IN">'))
   .replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi,'')
   .replace(/<meta\b[^>]*(?:name|property)=["'](?:description|robots|og:[^"']+|twitter:[^"']+)["'][^>]*>/gi,'')

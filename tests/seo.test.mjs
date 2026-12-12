@@ -24,7 +24,7 @@ test('all workbook routes have unique, crawler-readable metadata, including quer
    assert.equal(decode(/<title>(.*?)<\/title>/.exec(html)[1]),page.title);
    for(const key of ['description','robots','og:title','og:description','og:url','og:image','twitter:title','twitter:description'])assert.equal((html.match(new RegExp('(?:name|property)="'+key+'"','g'))||[]).length,1,page.path+' '+key);
    assert.ok(html.includes('href="'+page.canonical+'"'),page.path);
-   assert.ok(html.includes('lang="en-IN"'));assert.equal((html.match(/2026 SO\/FACET \(SOFACET\)\. Lab-grown diamond jewellery from India\./g)||[]).length,1);assert.match(page.title,/\| SO\/FACET \(SOFACET\) lab-grown diamond jewellery$/);
+   assert.ok(html.includes('lang="en-IN"'));assert.doesNotMatch(html,/data-brand-footer/);assert.match(page.title,/\| SO\/FACET \(SOFACET\) lab-grown diamond jewellery$/);
    assert.ok(html.includes(page.index?'content="index, follow, max-image-preview:large"':'content="noindex, follow"'));
    const image=/property="og:image" content="([^"]+)"/.exec(html)[1];
    assert.equal((await fetch(origin+new URL(image).pathname)).status,200);

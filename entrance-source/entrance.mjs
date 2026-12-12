@@ -59,7 +59,7 @@ async function loadMainPresentation(){
   ]);
   gameLoader=window.sofacetGameLoader;
   $('game-loading-screen').addEventListener('sofacet:game-loader-ready',showGame);
-  $('skip-game').addEventListener('click',event=>{event.preventDefault();enterGame({fromChess:document.body.dataset.journeyComplete==='true'});});
+  $('skip-game').addEventListener('click',event=>{event.preventDefault();enterGame();});
 }
 function placementAt(at,rect){
   const index=Math.floor(at),next=Math.min(index+1,framing.points.length-1);
@@ -192,6 +192,7 @@ function unlockJourney(){
 }
 function startScene(){
   if(gameRequested||startupFailed)return;
+  $('scene-loading-status').hidden=true;
   phase=videoEntrance||assembly.active?'assembly':'idle';document.body.dataset.phase=phase;ready=true;
   if(history.state?.sofacetGame){enterGame();return;}
   if(videoEntrance&&!reduced.matches)void prepareDoorway(null,()=>{});
@@ -379,10 +380,7 @@ function tick(now){
       if(finalFramePresentedAt===Infinity)finalFramePresentedAt=now;
       if(now-finalFramePresentedAt<FINAL_FRAME_HOLD_MS){requestTick();return;}
     }
-    // Keep the final scene visible. Download/initialize pinball only after Play.
-    document.body.dataset.journeyComplete='true';
-    $('skip-game').textContent='Play SO/PINBALL';
-    return;
+    enterGame({fromChess:true});return;
   }
   if(frame!==target||animatingDoorway)requestTick();else lastTime=0;
 }
@@ -458,7 +456,7 @@ try{
         }
         frameRate?.record();
       },
-      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested){document.body.dataset.error='';$('skip-game').textContent='Play SO/PINBALL';}},
+      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested)enterGame();},
     });
     if(gameRequested||startupFailed){journey.dispose();journey=null;return;}
     if(videoEntrance)await journey.loadOpening();
@@ -468,13 +466,15 @@ try{
   await Promise.all([copyReady,scenePrepared,doorwayHalfReady]);
   if(!gameRequested&&!startupFailed){
     await prepareScene();
-    // The opening has its own buffer. Use the remaining intro time for the journey.
-    const worldLoading=videoEntrance?journey.loadVariant():null;
-    worldLoading?.catch(()=>{});
-    completePreparation();
-    await presentationReady;
-    startScene();
-    if(worldLoading){await worldLoading;worldPrepared=true;requestTick();}
+    // Keep one initial loading phase: do not reveal a scene that still blocks on the journey.
+    if(videoEntrance){await journey.loadVariant();worldPrepared=true;}
+    if(!gameRequested&&!startupFailed){
+      finishStartupStatus();
+      completePreparation();
+      await presentationReady;
+      startScene();
+      if(worldPrepared)requestTick();
+    }
   }
 }catch(error){
   if(error?.name!=='AbortError')captureError(error,{source:'entrance_startup'});
@@ -483,11 +483,10 @@ try{
   if(!gameRequested){
     document.body.dataset.error='';console.error(error);
     await presentationReady;
-    // Keep the Play link available after an entrance failure; never start a game without a tap.
+    // Restore the original recovery path if the optional entrance fails.
     if(!gameRequested){
-      $('site-loader')?.setAttribute('hidden','');
-      document.documentElement.dataset.loaded='true';
-      $('skip-game').textContent='Play SO/PINBALL';
+      if(gameLoader)enterGame();
+      else location.replace('/game');
     }
   }
 }

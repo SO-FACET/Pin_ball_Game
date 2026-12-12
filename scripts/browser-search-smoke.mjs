@@ -17,9 +17,12 @@ try{
    const context=await browser.newContext({viewport,reducedMotion:'reduce'});const page=await context.newPage();
    const errors=[];page.on('pageerror',err=>errors.push(err.message));
    for(const path of ['/faq','/collections/so-icon','/journal','/returns','/exchange','/buyback','/shipping','/press','/about','/how-coins-work',...(productPath?[productPath]:[])]){
+    if(path.startsWith('/collections/')){const probe=await page.request.get(origin+path,{maxRedirects:0});if(probe.status()===307){assert.equal(probe.headers().location,'/about');continue;}}
     const response=await page.goto(origin+path);assert.equal(response.status(),200,path);
-    await page.locator('h1').first().waitFor({state:'visible'});await page.evaluate(()=>document.fonts.ready);
+    const heading='h1';
+    await page.locator(heading).first().waitFor({state:'visible'});await page.evaluate(()=>document.fonts.ready);
     assert.equal(await page.locator('h1').count(),1,path);
+    if(path==='/about')assert.equal(await page.locator('.search-collection-links').count(),0);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path+' horizontal overflow');
     if(dir&&['/faq','/about','/collections/so-icon'].includes(path))await page.screenshot({path:dir+'/'+path.replaceAll('/','_')+'-'+viewport.width+'.png',fullPage:false});
    }
@@ -28,6 +31,7 @@ try{
    let gameRequests=0;
    await page.route('**/game?loader=parent',route=>{gameRequests++;return route.fulfill({contentType:'text/html',body:'<div id="stage" data-ready="true" aria-busy="false"></div>'});});
    await page.goto(origin+'/');
+   assert.equal(await page.locator('[data-brand-footer]').count(),0,'No SEO footer in the full-screen entrance');
    await page.locator('#skip-game').waitFor({state:'visible'});
    assert.equal(gameRequests,0);
    assert.match(await page.locator('#skip-game').getAttribute('href'),/game$/);
