@@ -9,7 +9,7 @@ async function fixture(run,{products=[mapProduct(row)],fail=false,production=fal
 test('all new routes render with normal, Google and AI agents; GET and HEAD agree',async()=>fixture(async origin=>{
  for(const p of [...pageDefinitions().map(p=>p.path),'/products/http-fixture','/products/http-fixture?variant=v1']){
   for(const ua of ['Mozilla/5.0','GPTBot','OAI-SearchBot','Googlebot']){
-   const r=await fetch(origin+p,{headers:{'User-Agent':ua}});assert.equal(r.status,200,p);const html=await r.text();assert.equal((html.match(/<h1/g)||[]).length,1,p);assert.match(html,/<link rel="canonical"/);assert.match(html,/<meta name="description"/);
+   const r=await fetch(origin+p,{headers:{'User-Agent':ua},redirect:'manual'});if(r.status===307){assert.ok(p.startsWith('/collections/'));assert.equal(r.headers.get('location'),'/about');continue;}assert.equal(r.status,200,p);const html=await r.text();assert.equal((html.match(/<h1/g)||[]).length,1,p);assert.match(html,/<link rel="canonical"/);assert.match(html,/<meta name="description"/);
    const head=await fetch(origin+p,{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
   }
  }
@@ -25,7 +25,7 @@ test('sitemap includes catalogue; crawler key and feed gates preserve setup boun
  assert.equal((await fetch(origin+'/api/indexing/notify',{method:'POST',headers:{'x-indexing-secret':'test-secret'},body:JSON.stringify({urls:['https://evil.invalid/']})})).status,400);
 }));
 test('upstream failures cannot silently remove products from sitemap or invent product prices',async()=>fixture(async origin=>{
- assert.equal((await fetch(origin+'/sitemap.xml')).status,503);assert.equal((await fetch(origin+'/products/http-fixture')).status,503);const r=await fetch(origin+'/collections/so-icon');assert.equal(r.status,200);assert.equal(r.headers.get('x-catalog-status'),'unavailable');assert.match(await r.text(),/SO\/ICON/);
+ assert.equal((await fetch(origin+'/sitemap.xml')).status,503);assert.equal((await fetch(origin+'/products/http-fixture')).status,503);const r=await fetch(origin+'/collections/so-icon',{redirect:'manual'});assert.equal(r.status,307);assert.equal(r.headers.get('x-catalog-status'),'unavailable');assert.equal(r.headers.get('location'),'/about');
 },{fail:true}));
 
 test('production never publishes unapproved placeholders even when preview flag is enabled',async()=>fixture(async origin=>{

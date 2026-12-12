@@ -75,7 +75,7 @@ test('reduced-motion video scrolling directly selects its destination',()=>{
  assert.equal(view.handoffs.length,0);
 });
 
-test('final scene waits for presentation and then awaits an explicit Play click',()=>{
+test('chess impact starts the game automatically after final frame presentation',()=>{
  const view=videoView({initial:2164});
  view.context.tick(40);view.context.tick(90);
  assert.equal(view.context.frame,2164,'the requested playhead has reached the end');
@@ -85,7 +85,7 @@ test('final scene waits for presentation and then awaits an explicit Play click'
  view.decoded(100);view.context.tick(110);
  assert.equal(view.handoffs.length,0,'the last image needs a screen presentation interval');
  view.context.tick(311);
- assert.equal(view.handoffs.length,0);assert.equal(view.context.document.body.dataset.journeyComplete,'true');
+ assert.equal(view.handoffs.length,1);assert.equal(view.handoffs[0].fromChess,true);
 });
 
 test('a long task after final decoding cannot expire the hold before its first rendering opportunity',()=>{
@@ -94,7 +94,7 @@ test('a long task after final decoding cannot expire the hold before its first r
  assert.equal(view.handoffs.length,0,'the first RAF after a stalled decode must retain the final canvas');
  assert.equal(view.context.finalFramePresentedAt,400);
  view.context.tick(599);assert.equal(view.handoffs.length,0);
- view.context.tick(601);assert.equal(view.handoffs.length,0);assert.equal(view.context.document.body.dataset.journeyComplete,'true');
+ view.context.tick(601);assert.equal(view.handoffs.length,1);assert.equal(view.handoffs[0].fromChess,true);
 });
 
 test('scrolling back from the final frame cancels automatic entry into the cards',()=>{
