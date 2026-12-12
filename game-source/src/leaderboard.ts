@@ -74,7 +74,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    }rows.append(row);
   }
   if(!selected.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.className='board-empty';cell.textContent='No scores yet.';row.append(cell);rows.append(row)}
-  setBrandText(status,board.mode==='rewards'&&!board.me?'Your personal rewards rank requires an identified SO/ FACET customer session.':'');
+  setBrandText(status,board.mode==='rewards'&&!board.me?'Your personal rewards rank requires an identified SO/FACET customer session.':'');
  }
  async function submit(target:Run,touchGrid?:Partial<Record<'portrait'|'landscape',number[]>>){
   if(target.submitted)return;
@@ -98,15 +98,15 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    if(current!==revision||target!==run)return;
    let rewardError='';
    if(target.ended&&target.submitted&&player?.member&&target.id&&!target.rewardSaved){
-    try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/ COINS have not been saved yet.');target.rewardSaved=true}
+    try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/COINS have not been saved yet.');target.rewardSaved=true}
     catch(error){
      if(error instanceof Error&&'code' in error&&['invalid_token','rewards_verification_required'].includes(String(error.code))){
       if(current===revision){close();onJoin(true,{points:target.score!,rewardValue:rewardFromPoints(target.score!),completedAt:Date.now(),gameId:target.id,status:'completed'})}return;
      }
-     rewardError=error instanceof Error?error.message:'SO/ COINS have not been saved yet.';
+     rewardError=error instanceof Error?error.message:'SO/COINS have not been saved yet.';
     }
    }
-   if(current!==revision)return;const board=await request<Board>('/api/leaderboard');if(current===revision){paint(board);if(rewardError){status.textContent='Your score is recorded. SO/ COINS could not be saved: '+rewardError;retry.hidden=false}else if(target.ended&&target.rewardSaved&&target.score!==undefined){summary.textContent=resultHeadline(target.score,target.previousBest)}}
+   if(current!==revision)return;const board=await request<Board>('/api/leaderboard');if(current===revision){paint(board);if(rewardError){status.textContent='Your score is recorded. SO/COINS could not be saved: '+rewardError;retry.hidden=false}else if(target.ended&&target.rewardSaved&&target.score!==undefined){summary.textContent=resultHeadline(target.score,target.previousBest)}}
   }catch(error){if(current===revision){status.textContent=error instanceof Error?error.message:'Unable to load the leaderboard.';retry.hidden=false}}
   finally{if(current===revision)rows.removeAttribute('aria-busy')}
  }

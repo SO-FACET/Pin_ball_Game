@@ -35,7 +35,7 @@ export function withGameLoader(html,{game=false,entry='',notifyFooter=false,site
  }
  html=html.replace(/<!-- site-join -->[\s\S]*?<!-- \/site-join -->/g,'');
  html=html.replace(/<!-- site-sound -->[\s\S]*?<!-- \/site-sound -->/g,'');
- const joinLink='<a class="site-join-button" href="/join" data-join-for-guests>JOIN THE SO/ COLLECTIVE <span aria-hidden="true">→</span></a>';
+ const joinLink='<a class="site-join-button" href="/join" data-join-for-guests>JOIN THE SO/COLLECTIVE <span aria-hidden="true">→</span></a>';
  html=html.replace(/<!-- site-join-slot( game)? -->/g,(slot,gameContext)=>slot+'<!-- site-join -->'+(gameContext?joinLink.replace('href="/join"','href="/join?nav=game" data-game-info'):joinLink)+'<!-- /site-join -->');
  const joinFooter=notifyFooter?'<footer class="site-join-footer" data-join-for-guests>'+joinLink+'</footer>':'';
  const joinShell='<!-- site-join -->'+joinFooter+'<script defer src="/assets/site-join.js?v='+joinVersion+'"></script><!-- /site-join -->';

@@ -5,8 +5,8 @@ const publicLabels=new Set([
  'so/facet','sofacet','play','play pinball','play game','start','pause','pause game','resume','resume game','restart','restart game','play again',
  'launch','launch ball','hold to launch','left flipper','right flipper','menu','close','back','next','previous','continue','cancel','done',
  'about','about us','about so/facet','how coins work','how to play','controls','practice','try again','leaderboard','scoreboard','settings',
- 'privacy','privacy policy','terms','terms of service','contact','contact us','help','home','join','sign in','sign out','my coins','my so/ coins',
- 'sound','mute','unmute','volume','quality','auto','full','high','balanced','low','save','save changes','save my so/ coins',
+ 'privacy','privacy policy','terms','terms of service','contact','contact us','help','home','join','sign in','sign out','my coins','my so/coins',
+ 'sound','mute','unmute','volume','quality','auto','full','high','balanced','low','save','save changes','save my so/coins',
  'send otp','verify','share','share points','copy points & link','open navigation menu','close navigation menu',
 ]);
 const publicAsset=/^\/(?:assets|vendor|sounds|references|artwork)\/[A-Za-z0-9_./-]+$/;

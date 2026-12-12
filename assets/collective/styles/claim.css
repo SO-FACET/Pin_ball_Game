@@ -85,7 +85,7 @@
 
 /* Match HERE’S what’s yours. from the preceding page */
 :is(#account-root,#membership-root,#launch-root) .design-claim .heading {font-family:'Brilliant Cut Pro',sans-serif !important;font-weight:400;}
-/* Match the Email field typography, including the SO/ COINS phrase and sign-in link */
+/* Match the Email field typography, including the SO/COINS phrase and sign-in link */
 :is(#account-root,#membership-root,#launch-root) .design-claim .signin,:is(#account-root,#membership-root,#launch-root) .design-claim .signin .inline-coins,:is(#account-root,#membership-root,#launch-root) .design-claim .signin a {font-family:'Fancy Cut Pro',serif,serif !important;font-weight:400;}
 
 :is(#account-root,#membership-root,#launch-root) .design-claim .brand .wordmark{font-family:SOFacetWordmark,'Brilliant Cut Pro',sans-serif!important;font-weight:400}
@@ -290,7 +290,7 @@
 /* Tablet and mobile keep their existing vertically stacked content and CTA. */
 
 
-/* Align the complete reward (900, SO/ COINS, and its conversion line)
+/* Align the complete reward (900, SO/COINS, and its conversion line)
    one visual row higher, matching the Page 1 pairing. Desktop only. */
 @media (min-width:901px) {
   :is(#account-root,#membership-root,#launch-root) .design-claim .page > .content .reward-summary {

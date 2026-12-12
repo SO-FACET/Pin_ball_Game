@@ -33,7 +33,7 @@ test('HTML, JSON-LD and metadata escape untrusted catalogue text',()=>{
 });
 test('all requested routes exist and unapproved policies stay noindex',()=>{
  assert.equal(content.collections.length,6);
- for(const def of pageDefinitions()){const p=editorialPage(def.path);assert.ok(p,def.path);const html=renderSEO(p.html,p.path,p);assert.match(html,/<h1/);assert.equal((html.match(/<title>/g)||[]).length,1);assert.match(html,/<title>[^<]+SO\/ FACET \(SOFACET\) lab-grown diamond jewellery<\/title>/);assert.doesNotMatch(html,/content="undefined"/);}
+ for(const def of pageDefinitions()){const p=editorialPage(def.path);assert.ok(p,def.path);const html=renderSEO(p.html,p.path,p);assert.match(html,/<h1/);assert.equal((html.match(/<title>/g)||[]).length,1);assert.match(html,/<title>[^<]+SO\/FACET \(SOFACET\) lab-grown diamond jewellery<\/title>/);assert.doesNotMatch(html,/content="undefined"/);}
  for(const path of ['press']){const page=editorialPage('/'+path);assert.equal(page.index,false);assert.match(page.html,/hello@sofacet.com/);assert.doesNotMatch(sitemap(),new RegExp('<loc>https://sofacet.com/'+path+'</loc>'));}
  assert.throws(()=>validateContent({...content,pages:{returns:{approved:true,paragraphs:[]}}}));
 });

@@ -20,7 +20,7 @@ test('saved points and account score use the share card with the right totals',a
   assert.match(markup,/3,205/);
   assert.match(markup,/Copy score &amp; link/);
   const pointsMarkup=renderToStaticMarkup(React.createElement(ShareScoreDialog,{score:3200,dialogRef:{current:null},sharePoints:true}));
-  assert.match(pointsMarkup,/Share your points/);assert.match(pointsMarkup,/I have 3,200 SO\/ COINS/);assert.match(pointsMarkup,/Copy points &amp; link/);
+  assert.match(pointsMarkup,/Share your points/);assert.match(pointsMarkup,/I have 3,200 SO\/COINS/);assert.match(pointsMarkup,/Copy points &amp; link/);
   for(const name of ['whatsapp','telegram','x','gmail'])assert.match(markup,new RegExp('/assets/share-icons/'+name+'\\.svg'));
  }finally{await server.close()}
 });

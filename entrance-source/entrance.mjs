@@ -381,7 +381,7 @@ function tick(now){
     }
     // Keep the final scene visible. Download/initialize pinball only after Play.
     document.body.dataset.journeyComplete='true';
-    $('skip-game').textContent='Play SO/ PINBALL';
+    $('skip-game').textContent='Play SO/PINBALL';
     return;
   }
   if(frame!==target||animatingDoorway)requestTick();else lastTime=0;
@@ -458,7 +458,7 @@ try{
         }
         frameRate?.record();
       },
-      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested){document.body.dataset.error='';$('skip-game').textContent='Play SO/ PINBALL';}},
+      onError:error=>{captureError(error,{source:'entrance_renderer'});console.error(error);if(ready&&!gameRequested){document.body.dataset.error='';$('skip-game').textContent='Play SO/PINBALL';}},
     });
     if(gameRequested||startupFailed){journey.dispose();journey=null;return;}
     if(videoEntrance)await journey.loadOpening();
@@ -487,7 +487,7 @@ try{
     if(!gameRequested){
       $('site-loader')?.setAttribute('hidden','');
       document.documentElement.dataset.loaded='true';
-      $('skip-game').textContent='Play SO/ PINBALL';
+      $('skip-game').textContent='Play SO/PINBALL';
     }
   }
 }

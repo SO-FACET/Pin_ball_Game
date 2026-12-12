@@ -138,7 +138,7 @@ async function api(request,response,path){
  // Separate sign-in and deletion still require the backend's verified account service.
  if(['/api/account/preferences','/api/account/delete'].includes(path)&&request.method==='POST'){
   if(!path.includes('/otp/')&&!p.profile)fail(401,'Please sign in to manage your account.');
-  fail(503,path.includes('/otp/')?'Account sign-in by SMS is not connected yet. Please try again later.':'Account changes are not connected yet. Your details and SO/ COINS have not changed.');
+  fail(503,path.includes('/otp/')?'Account sign-in by SMS is not connected yet. Please try again later.':'Account changes are not connected yet. Your details and SO/COINS have not changed.');
  }
 
  if(path==='/api/membership/config'&&request.method==='GET')return json(response,200,await membershipApi(path,{},id));
