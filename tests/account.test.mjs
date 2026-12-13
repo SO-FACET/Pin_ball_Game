@@ -10,8 +10,8 @@ import {createServer} from 'node:net';
 import {brandParts} from '../shared/brand-text.ts';
 
 test('brand font matches only written brand names, preserving surrounding copy and email addresses',()=>{
- const text='About SO/FACET. Your So / Facet points. SOFACET membership. hello@sofacet.com';
- const parts=brandParts(text);assert.equal(parts.map(p=>p.text).join(''),'About SO/ FACET. Your SO/ FACET points. SO/ FACET membership. hello@sofacet.com');assert.deepEqual(parts.filter(p=>p.brand).map(p=>p.text),['SO/ FACET','SO/ FACET','SO/ FACET']);
+ const text='About SO/FACET. Your So/Facet points. SOFACET membership. hello@sofacet.com';
+ const parts=brandParts(text);assert.equal(parts.map(p=>p.text).join(''),'About SO/FACET. Your SO/FACET points. SO/FACET membership. hello@sofacet.com');assert.deepEqual(parts.filter(p=>p.brand).map(p=>p.text),['SO/FACET','SO/FACET','SO/FACET']);
  assert.equal(brandParts('Welcome back.')[0].brand,false);
 });
 test('account sign-in reads the Medusa profile and sign-out invalidates the server token',async()=>{

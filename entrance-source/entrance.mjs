@@ -192,6 +192,7 @@ function unlockJourney(){
 }
 function startScene(){
   if(gameRequested||startupFailed)return;
+  $('scene-loading-status').hidden=true;
   phase=videoEntrance||assembly.active?'assembly':'idle';document.body.dataset.phase=phase;ready=true;
   if(history.state?.sofacetGame){enterGame();return;}
   if(videoEntrance&&!reduced.matches)void prepareDoorway(null,()=>{});
@@ -465,13 +466,15 @@ try{
   await Promise.all([copyReady,scenePrepared,doorwayHalfReady]);
   if(!gameRequested&&!startupFailed){
     await prepareScene();
-    // The opening has its own buffer. Use the remaining intro time for the journey.
-    const worldLoading=videoEntrance?journey.loadVariant():null;
-    worldLoading?.catch(()=>{});
-    completePreparation();
-    await presentationReady;
-    startScene();
-    if(worldLoading){await worldLoading;worldPrepared=true;requestTick();}
+    // Keep one initial loading phase: do not reveal a scene that still blocks on the journey.
+    if(videoEntrance){await journey.loadVariant();worldPrepared=true;}
+    if(!gameRequested&&!startupFailed){
+      finishStartupStatus();
+      completePreparation();
+      await presentationReady;
+      startScene();
+      if(worldPrepared)requestTick();
+    }
   }
 }catch(error){
   if(error?.name!=='AbortError')captureError(error,{source:'entrance_startup'});
@@ -480,8 +483,7 @@ try{
   if(!gameRequested){
     document.body.dataset.error='';console.error(error);
     await presentationReady;
-    // The entrance is optional. Recover through the normal game loader instead
-    // of stopping visitors on a separate error screen that needs another tap.
+    // Restore the original recovery path if the optional entrance fails.
     if(!gameRequested){
       if(gameLoader)enterGame();
       else location.replace('/game');

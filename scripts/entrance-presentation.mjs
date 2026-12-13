@@ -26,7 +26,7 @@ export function withEntrancePresentation(template, source) {
   };
   for (const [key, selector] of Object.entries(sections)) {
     let html = fragment(source, selector);
-    if (key === 'NAVIGATION') html = html.replace('class="play-now"', 'id="skip-game" class="play-now"');
+    if (key === 'NAVIGATION') html = html.replace(/<a\b(?=[^>]*href="(?:\.\/|\/)game")[^>]*>/,tag=>tag.replace('<a ', '<a id="skip-game" '));
     if (key === 'LOADER') html = html.replace(/<\/div>\s*$/, `<div class="startup-feedback"><p data-scene-status role="status">Growing the diamonds…</p><progress data-scene-progress max="100" aria-label="World download"></progress><span data-video-progress hidden></span></div></div>`);
     template = template.replace(`__SHARED_${key}__`, html);
   }

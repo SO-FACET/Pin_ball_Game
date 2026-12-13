@@ -1,0 +1,19 @@
+{
+  "backend": "https://backend-production-082b.up.railway.app",
+  "products": 310,
+  "variants": 6054,
+  "pricedVariants": 6054,
+  "reportNumbers": 0,
+  "productsWithDiamondWeight": 292,
+  "madeToOrderVariants": 5169,
+  "rendered": 310,
+  "elapsedMs": 5507,
+  "collections": {
+    "so-me": 40,
+    "so-icon": 77,
+    "so-pop": 11,
+    "so-chrome": 23,
+    "so-grand": 83,
+    "so-sexy": 76
+  }
+}

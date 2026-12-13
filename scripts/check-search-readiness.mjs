@@ -1,0 +1,10 @@
+import {content,validateContent} from '../search-pages.mjs';
+validateContent();
+const missing=[];
+for(const [path,p] of Object.entries(content.pages))if(!p.approved)missing.push('Approved content: /'+path);
+if(!content.articles.some(a=>a.approved))missing.push('Approved journal articles, authors and publication dates');
+for(const key of ['CATALOG_PUBLISHABLE_KEY','GOOGLE_SITE_VERIFICATION','BING_SITE_VERIFICATION','INDEXNOW_KEY','INDEXING_ADMIN_SECRET'])if(!process.env[key])missing.push('Deployment setting: '+key);
+if(process.env.COMMERCE_CHECKOUT_CONFIRMED!=='true')missing.push('Verified checkout and exact variant handoff');
+if(process.env.MERCHANT_FEEDS_ENABLED!=='true')missing.push('Merchant account/feed activation');
+console.log(JSON.stringify({ready:!missing.length,missing,externalChecks:['IGI report numbers and missing product weights','Google/Bing property verification and sitemap acceptance','Google/Microsoft Merchant Center diagnostics','Real crawler network access','Live Rich Results/URL Inspection after approved deployment']},null,2));
+if(process.argv.includes('--strict')&&missing.length)process.exitCode=1;

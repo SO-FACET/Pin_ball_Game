@@ -24,7 +24,7 @@ test('a restored saved result keeps the same artwork as the completed game flow'
 test('saving confirmation retains the supplied membership artwork and replaces the form',()=>{
  const form=renderToStaticMarkup(React.createElement(ClaimPage,{result:{points:900},collectDetails:true}));
  const saved=renderToStaticMarkup(React.createElement(ClaimPage,{confirmation:React.createElement('h1',null,'It’s yours.')}));
- assert.match(form,/name="mobile"/);assert.match(form,/name="otp"/);assert.match(form.replace(/<[^>]*>/g,''),/SAVE MY SO\/ COINS/);
- assert.match(saved,/SO\/ SAVED/);assert.match(saved,/It’s yours\./);assert.doesNotMatch(saved,/<form|<input/);
+ assert.match(form,/name="mobile"/);assert.match(form,/name="otp"/);assert.match(form.replace(/<[^>]*>/g,''),/SAVE MY SO\/COINS/);
+ assert.match(saved,/SO\/SAVED/);assert.match(saved,/It’s yours\./);assert.doesNotMatch(saved,/<form|<input/);
  for(const html of [form,saved]){assert.match(html,/design-claim/);assert.match(html,/class="artwork art-layer/);assert.match(html,/class="mesh-layer/);}
 });

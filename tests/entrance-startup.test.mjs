@@ -15,7 +15,7 @@ test('the 3D entrance shares copy, navigation and reveal without a video or a st
  assert.doesNotMatch(html,/<video\b|id="enter"/);
  assert.ok(html.includes('Updated approved copy,'));
  assert.equal((html.match(/id="site-loader"/g)||[]).length,1);
- assert.ok(html.includes('id="skip-game"'));
+ assert.match(html,/<a id="skip-game"[^>]*href="\.\/game"/);assert.doesNotMatch(html,/<a id="skip-game"[^>]*href="\.\/about"/);
  assert.ok(html.includes('data-scene-progress'));
  for(const page of [source,html]){assert.match(page,/class="social-links"/);assert.match(page,/social-links\.js/);assert.match(page,/instagram\.com/);assert.match(page,/linkedin\.com/);}
  assert.doesNotMatch(html,/__SHARED_(LOADER|COPY|BRAND|ENTER|NAVIGATION)__/);
@@ -68,22 +68,22 @@ test('the logo overlay requires real readiness and its existing reveal, with no 
 });
 
 const source=read('entrance-source/entrance.mjs');
-const startup=source.slice(source.lastIndexOf('\ntry{')).replace("import('./journey-renderer.mjs')",'Promise.resolve(rendererModuleFixture)');
+const startup=source.slice(source.lastIndexOf('\ntry{')).replace("import('./journey-renderer.mjs')",'Promise.resolve(rendererModuleFixture)').replace("import('./video-renderer.mjs')",'Promise.resolve(rendererModuleFixture)');
 const opening=source.slice(source.indexOf('function unlockJourney(){'),source.indexOf('function gameVisibility('));
 function deferred(){let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no});return{promise,resolve,reject}}
-async function startupFixture({reduced=false,reveal=Promise.resolve()}={}){
+async function startupFixture({reduced=false,video=false,reveal=Promise.resolve()}={}){
  const model=deferred(),nodes=new Map(),rendered=[],assemblyRendered=[],copyFrames=[],errors=[];let removed=0,disposed=0,aborted=0,handoffs=0,redirect,prepared=0,rendererError;
  const element=()=>({hidden:true,dataset:{},removeAttribute(){},setAttribute(){},load(){},remove(){removed++}});
- const renderer={loadVariant:()=>model.promise,resize(){},renderAt(frame){rendered.push(frame)},renderAssemblyAt(frame){assemblyRendered.push(frame)},dispose(){disposed++}};
- const context={console:{error(){}},captureError:(error,context)=>errors.push({error,context}),URLSearchParams,Promise,parameters:new URLSearchParams(),videoEntrance:false,performanceMode:true,showFPS:false,hoverInput:{matches:false},stage:{},renderView:{},placement:{width:1920,height:1080},devicePixelRatio:1,
+ const renderer={loadOpening:async()=>{},loadVariant:()=>model.promise,resize(){},renderAt(frame){rendered.push(frame)},renderAssemblyAt(frame){assemblyRendered.push(frame)},dispose(){disposed++}};
+ const context={console:{error(){}},captureError:(error,context)=>errors.push({error,context}),URLSearchParams,Promise,parameters:new URLSearchParams(),videoEntrance:video,worldPrepared:false,performanceMode:true,showFPS:false,hoverInput:{matches:false},stage:{},renderView:{},placement:{width:1920,height:1080},devicePixelRatio:1,
   $:id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},
-  document:{body:{dataset:{},removeAttribute(){}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
+  document:{body:{dataset:{},removeAttribute(){}},documentElement:{dataset:{}}},fetch:async()=>({ok:true,json:async()=>({points:[]})}),
   gameRequested:false,startupFailed:false,ready:false,journeyUnlocked:false,firstFrame:334,assembly:createAssemblyClock({reducedMotion:reduced}),
   gameLoader:{},enterGame(){handoffs++;context.gameRequested=true},location:{replace(url){redirect=url}},
   history:{state:null},window:{scrollTo(){}},
   presentationReady:reveal,modelDownload:model.promise,
   loadMainPresentation:async()=>{},createLandingCopy:async()=>frame=>copyFrames.push(frame),placeStage(){},syncScroll(){},requestTick(){},setStartupStatus(){},finishStartupStatus(){},setTimeout(){},
-  completePreparation(){prepared++},cancelStartup(){aborted++},journey:undefined,rendererModuleFixture:{createJourneyRenderer:async options=>{rendererError=options.onError;return renderer}},
+  finishStartupStatus(){},completePreparation(){prepared++},cancelStartup(){aborted++},journey:undefined,rendererModuleFixture:{createJourneyRenderer:async options=>{rendererError=options.onError;return renderer}},
   reduced:{matches:reduced},siteSound:{setActive(){}},performancePanel:{record(){}},
  };
  vm.createContext(context);vm.runInContext(opening,context);
@@ -163,19 +163,19 @@ test('skipping while a cold model loads releases its renderer without showing a 
  assert.equal(view.errors.length,0,'Intentional Skip cancellation is not an application exception');
 });
 
-test('a real scene failure automatically opens the game without another user action',async()=>{
+test('a scene failure recovers through the game loader',async()=>{
  const view=await startupFixture();view.model.reject(Error('Network disconnected'));await view.done;
  assert.equal(view.handoffs,1);assert.equal(view.redirect,undefined);assert.equal(view.disposed,1);
  assert.equal(view.context.gameRequested,true);
  assert.equal(view.errors.length,1);assert.equal(view.errors[0].context.source,'entrance_startup');assert.equal(view.errors[0].error.message,'Network disconnected');
 });
 
-test('a renderer recovery reports the same error through the sanitized analytics facade and still opens the game',async()=>{
+test('renderer failure keeps sanitized analytics and recovers into the game',async()=>{
  const view=await startupFixture();view.model.resolve();await view.done;const error=Error('Renderer unavailable');view.failRenderer(error);
  assert.equal(view.handoffs,1);assert.equal(view.errors.length,1);assert.equal(view.errors[0].error,error);assert.equal(view.errors[0].context.source,'entrance_renderer');
 });
 
-test('failure before the shared game loader is available navigates directly to the game',async()=>{
+test('failure before loader readiness navigates to the standalone game',async()=>{
  const view=await startupFixture();view.context.gameLoader=undefined;
  view.model.reject(Error('Presentation unavailable'));await view.done;
  assert.equal(view.redirect,'/game');assert.equal(view.handoffs,0);assert.equal(view.disposed,1);
@@ -186,4 +186,13 @@ test('manual Skip to Game during recovery does not start a second handoff',async
  view.model.reject(Error('Renderer unavailable'));await new Promise(resolve=>setImmediate(resolve));
  view.context.enterGame();reveal.resolve();await view.done;
  assert.equal(view.handoffs,1);assert.equal(view.redirect,undefined);
+});
+
+
+test('visible entrance waits for full journey readiness and has no second loading badge',async()=>{
+ const view=await startupFixture({video:true,reduced:true});
+ assert.equal(view.context.ready,false);assert.equal(view.prepared,0,'opening readiness cannot dismiss the initial loader');
+ view.model.resolve();await view.done;
+ assert.equal(view.context.worldPrepared,true);assert.equal(view.prepared,1);assert.equal(view.context.ready,true);
+ assert.equal(view.context.$('scene-loading-status').hidden,true);
 });

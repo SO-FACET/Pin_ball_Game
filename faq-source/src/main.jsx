@@ -9,7 +9,7 @@ import {setScreenRoute} from '../../site-routes.js';
 
 const topics = [
   {...sections[0], icon: 'basics.png', alias: 'basics'},
-  {...sections[1], navTitle: 'The game & your SO/ COINS', icon: 'game.svg', alias: 'games'},
+  {...sections[1], navTitle: 'The game & your SO/COINS', icon: 'game.svg', alias: 'games'},
   {...sections[2], icon: 'details.png', alias: 'details'},
   {id: 'contact', navTitle: 'Contact us', alias: 'contact'},
 ];
@@ -42,8 +42,8 @@ function Footer({mobile, onTopic}) {
   }
   return <footer className="site-footer">
     <div className="footer-inner">
-      <section className="collective-invite" aria-label="Join THE SO/ COLLECTIVE" data-join-for-guests>
-        <a href="/join" target="_top">JOIN THE SO/ COLLECTIVE <span aria-hidden="true">→</span></a>
+      <section className="collective-invite" aria-label="Join THE SO/COLLECTIVE" data-join-for-guests>
+        <a href="/join" target="_top">JOIN THE SO/COLLECTIVE <span aria-hidden="true">→</span></a>
       </section>
       <div className="footer-menu">
         <FooterColumn title="Customer" mobile={mobile}>
@@ -52,8 +52,8 @@ function Footer({mobile, onTopic}) {
           <li><a href="/how-coins-work" onClick={event => topicLink(event,null)}>Help &amp; FAQs</a></li>
         </FooterColumn>
         <FooterColumn title="Our company" mobile={mobile}>
-          <li><a href="/about" target="_top"><BrandText>About SO/ FACET</BrandText></a></li>
-          <li><a href="/how-coins-work#game-and-points" onClick={event => topicLink(event,'game-and-points')}>The game &amp; your SO/ COINS</a></li>
+          <li><a href="/about" target="_top"><BrandText>About SO/FACET</BrandText></a></li>
+          <li><a href="/how-coins-work#game-and-points" onClick={event => topicLink(event,'game-and-points')}>The game &amp; your SO/COINS</a></li>
           <li><a href="/how-coins-work#your-details" onClick={event => topicLink(event,'your-details')}>Your details</a></li>
         </FooterColumn>
         <FooterColumn title="Legal and privacy" mobile={mobile}>
@@ -153,11 +153,11 @@ function App() {
 
   return brandText(<>
     <a className="faq-skip" href="#faqs">Skip to FAQs</a>
-    <a className="site-brand" href="/" target="_top" aria-label="SO/ FACET home"><img src="/assets/sofacet-wordmark.svg" alt="SO/ FACET" width="2048" height="278"/></a>
+    <a className="site-brand" href="/" target="_top" aria-label="SO/FACET home"><img src="/assets/sofacet-wordmark.svg" alt="SO/FACET" width="2048" height="278"/></a>
     <main className={'faq-main'+(selected?' is-open':'')} id="faqs" ref={main} tabIndex={-1}>
       <div className="faq-intro">
-        <h1>HOW SO/ COINS WORK</h1>
-        <p><BrandText>A little more about the game, your SO/ COINS and SO/ FACET.</BrandText></p>
+        <h1>HOW SO/COINS WORK</h1>
+        <p><BrandText>A little more about the game, your SO/COINS and SO/FACET.</BrandText></p>
       </div>
       <nav className="help-grid" aria-label="Help topics">
         {topics.map((topic,index) => <button className="tile" key={topic.id} id={'topic-'+topic.alias} type="button"
@@ -166,7 +166,7 @@ function App() {
           {topic.icon
             ? <img src={'/assets/faq/'+topic.icon} width="48" height="48" alt=""/>
             : <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="11" width="42" height="27"/><path d="M3 12 24 30 45 12"/></svg>}
-          <span className="tile-number" aria-hidden="true">0{index+1}</span><span className="tile-label">{topic.alias==='games'?<>The game &amp;<br/><span className="tile-label-line">Your SO/ COINS</span></>:topic.navTitle}</span>
+          <span className="tile-number" aria-hidden="true">0{index+1}</span><span className="tile-label">{topic.alias==='games'?<>The game &amp;<br/><span className="tile-label-line">Your SO/COINS</span></>:topic.navTitle}</span>
         </button>)}
       </nav>
       <div className="faq-shell" hidden={!selected&&!printing}>

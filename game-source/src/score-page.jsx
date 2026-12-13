@@ -10,20 +10,20 @@ import './reward-integration.css';
 
 export function ScorePage({result,onSave,onReplay,onLeaderboard}) {
  const low=result.points<10;
- return <PageShell scene="rewards" initialize={initialize} title="SO/ FACET — Pinball">
+ return <PageShell scene="rewards" initialize={initialize} title="SO/FACET — Pinball">
   <RewardMesh/><RewardArtwork/>
   <main className="page text-layer"><section className="reward" aria-label="Your unlocked reward">
-   <div className="brand">SO/ UNLOCKED</div>
+   <div className="brand">SO/UNLOCKED</div>
    <div className="headline-pair">
     <div className="headline-left"><h1 id="rewards-heading" tabIndex={-1}>{low?resultHeadline(result.points):<><span>Here’s</span><span>What’s Yours!</span></>}</h1></div>
-    <div className="headline-right"><div className="amount-line" id="rewards-score"><strong className="amount" id="rewards-points" style={formatPoints(result.points).length>6?{fontSize:'clamp(48px,7vw,108px)'}:undefined}>{formatPoints(result.points)}</strong><span className="coins">SO/ COINS</span></div>
-    {low?<p className="conversion" id="rewards-low-copy">Play again. 1,000 SO/ COINS = ₹100 off <span className="wordmark">SO/ FACET</span> diamond jewellery.</p>:<p className="conversion" id="rewards-value-line">That's <strong id="rewards-value">{rewardMoney(result.points)} off</strong> <span className="wordmark">SO/ FACET</span> diamond jewellery.</p>}
+    <div className="headline-right"><div className="amount-line" id="rewards-score"><strong className="amount" id="rewards-points" style={formatPoints(result.points).length>6?{fontSize:'clamp(48px,7vw,108px)'}:undefined}>{formatPoints(result.points)}</strong><span className="coins">SO/COINS</span></div>
+    {low?<p className="conversion" id="rewards-low-copy">Play again. 1,000 SO/COINS = ₹100 off <span className="wordmark">SO/FACET</span> diamond jewellery.</p>:<p className="conversion" id="rewards-value-line">That's <strong id="rewards-value">{rewardMoney(result.points)} off</strong> <span className="wordmark">SO/FACET</span> diamond jewellery.</p>}
     </div>
    </div>
    <hr className="rule"/>
-   {!low&&<p className="notice" id="rewards-expiry">Unsaved SO/ COINS disappear when you leave this page.</p>}
+   {!low&&<p className="notice" id="rewards-expiry">Unsaved SO/COINS disappear when you leave this page.</p>}
    <div className="buttons">
-    {!low&&<button className="btn" id="rewards-register" type="button" data-analytics-control="save_score" onClick={onSave}><span>SAVE MY SO/ COINS</span><Arrow/></button>}
+    {!low&&<button className="btn" id="rewards-register" type="button" data-analytics-control="save_score" onClick={onSave}><span>SAVE MY SO/COINS</span><Arrow/></button>}
     <button className="btn" id="rewards-retry" type="button" data-analytics-control="play_again" onClick={onReplay}>PLAY AGAIN <Replay/></button>
    </div>
    <button className="leaderboard" id="rewards-leaderboard" type="button" data-analytics-control="open_leaderboard" onClick={onLeaderboard}>See full leaderboard →</button>

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "build": "node scripts/materialize-video.mjs && node scripts/build-frame-index.mjs && tsc --noEmit --project game-source/tsconfig.json && node scripts/build-analytics.mjs && node scripts/build-cookie-popup.mjs && node scripts/build-loader.mjs && node scripts/build-game.mjs && node scripts/build-membership.mjs && node scripts/build-faq.mjs && node scripts/build-about.mjs && node scripts/build-account.mjs && node scripts/build-launch.mjs && node scripts/build-notify.mjs && node scripts/build-entrance.mjs && node scripts/build-not-found.mjs",
+    "build": "node scripts/materialize-video.mjs && node scripts/build-frame-index.mjs && tsc --noEmit --project game-source/tsconfig.json && node scripts/build-analytics.mjs && node scripts/build-cookie-popup.mjs && node scripts/build-loader.mjs && node scripts/build-game.mjs && node scripts/build-membership.mjs && node scripts/build-faq.mjs && node scripts/build-about.mjs && node scripts/build-account.mjs && node scripts/build-launch.mjs && node scripts/build-notify.mjs && node scripts/build-entrance.mjs && node scripts/build-not-found.mjs && node scripts/build-search-html.mjs",
     "build:404": "node scripts/build-not-found.mjs",
     "build:membership": "node scripts/build-membership.mjs",
     "test:membership": "node --test tests/membership.test.mjs",
@@ -37,7 +37,9 @@
     "build:analytics": "node scripts/build-analytics.mjs",
     "test:analytics": "node --test tests/analytics*.test.mjs",
     "test:sourcemaps": "node --test tests/source-map*.test.mjs",
-    "upload:sourcemaps": "node scripts/upload-source-maps.mjs"
+    "upload:sourcemaps": "node scripts/upload-source-maps.mjs",
+    "build:search": "node scripts/build-search-html.mjs",
+    "test:search": "node --test tests/search*.test.mjs tests/seo.test.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

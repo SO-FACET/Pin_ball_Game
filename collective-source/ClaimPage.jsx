@@ -10,7 +10,7 @@ import {useSubmission} from './form-actions.js';
 import {track} from '../shared/analytics.js';
 import {trackMetaEvent} from '../shared/meta-events.js';
 
-export default function ClaimPage({pageTitle='SO/ FACET — My SO/ COINS',result,confirmation=null,name = '',phone = '',dialCode = '+91',challengePhone,challengeId,twoStep=false,email='',onStart,termsUrl,privacyUrl,onClaim,onResend,onBack,onClose,onSignIn,status = '',resendSeconds = 0,working = false}) {
+export default function ClaimPage({pageTitle='SO/FACET — My SO/COINS',result,confirmation=null,name = '',phone = '',dialCode = '+91',challengePhone,challengeId,twoStep=false,email='',onStart,termsUrl,privacyUrl,onClaim,onResend,onBack,onClose,onSignIn,status = '',resendSeconds = 0,working = false}) {
   const [showConfirmation,setShowConfirmation]=useState(Boolean(confirmation));
   const [detailsStep,setDetailsStep]=useState(false);
   const [leaving,setLeaving]=useState(false);
@@ -94,8 +94,8 @@ export default function ClaimPage({pageTitle='SO/ FACET — My SO/ COINS',result
         {!confirmation && onBack && <button className="claim-back" type="button" data-analytics-control="claim_back" onClick={onBack} disabled={working}>← Back</button>}
         {onClose && <button type="button" className="auth-flow-close" data-analytics-control="claim_close" aria-label={confirmation?'Exit to Launching Soon':'Close account form'} onClick={onClose}>×</button>}
       </div>}
-      <header className="brand"><span className="wordmark">{showConfirmation?'SO/ SAVED':result?'MEMBERSHIP':'THE SO/ COLLECTIVE'}</span></header>
-      <section aria-label={showConfirmation?"Your saved SO/ COINS":detailsStep?"Confirm your details":"Claim your reward — OTP verification"} className={"content"+(showConfirmation?" claim-confirmation":detailsStep?" claim-details":"")} inert={leaving||confirmation&&!showConfirmation?true:undefined}>
+      <header className="brand"><span className="wordmark">{showConfirmation?'SO/SAVED':result?'MEMBERSHIP':'THE SO/COLLECTIVE'}</span></header>
+      <section aria-label={showConfirmation?"Your saved SO/COINS":detailsStep?"Confirm your details":"Claim your reward — OTP verification"} className={"content"+(showConfirmation?" claim-confirmation":detailsStep?" claim-details":"")} inert={leaving||confirmation&&!showConfirmation?true:undefined}>
         {showConfirmation?confirmation:detailsStep?<>
           <h1 ref={detailsHeading} className="claim-invitation" tabIndex={-1}>Confirm your details</h1>
           <form className="claim-form" id="claim-details-form" onSubmit={saveDetails}>
@@ -104,12 +104,12 @@ export default function ClaimPage({pageTitle='SO/ FACET — My SO/ COINS',result
               <label className="consent"><input name="terms" type="checkbox" required disabled={sending}/><span>I'm 18 or older and I agree to the <a href={termsUrl||'/terms'} target="_blank" rel="noopener">Terms and Conditions</a> and <a href={privacyUrl||'/privacy'} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
               <label className="consent"><input name="updates" type="checkbox" disabled={sending}/><span>Keep me posted on new collections, drops and what's next.</span></label>
             </div>
-            <div className="buttons"><button className="btn" type="submit" data-analytics-control="claim_save_details" disabled={sending}><span>{sending?'PLEASE WAIT…':'SAVE MY SO/ COINS'}</span><Arrow /></button></div>
+            <div className="buttons"><button className="btn" type="submit" data-analytics-control="claim_save_details" disabled={sending}><span>{sending?'PLEASE WAIT…':'SAVE MY SO/COINS'}</span><Arrow /></button></div>
             <p className="feedback" role="status">{status || message}</p>
           </form>
         </>:<>
-        <p className="claim-invitation">JOIN <span className="collective-name">THE SO/ COLLECTIVE</span></p>
-        {result&&<p className="claim-score">{formatPoints(result.points)} SO/ COINS · {rewardMoney(result.points)} off <span className="brand-word">SO/ FACET</span> diamond jewellery</p>}
+        <p className="claim-invitation">JOIN <span className="collective-name">THE SO/COLLECTIVE</span></p>
+        {result&&<p className="claim-score">{formatPoints(result.points)} SO/COINS · {rewardMoney(result.points)} off <span className="brand-word">SO/FACET</span> diamond jewellery</p>}
         <form className="claim-form" id="claim" noValidate onSubmit={save}>
           <label><span className="sr-only">Full name</span><input autoComplete="name" className="field" name="fullName" placeholder="Full name" value={fullName} readOnly={!twoStep} required maxLength={80} disabled={working} onChange={event=>setFullName(capitaliseName(event.target.value))} /></label>
           <div className="phone-row">
@@ -121,8 +121,8 @@ export default function ClaimPage({pageTitle='SO/ FACET — My SO/ COINS',result
             <button className="btn claim-send-otp" type="button" data-analytics-control={changed?"otp_request":"otp_resend"} disabled={sending||resendSeconds>0} onClick={sendOtp} aria-describedby={twoStep?"claim-otp-consent":undefined}>{resendSeconds>0?'Resend in '+resendSeconds+'s':changed?'Send OTP':'Resend OTP'}</button>
           </div>
           {twoStep&&<p id="claim-otp-consent" className="help">By requesting an OTP, you agree to receive a verification code by WhatsApp or SMS.</p>}
-          <p className="signin">Already saved your <span className="inline-coins">SO/ COINS</span>? {onSignIn&&<button className="claim-sign-in" type="button" data-analytics-control="claim_signin" disabled={working} onClick={onSignIn}>Sign in</button>}</p>
-          <div className="buttons"><button className="btn" type="submit" data-analytics-control="claim_verify" disabled={sending||changed}><span>{sending?'PLEASE WAIT…':'SAVE MY SO/ COINS'}</span><Arrow /></button></div>
+          <p className="signin">Already saved your <span className="inline-coins">SO/COINS</span>? {onSignIn&&<button className="claim-sign-in" type="button" data-analytics-control="claim_signin" disabled={working} onClick={onSignIn}>Sign in</button>}</p>
+          <div className="buttons"><button className="btn" type="submit" data-analytics-control="claim_verify" disabled={sending||changed}><span>{sending?'PLEASE WAIT…':'SAVE MY SO/COINS'}</span><Arrow /></button></div>
           <p aria-live="polite" className="feedback" id="feedback" role="status">{status || message}</p>
         </form>
         </>}

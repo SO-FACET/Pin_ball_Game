@@ -15,7 +15,7 @@ function videoView({initial=2162,target=2164,coarse=true,reducedMotion=false}={}
  const context={raf:0,ready:true,journeyUnlocked:true,gameRequested:false,phase:'idle',frame:initial,target,firstFrame:334,lastFrame:2164,lastTime:0,
   presentedFrame:initial,finalFramePresentedAt:Infinity,videoEntrance:true,advanceJourneyFrame,FIRST_DEPARTURE_FRAME,FINAL_FRAME_HOLD_MS,completion:createJourneyCompletion(2164),
   renderDoorway:()=>false,doorwayLoading:false,departingDoorway:false,limitDoorwayDeparture,coarse:{matches:coarse},reduced:{matches:reducedMotion},
-  document:{hidden:false},performance:{now:()=>0},
+  document:{hidden:false,body:{dataset:{}}},$:()=>({}),performance:{now:()=>0},
   journey:{settled:true,profileFrames:[],renderAt(frame,next){this.lookahead=next;requests.push(frame);if(wanted!==frame){wanted=frame;this.settled=false}}},
   requestTick(){},enterGame:options=>handoffs.push(options),
  };
@@ -75,7 +75,7 @@ test('reduced-motion video scrolling directly selects its destination',()=>{
  assert.equal(view.handoffs.length,0);
 });
 
-test('automatic cards wait for the final decoded frame and its screen presentation',()=>{
+test('chess impact starts the game automatically after final frame presentation',()=>{
  const view=videoView({initial:2164});
  view.context.tick(40);view.context.tick(90);
  assert.equal(view.context.frame,2164,'the requested playhead has reached the end');
@@ -94,7 +94,7 @@ test('a long task after final decoding cannot expire the hold before its first r
  assert.equal(view.handoffs.length,0,'the first RAF after a stalled decode must retain the final canvas');
  assert.equal(view.context.finalFramePresentedAt,400);
  view.context.tick(599);assert.equal(view.handoffs.length,0);
- view.context.tick(601);assert.equal(view.handoffs.length,1);
+ view.context.tick(601);assert.equal(view.handoffs.length,1);assert.equal(view.handoffs[0].fromChess,true);
 });
 
 test('scrolling back from the final frame cancels automatic entry into the cards',()=>{

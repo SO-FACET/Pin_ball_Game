@@ -6,7 +6,7 @@ export const sections = [
     "navTitle": "The basics",
     "questions": [
       {
-        "question": "What is SO/ FACET?",
+        "question": "What is SO/FACET?",
         "answer": [
           "A lab-grown diamond jewellery house from India. Six collections are on their way, and the doors open soon."
         ]
@@ -20,19 +20,19 @@ export const sections = [
       {
         "question": "Are your diamonds certified?",
         "answer": [
-          "Yes. Every SO/ FACET diamond is IGI-certified."
+          "Yes. Every SO/FACET diamond is IGI-certified."
         ]
       },
       {
         "question": "When do you launch?",
         "answer": [
-          "Soon. Save your SO/ COINS or join THE SO/ COLLECTIVE, and you'll be among the first to know."
+          "Soon. Save your SO/COINS or join THE SO/COLLECTIVE, and you'll be among the first to know."
         ]
       },
       {
-        "question": "What is THE SO/ COLLECTIVE?",
+        "question": "What is THE SO/COLLECTIVE?",
         "answer": [
-          "Our early list: everyone who saves their SO/ COINS or joins before we launch."
+          "Our early list: everyone who saves their SO/COINS or joins before we launch."
         ]
       }
     ]
@@ -40,37 +40,37 @@ export const sections = [
   {
     "id": "game-and-points",
     "tabId": "tab-points",
-    "title": "The game and your SO/ COINS",
-    "navTitle": "Game & SO/ COINS",
+    "title": "The game and your SO/COINS",
+    "navTitle": "Game & SO/COINS",
     "questions": [
       {
         "question": "Do I need to buy anything to play?",
         "answer": [
-          "No. You don't need to buy anything to play or to save your SO/ COINS."
+          "No. You don't need to buy anything to play or to save your SO/COINS."
         ]
       },
       {
-        "question": "How do I earn SO/ COINS?",
+        "question": "How do I earn SO/COINS?",
         "answer": [
-          "Play a round at the SO/ FACET table. Your score is your SO/ COINS: score 3,200 and you earn 3,200."
+          "Play a round at the SO/FACET table. Your score is your SO/COINS: score 3,200 and you earn 3,200."
         ]
       },
       {
-        "question": "What are my SO/ COINS worth?",
+        "question": "What are my SO/COINS worth?",
         "answer": [
-          "1,000 SO/ COINS = ₹100 off SO/ FACET diamond jewellery. Score 3,200 and that's ₹320 off."
+          "1,000 SO/COINS = ₹100 off SO/FACET diamond jewellery. Score 3,200 and that's ₹320 off."
         ]
       },
       {
         "question": "Is there a limit?",
         "answer": [
-          "SO/ COINS can cover up to 10% of the diamond value and making charges in an order. They don't apply to the metal value, GST or shipping."
+          "SO/COINS can cover up to 10% of the diamond value and making charges in an order. They don't apply to the metal value, GST or shipping."
         ]
       },
       {
-        "question": "Can I use leftover SO/ COINS later?",
+        "question": "Can I use leftover SO/COINS later?",
         "answer": [
-          "Yes. SO/ COINS left after an order stay in your balance for your next order, until they expire."
+          "Yes. SO/COINS left after an order stay in your balance for your next order, until they expire."
         ]
       },
       {
@@ -80,27 +80,27 @@ export const sections = [
         ]
       },
       {
-        "question": "How do I save my SO/ COINS?",
+        "question": "How do I save my SO/COINS?",
         "answer": [
-          "After your game, enter your full name, mobile number and email, then confirm with the code we send you by WhatsApp or SMS. Unsaved SO/ COINS disappear when you leave the page."
+          "After your game, enter your full name, mobile number and email, then confirm with the code we send you by WhatsApp or SMS. Unsaved SO/COINS disappear when you leave the page."
         ]
       },
       {
-        "question": "How do I use my SO/ COINS?",
+        "question": "How do I use my SO/COINS?",
         "answer": [
-          "From our launch. Sign in at checkout with your mobile number and switch on SO/ COINS."
+          "From our launch. Sign in at checkout with your mobile number and switch on SO/COINS."
         ]
       },
       {
-        "question": "Do my SO/ COINS expire?",
+        "question": "Do my SO/COINS expire?",
         "answer": [
-          "Yes, 6 months after our launch. You'll see the exact date in My SO/ COINS."
+          "Yes, 6 months after our launch. You'll see the exact date in My SO/COINS."
         ]
       },
       {
-        "question": "Can I use SO/ COINS with other offers, or give them to someone else?",
+        "question": "Can I use SO/COINS with other offers, or give them to someone else?",
         "answer": [
-          "No. SO/ COINS can't be used on sale items or with other offers, and can't be transferred. Each person can have one profile."
+          "No. SO/COINS can't be used on sale items or with other offers, and can't be transferred. Each person can have one profile."
         ]
       },
       {
@@ -120,13 +120,13 @@ export const sections = [
       {
         "question": "Why do you need my mobile number?",
         "answer": [
-          "To confirm it's you with a one-time code and keep your SO/ COINS safe. It's also how you sign in later."
+          "To confirm it's you with a one-time code and keep your SO/COINS safe. It's also how you sign in later."
         ]
       },
       {
         "question": "What do you do with my details?",
         "answer": [
-          "We use them to save your SO/ COINS, run the leaderboard and tell you about our launch. We don't sell your personal information. Our ",
+          "We use them to save your SO/COINS, run the leaderboard and tell you about our launch. We don't sell your personal information. Our ",
           {"href":"/privacy","text":"Privacy Policy"},
           " has the full detail."
         ]
@@ -135,13 +135,13 @@ export const sections = [
         "question": "How do I stop updates or delete my data?",
         "answer": [
           "To stop updates, sign in to ",
-          {"href":"/my-coins","text":"My SO/ COINS"},
+          {"href":"/my-coins","text":"My SO/COINS"},
           ". To delete your data, email us at ",
           {
             "href": "mailto:privacy@sofacet.com",
             "text": "privacy@sofacet.com"
           },
-          ". Deleting your data also removes your SO/ COINS."
+          ". Deleting your data also removes your SO/COINS."
         ]
       },
       {

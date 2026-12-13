@@ -17,6 +17,8 @@ import {leaderboardName} from './game-source/src/player-copy.ts';
 import {gameLeaderboard,playerBest} from './game-leaderboard.mjs';
 import {routeDocuments,canonicalHref} from './site-routes.js';
 import {renderSEO,sitemap,robots} from './seo.mjs';
+import {searchHTTP} from './search-http.mjs';
+import {startPublisher} from './indexnow-publisher.mjs';
 import {normaliseArtworkCDNBase} from './shared/artwork-assets.js';
 import {analyticsConfig,analyticsUserId} from './analytics-config.mjs';
 import {createServerTelemetry,installServerErrorHandlers} from './server-telemetry.mjs';
@@ -136,7 +138,7 @@ async function api(request,response,path){
  // Separate sign-in and deletion still require the backend's verified account service.
  if(['/api/account/preferences','/api/account/delete'].includes(path)&&request.method==='POST'){
   if(!path.includes('/otp/')&&!p.profile)fail(401,'Please sign in to manage your account.');
-  fail(503,path.includes('/otp/')?'Account sign-in by SMS is not connected yet. Please try again later.':'Account changes are not connected yet. Your details and SO/ COINS have not changed.');
+  fail(503,path.includes('/otp/')?'Account sign-in by SMS is not connected yet. Please try again later.':'Account changes are not connected yet. Your details and SO/COINS have not changed.');
  }
 
  if(path==='/api/membership/config'&&request.method==='GET')return json(response,200,await membershipApi(path,{},id));
@@ -175,7 +177,7 @@ async function api(request,response,path){
 }
 const publicFiles=new Set(['llms.txt','seo-browser.js','seo-pages.json','favicon.ico','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','site.webmanifest','site-routes.js','index.html','entrance-3d.html','play.html','launching-soon.html','notify.html','first-cuts-confirmation.html','about.html','privacy.html','terms.html','membership.html','faq.html','account.html','404.html','white_logo.svg','style.css','viewer.js','sequence.js','navigation.js','frame-placement.js','plate-hover.js','reference-appearance.js','sofacet-ball.js']);
 const publicDirectories=new Set(['assets','vendor','sounds','leaderboard','scoreboard','references']);
-const types={'.txt':'text/plain; charset=utf-8','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
+const types={'.pdf':'application/pdf','.txt':'text/plain; charset=utf-8','.ico':'image/x-icon','.webmanifest':'application/manifest+json','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.jpeg':'image/jpeg','.json':'application/json','.glb':'model/gltf-binary','.bin':'application/octet-stream','.exr':'application/octet-stream','.hdr':'application/octet-stream','.woff2':'font/woff2','.otf':'font/otf','.ttf':'font/ttf','.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.wav':'audio/wav'};
 const server=createServer(async(request,response)=>{
  let path='';
  try{
@@ -191,6 +193,7 @@ const server=createServer(async(request,response)=>{
   if(path==='/health'&&(request.method==='GET'||request.method==='HEAD'))return json(response,200,{status:'ok'});
   if(path==='/api/analytics-config'&&request.method==='GET')return json(response,200,analyticsConfig());
   if(path==='/api/media-config'&&request.method==='GET')return json(response,200,{baseURL:process.env.MEDIA_CDN_BASE_URL||'',artworkBaseURL:artworkCDN,entranceManifestURL:process.env.ENTRANCE_VIDEO_MANIFEST_URL||'',entrance4kManifestURL:process.env.ENTRANCE_VIDEO_4K_MANIFEST_URL||''});
+  if(await searchHTTP(request,response,requested))return;
   if(path.startsWith('/api/'))return await api(request,response,path);
   if(request.method!=='GET'&&request.method!=='HEAD')fail(405,'Method not allowed.');
   if(path==='/my-coins'||path==='/account.html'&&requested.searchParams.get('view')!=='signin'){
@@ -205,7 +208,7 @@ const server=createServer(async(request,response)=>{
   const canonical=canonicalHref(path+requested.search);
   if(canonical!==path+requested.search){response.writeHead(308,{Location:canonical,'Cache-Control':'no-cache'});response.end();return;}
   const relative=routeDocuments[path]||(/^\/video\/?$/.test(path)?'index.html':path.slice(1)),parts=relative.split('/');
-  if(parts.some(p=>!p||p.startsWith('.')||p.includes('\\'))||!(publicFiles.has(relative)||publicDirectories.has(parts[0])&&parts.length>1))fail(404,'File not found.');
+  if(parts.some(p=>!p||p.startsWith('.')||p.includes('\\'))||!(Object.hasOwn(routeDocuments,path)||publicFiles.has(relative)||publicDirectories.has(parts[0])&&parts.length>1))fail(404,'File not found.');
   const target=resolve(root,relative);
   if(!target.startsWith(root+sep))fail(403,'Forbidden.');
   const info=await stat(target).catch(()=>null);
@@ -260,4 +263,6 @@ const server=createServer(async(request,response)=>{
 const port=Number(process.env.PORT||8766),host=process.env.HOST||'127.0.0.1';
 if(serverTelemetry.enabled)server.on('error',error=>serverErrors.fatal(error,'startup'));
 server.listen(port,host,()=>console.log(`SOFACET website and pinball: http://${host}:${server.address().port}`));
+const stopPublisher=startPublisher({directory:dir});
+server.on('close',stopPublisher);
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>serverTelemetry.shutdown().finally(()=>process.exit(process.exitCode===1?1:0))));

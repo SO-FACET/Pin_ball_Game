@@ -56,7 +56,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   frameMiddle.setAttribute('height',String(height-655));
   frameBottom.setAttribute('y',String(height-321));
  }).observe(table);
- type Run={id?:string;seed?:number;inputs:InputRun[];ticks:number;ended:boolean;submitted:boolean;previousBest?:number|null;score?:number;rewardSaved?:boolean;error?:string;submission?:Promise<void>;analyticsContext?:{run_sequence?:number}};
+ type Run={id?:string;seed?:number;inputs:InputRun[];ticks:number;ended:boolean;submitted:boolean;previousBest?:number|null;score?:number;rewardSaved?:boolean;rewardNeedsVerification?:boolean;error?:string;submission?:Promise<void>;analyticsContext?:{run_sequence?:number}};
  let player:Player|null=null,run:Run={inputs:[],ticks:0,ended:false,submitted:false},revision=0,playerRevision=0;
  const refreshPlayer=async()=>{const current=++playerRevision;try{const next=await request<Player>('/api/player');if(typeof next.member!=='boolean')throw Error('Invalid player');if(current!==playerRevision)return;player=next;onBest(player.best_score);onPlayer(player)}catch{if(current===playerRevision){player=null;onPlayer(null)}}};
  try{const pending=JSON.parse(sessionStorage.getItem('sofacet-pending-replay')||'null');if(pending?.version===REPLAY_VERSION&&typeof pending.id==='string'&&Array.isArray(pending.inputs))run={id:pending.id,inputs:pending.inputs,ticks:0,ended:true,submitted:false}}catch{}
@@ -74,7 +74,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    }rows.append(row);
   }
   if(!selected.length){const row=document.createElement('tr'),cell=document.createElement('td');cell.colSpan=3;cell.className='board-empty';cell.textContent='No scores yet.';row.append(cell);rows.append(row)}
-  setBrandText(status,board.mode==='rewards'&&!board.me?'Your personal rewards rank requires an identified SO/ FACET customer session.':'');
+  setBrandText(status,board.mode==='rewards'&&!board.me?'Your personal rewards rank requires an identified SO/FACET customer session.':'');
  }
  async function submit(target:Run,touchGrid?:Partial<Record<'portrait'|'landscape',number[]>>){
   if(target.submitted)return;
@@ -98,19 +98,21 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    if(current!==revision||target!==run)return;
    let rewardError='';
    if(target.ended&&target.submitted&&player?.member&&target.id&&!target.rewardSaved){
-    try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/ COINS have not been saved yet.');target.rewardSaved=true}
+    try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/COINS have not been saved yet.');target.rewardSaved=true;target.rewardNeedsVerification=false}
     catch(error){
      if(error instanceof Error&&'code' in error&&['invalid_token','rewards_verification_required'].includes(String(error.code))){
-      if(current===revision){close();onJoin(true,{points:target.score!,rewardValue:rewardFromPoints(target.score!),completedAt:Date.now(),gameId:target.id,status:'completed'})}return;
+      target.rewardNeedsVerification=true;
+      rewardError='Sign in to save your SO/COINS.';
+     }else{
+      rewardError=error instanceof Error?error.message:'SO/COINS have not been saved yet.';
      }
-     rewardError=error instanceof Error?error.message:'SO/ COINS have not been saved yet.';
     }
    }
-   if(current!==revision)return;const board=await request<Board>('/api/leaderboard');if(current===revision){paint(board);if(rewardError){status.textContent='Your score is recorded. SO/ COINS could not be saved: '+rewardError;retry.hidden=false}else if(target.ended&&target.rewardSaved&&target.score!==undefined){summary.textContent=resultHeadline(target.score,target.previousBest)}}
+   if(current!==revision)return;const board=await request<Board>('/api/leaderboard');if(current===revision){paint(board);if(rewardError){setBrandText(status,target.rewardNeedsVerification?'Your score is recorded. Sign in to save your SO/COINS.':'Your score is recorded. SO/COINS could not be saved: '+rewardError);retry.hidden=!!target.rewardNeedsVerification;const save=document.getElementById('leaderboard-save')!;save.hidden=false;setBrandText(save,target.rewardNeedsVerification?'SIGN IN TO SAVE SO/COINS':'SAVE MY SO/COINS')}else if(target.ended&&target.rewardSaved&&target.score!==undefined){summary.textContent=resultHeadline(target.score,target.previousBest)}}
   }catch(error){if(current===revision){status.textContent=error instanceof Error?error.message:'Unable to load the leaderboard.';retry.hidden=false}}
   finally{if(current===revision)rows.removeAttribute('aria-busy')}
  }
- document.getElementById('leaderboard-save')!.onclick=()=>{const pending=run.ended&&run.score!==undefined?{points:run.score,rewardValue:rewardFromPoints(run.score),completedAt:Date.now(),status:'completed' as const,gameId:run.id}:undefined;close();onJoin(false,pending)};
+ document.getElementById('leaderboard-save')!.onclick=()=>{const pending=run.ended&&run.score!==undefined?{points:run.score,rewardValue:rewardFromPoints(run.score),completedAt:Date.now(),status:'completed' as const,gameId:run.id}:undefined;const verify=run.rewardNeedsVerification===true;close();onJoin(verify,pending)};
  retry.onclick=()=>void refreshPlayer().then(refresh);
  return {
   dialog,ready,
@@ -139,7 +141,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    run=next;return next.seed??crypto.getRandomValues(new Uint32Array(1))[0];
   },
   record(input:Input){if(run.error||run.ended)return;const bits=packInput(input),last=run.inputs.at(-1);run.ticks++;if(last&&last[0]===bits)last[1]++;else run.inputs.push([bits,1]);if(run.ticks>MAX_GAME_TICKS||run.inputs.length>MAX_INPUT_RUNS){run.error='This game exceeded the verification limit. Please play a shorter game to enter the leaderboard.';run.inputs=[]}},
-  async show(){const current=++revision;await refreshPlayer();if(current!==revision)return;document.getElementById('leaderboard-save')!.hidden=!(run.ended&&run.score!==undefined&&run.score>=10);if(!run.ended)summary.textContent='';else if(!run.submitted)summary.textContent='This run: awaiting verification';rows.replaceChildren();if(!dialog.open){dialog.showModal();requestAnimationFrame(()=>requestAnimationFrame(()=>mesh?.start(meshSurface.clientWidth*.82,meshSurface.clientHeight*.5,'opening')))}setScreenRoute('/leaderboard',{replace:false});void refresh()},
+  async show(){setBrandText(document.getElementById('leaderboard-save')!,'SAVE MY SO/COINS');const current=++revision;await refreshPlayer();if(current!==revision)return;document.getElementById('leaderboard-save')!.hidden=!(run.ended&&run.score!==undefined&&run.score>=10);if(!run.ended)summary.textContent='';else if(!run.submitted)summary.textContent='This run: awaiting verification';rows.replaceChildren();if(!dialog.open){dialog.showModal();requestAnimationFrame(()=>requestAnimationFrame(()=>mesh?.start(meshSurface.clientWidth*.82,meshSurface.clientHeight*.5,'opening')))}setScreenRoute('/leaderboard',{replace:false});void refresh()},
   async memberChanged(){await refreshPlayer();if(dialog.open)await refresh()},
  };
 }

@@ -12,8 +12,8 @@ const output=process.env.SOFACET_SCREENSHOT_DIR,report=[];
 if(output)await mkdir(output,{recursive:true});
 async function capture(page,name){if(output){await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:resolve(output,name+'.png')});}}
 const titles={
-  '/':"What's yours?",'/video':"What's yours?",'/play.html':'Pinball','/membership.html':'My SO/ COINS','/account.html':'My SO/ COINS',
-  '/faq.html':'How SO/ COINS work','/launching-soon.html':'Launching Soon','/first-cuts-confirmation.html':"What's yours?",'/privacy.html':'Privacy','/terms.html':'Terms',
+  '/':"What's yours?",'/video':"What's yours?",'/play.html':'Pinball','/membership.html':'My SO/COINS','/account.html':'My SO/COINS',
+  '/faq.html':'How SO/COINS work','/launching-soon.html':'Launching Soon','/first-cuts-confirmation.html':"What's yours?",'/privacy.html':'Privacy','/terms.html':'Terms',
 };
 try{
  await withRewardsSite(async({origin})=>{
@@ -23,7 +23,7 @@ try{
     for(const [route,suffix] of Object.entries(titles)){
      await page.goto(origin+route,{waitUntil:'domcontentloaded'});
      if(['/account.html','/membership.html','/launching-soon.html'].includes(route))await page.locator('.react-page-root[data-scene-ready="true"]').waitFor();
-     assert.equal(await page.title(),'SO/ FACET — '+suffix);report.push({width,route,title:await page.title()});
+     assert.equal(await page.title(),'SO/FACET — '+suffix);report.push({width,route,title:await page.title()});
     }
     await page.goto(origin+'/faq.html');const play=page.locator('.pinball');await play.scrollIntoViewIfNeeded();
     const button=await play.evaluate(e=>({border:parseFloat(getComputedStyle(e).borderTopWidth),height:e.getBoundingClientRect().height}));
@@ -33,20 +33,20 @@ try{
     await page.goBack();await page.locator('#the-basics').waitFor();
     await page.goForward();await page.locator('#game-and-points').waitFor();
     await page.goto(origin+'/launching-soon.html');
-    await page.getByRole('button',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).click();
+    await page.getByRole('button',{name:'JOIN THE SO/COLLECTIVE',exact:true}).click();
     await page.waitForURL('**/membership.html?from=collective');await page.locator('#create-tab[aria-selected=true]').waitFor();
     await page.locator('.auth-flow-back').click();await page.waitForURL('**/launching-soon.html');
     await page.getByRole('button',{name:'Rather play first? Play Pinball',exact:true}).click();await page.waitForURL('**/play.html');
-    for(const [name,path] of [['Play Pinball','/play.html'],['My SO/ COINS','/account.html']]){
+    for(const [name,path] of [['Play Pinball','/play.html'],['My SO/COINS','/account.html']]){
      await page.goto(origin+'/first-cuts-confirmation.html');await page.getByRole('link',{name:new RegExp('^'+name)}).click();await page.waitForURL(origin+path);
     }
     await page.route('**/api/player',r=>r.fulfill({json:{member:true,display_name:'Test M.',best_score:3205}}));
     await page.route('**/api/account',r=>r.fulfill({json:{name:'Test Member',leaderboardName:'Test M.',email:'test@example.invalid',phoneNumber:'+919876543210',marketingConsent:false,savedPoints:3200,bestPoints:3205,rank:14}}));
     await page.goto(origin+'/account.html');await page.locator('#account-screen').waitFor();await page.getByRole('button',{name:'Share my score',exact:true}).click();await page.getByRole('heading',{name:'Share your score'}).waitFor();
     await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__copiedScore=text}}}));
-    await page.getByRole('button',{name:'Copy score & link',exact:true}).click();await page.getByRole('dialog').getByRole('status').filter({hasText:'Your score and link are copied.'}).waitFor();assert.match(await page.evaluate(()=>window.__copiedScore),/3,205 SO\/ COINS/);
+    await page.getByRole('button',{name:'Copy score & link',exact:true}).click();await page.getByRole('dialog').getByRole('status').filter({hasText:'Your score and link are copied.'}).waitFor();assert.match(await page.evaluate(()=>window.__copiedScore),/3,205 SO\/COINS/);
     await page.getByRole('button',{name:'Close share panel'}).click();await page.getByRole('link',{name:'Play again',exact:true}).click();await page.waitForURL('**/play.html');
-    report.push({width,flows:'FAQ play button, launch join/play, confirmation play/world, My SO/ COINS share/replay'});
+    report.push({width,flows:'FAQ play button, launch join/play, confirmation play/world, My SO/COINS share/replay'});
    }finally{await context.close()}
   }
   // The Windows WebKit runner lacks AudioContext; only Chromium exercises
@@ -63,9 +63,9 @@ try{
     }
     await page.waitForFunction(()=>document.body.dataset.game==='visible',null,{timeout:90000});
     const game=page.frameLocator('#game-page');
-    assert.equal(await page.title(),'SO/ FACET — Pinball');await game.locator('#table-intro').waitFor();
+    assert.equal(await page.title(),'SO/FACET — Pinball');await game.locator('#table-intro').waitFor();
     await game.locator('[data-menu-toggle]').click();
-    await game.getByRole('link',{name:'HOW SO/ COINS WORK',exact:true}).click();
+    await game.getByRole('link',{name:'HOW SO/COINS WORK',exact:true}).click();
     const info=game.frameLocator('#game-info-dialog iframe');
     await info.locator('#topic-basics').click();
     await page.waitForFunction(()=>history.state?.sofacetInfo?.href.endsWith('#the-basics'));

@@ -2,11 +2,11 @@ const lines=[
  'Growing the diamonds…',
  'Cutting the facets…',
  'Setting the light…',
- 'Building the SO/ FACET world…',
+ 'Building the SO/FACET world…',
  'Polishing the pinball table…',
  'Warming up the flippers…',
  'Opening the doors…',
- "SO/ FACET. What's yours?",
+ "SO/FACET. What's yours?",
 ];
 export function createLoadingCopy(paint,{setInterval:every=globalThis.setInterval,clearInterval:stop=globalThis.clearInterval}={}){
  let index=0,finished=false;

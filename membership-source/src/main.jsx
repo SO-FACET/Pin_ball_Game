@@ -5,7 +5,7 @@ import './style.css';
 
 const params=new URLSearchParams(location.search);
 const joining=location.pathname==='/join';
-const pageTitle=joining?joinPageTitle:'SO/ FACET — My SO/ COINS';
+const pageTitle=joining?joinPageTitle:'SO/FACET — My SO/COINS';
 // The server and shared route metadata own the document title.
 const cameFromSite=window.parent===window&&history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin;
 const onBack=cameFromSite||window.name==='sofacet-game-info'?()=>window.top.history.back():undefined;

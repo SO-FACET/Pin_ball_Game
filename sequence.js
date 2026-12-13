@@ -210,7 +210,7 @@ export async function createSequence(setInteractive, requestFrame, media) {
     }
     status.hidden = true;
     document.body.dataset.game = 'visible';
-    document.title = 'SO/ FACET — Pinball';
+    document.title = 'SO/FACET — Pinball';
     siteSound.handoff();siteSound.save();
     setGameVisibility(true);
     game.inert = false;
@@ -301,7 +301,7 @@ export async function createSequence(setInteractive, requestFrame, media) {
     } else {
       siteSound.setActive(true);
       if (!status.hidden) status.hidden = true;
-      if (document.body.hasAttribute('data-game')) {delete document.body.dataset.game;document.title = "SO/ FACET — What's yours?";}
+      if (document.body.hasAttribute('data-game')) {delete document.body.dataset.game;document.title = "SO/FACET — What's yours?";}
       setGameVisibility(false);
       if (!game.inert) game.inert = true;
       if (game.getAttribute('aria-hidden') !== 'true') game.setAttribute('aria-hidden', 'true');

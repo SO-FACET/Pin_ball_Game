@@ -11,7 +11,7 @@ import {track} from '../shared/analytics.js';
 import {trackMetaEvent} from '../shared/meta-events.js';
 import {registrationDetails,normaliseDesignPhone} from './auth-values.js';
 
-export default function AccountPage({pageTitle='SO/ FACET — My SO/ COINS',pointsContext=false,updatesRequired=true,initialTab = 'registered', activeTab, onTabChange, onLogin, onRequestOtp, onRequestCreateOtp, onCreateAccount, termsUrl, privacyUrl, defaults = {}, status = '', codeRequested = false, createCodeRequested = false, resendSeconds = 0, working = false}) {
+export default function AccountPage({pageTitle='SO/FACET — My SO/COINS',pointsContext=false,updatesRequired=true,initialTab = 'registered', activeTab, onTabChange, onLogin, onRequestOtp, onRequestCreateOtp, onCreateAccount, termsUrl, privacyUrl, defaults = {}, status = '', codeRequested = false, createCodeRequested = false, resendSeconds = 0, working = false}) {
   const [selectedTab, setTab] = useState(initialTab);
   const tab = activeTab ?? selectedTab;
   const login = useSubmission(), create = useSubmission();
@@ -60,21 +60,21 @@ export default function AccountPage({pageTitle='SO/ FACET — My SO/ COINS',poin
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="m5 5 14 14M19 5 5 19" /></svg>
       </a>}
       <div className="container">
-      {pointsContext&&<p className="points-label">MY SO/ COINS</p>}
+      {pointsContext&&<p className="points-label">MY SO/COINS</p>}
       <h1 className="welcome-heading">WELCOME</h1>
       <nav aria-label="Account access" className="tabs" role="tablist">
         <button aria-controls="registered-panel" aria-selected={tab === 'registered'} className={'tab' + (tab === 'registered' ? ' active' : '')} id="registered-tab" role="tab" type="button" tabIndex={tab === 'registered' ? 0 : -1} onClick={() => selectTab('registered')} onKeyDown={tabKey}>ALREADY REGISTERED?</button>
-        <button aria-controls="create-panel" aria-selected={tab === 'create'} className={'tab' + (tab === 'create' ? ' active' : '')} id="create-tab" role="tab" type="button" tabIndex={tab === 'create' ? 0 : -1} onClick={() => selectTab('create')} onKeyDown={tabKey}>JOIN THE SO/ COLLECTIVE</button>
+        <button aria-controls="create-panel" aria-selected={tab === 'create'} className={'tab' + (tab === 'create' ? ' active' : '')} id="create-tab" role="tab" type="button" tabIndex={tab === 'create' ? 0 : -1} onClick={() => selectTab('create')} onKeyDown={tabKey}>JOIN THE SO/COLLECTIVE</button>
       </nav>
       <section aria-labelledby="registered-tab" className="panel login-panel" id="registered-panel" role="tabpanel" hidden={tab !== 'registered'}>
-        <p className="intro stagger">Sign in with the mobile number you saved your SO/ COINS with.</p>
-        {pointsContext&&<a className="points-play" href={accountNavigationHref('/game')}>New here? Play pinball to earn SO/ COINS →</a>}
+        <p className="intro stagger">Sign in with the mobile number you saved your SO/COINS with.</p>
+        {pointsContext&&<a className="points-play" href={accountNavigationHref('/game')}>New here? Play pinball to earn SO/COINS →</a>}
         <form id="login-form" noValidate onSubmit={signIn}>
           <div className="field-group stagger"><label className="field-title" htmlFor="login-phone">Mobile number</label><input ref={phone} autoComplete="tel-national" className="text-line" id="login-phone" inputMode="tel" name="phone" pattern="[+0-9 ()-]{7,22}" defaultValue={defaults.phone || ''} required type="tel" /></div>
           <div className="field-group stagger"><label className="field-title" htmlFor="login-otp">Code</label><div className="otp-grid"><input autoComplete="one-time-code" className="text-line" id="login-otp" inputMode="numeric" maxLength={6} name="otp" pattern="[0-9]{6}" required type="text" /><button className="small-button" id="generate" type="button" data-analytics-control={codeRequested?"otp_resend":"otp_request"} onClick={requestCode} disabled={login.busy || working || resendSeconds > 0}>{codeRequested?'RESEND CODE':'SEND CODE'}</button></div></div>
           <div className="stagger"><p className="privacy-text">How we use your details: {policyLink('Privacy Policy',privacyUrl)}</p><button className="cta" type="submit" data-analytics-control="signin_submit" disabled={login.busy || working}>{login.busy || working ? 'PLEASE WAIT…' : 'SIGN IN'} <Arrow /></button><p aria-live="polite" className="feedback" id="login-feedback" role="status">{status || login.message}</p></div>
         </form>
-        {pointsContext&&<div className="points-notes"><p>No password to remember.</p><p>Your best score stays yours.</p><a href={accountNavigationHref('/how-coins-work')}>HOW SO/ COINS WORK</a></div>}
+        {pointsContext&&<div className="points-notes"><p>No password to remember.</p><p>Your best score stays yours.</p><a href={accountNavigationHref('/how-coins-work')}>HOW SO/COINS WORK</a></div>}
       </section>
       <section aria-labelledby="create-tab" className="panel create-panel" hidden={tab !== 'create'} id="create-panel" role="tabpanel">
         <form id="create-form" noValidate onSubmit={createAccount}>
@@ -83,7 +83,7 @@ export default function AccountPage({pageTitle='SO/ FACET — My SO/ COINS',poin
           <div className="field-group"><label className="field-title" htmlFor="new-otp">OTP</label><div className="otp-grid"><input autoComplete="one-time-code" className="text-line" id="new-otp" inputMode="numeric" maxLength={6} name="otp" pattern="[0-9]{6}" required type="text" /><button className="small-button" type="button" data-analytics-control={createCodeRequested?"signup_otp_resend":"signup_otp_request"} onClick={requestCreateCode} disabled={create.busy || working || resendSeconds > 0}>{createCodeRequested ? 'RESEND' : 'SEND'}</button></div></div>
           <div className="field-group"><label className="field-title" htmlFor="new-email">Email address</label><input autoComplete="email" className="text-line" id="new-email" name="email" defaultValue={defaults.email || ''} required type="email" /></div>
           <div className="checkboxes"><label className="checkbox-row"><input name="terms" required type="checkbox" defaultChecked={!!defaults.terms} /><span>I'm 18 or older and I agree to the {policyLink('Terms and Conditions',termsUrl)} and {policyLink('Privacy Policy',privacyUrl)}.</span></label><label className="checkbox-row"><input name="updates" required={updatesRequired} type="checkbox" defaultChecked={!!defaults.updates} /><span>Keep me posted on new collections, drops and what's next.</span></label></div>
-          <button className="cta" type="submit" data-analytics-control="signup_submit" disabled={create.busy || working}>{create.busy || working ? 'PLEASE WAIT…' : 'JOIN THE SO/ COLLECTIVE'} <Arrow /></button><p aria-live="polite" className="feedback" id="create-feedback" role="status">{status || create.message}</p>
+          <button className="cta" type="submit" data-analytics-control="signup_submit" disabled={create.busy || working}>{create.busy || working ? 'PLEASE WAIT…' : 'JOIN THE SO/COLLECTIVE'} <Arrow /></button><p aria-live="polite" className="feedback" id="create-feedback" role="status">{status || create.message}</p>
         </form>
       </section>
     </div></main>

@@ -23,13 +23,13 @@ try{await withRewardsSite(async({origin,readStore,request})=>{
    await page.waitForURL('**/notify');
    await page.getByRole('heading',{name:'LAUNCHING SOON',exact:true}).waitFor();
    await page.locator('.notify-member p').getByText('For exclusive early access, updates and more,',{exact:true}).waitFor();
-   const about=page.getByRole('link',{name:'ABOUT SO/ FACET',exact:true});await about.waitFor();
-   assert.equal(await page.getByRole('link',{name:'JOIN THE SO/ COLLECTIVE',exact:true}).isVisible(),false);
+   const about=page.getByRole('link',{name:'ABOUT SO/FACET',exact:true});await about.waitFor();
+   assert.equal(await page.getByRole('link',{name:'JOIN THE SO/COLLECTIVE',exact:true}).isVisible(),false);
    await page.waitForFunction(()=>document.querySelector('#scene')?.dataset.intro==='complete');
    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('#notify-root img')].map(img=>img.decode()))});
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false);
    const styles=await page.locator('#page-title,.notification p,.notify-button').evaluateAll(nodes=>nodes.map(e=>({selector:e.id||e.className,family:getComputedStyle(e).fontFamily,weight:getComputedStyle(e).fontWeight,size:getComputedStyle(e).fontSize})));
-   assert.equal(await page.title(),'SO/ FACET — Launching soon');
+   assert.equal(await page.title(),'SO/FACET — Launching soon');
    assert.equal(await page.locator('#notify-form,#email,#confirmation,.site-join-footer').count(),0);
    assert.equal(await about.getAttribute('href'),'/about');
    if(width===1440)assert.ok(await about.evaluate(link=>link.getBoundingClientRect().bottom<=innerHeight),'Desktop About button fits in the initial viewport');
@@ -56,10 +56,10 @@ try{await withRewardsSite(async({origin,readStore,request})=>{
  try{
   const page=await guest.newPage();
   await page.goto(origin+'/notify');
-  const join=page.getByRole('link',{name:'JOIN THE SO/ COLLECTIVE',exact:true});
+  const join=page.getByRole('link',{name:'JOIN THE SO/COLLECTIVE',exact:true});
   await join.waitFor();
   await page.locator('.notify-join p').getByText('For exclusive early access, updates and more,',{exact:true}).waitFor();
-  assert.equal(await page.getByRole('link',{name:'ABOUT SO/ FACET',exact:true}).isVisible(),false);
+  assert.equal(await page.getByRole('link',{name:'ABOUT SO/FACET',exact:true}).isVisible(),false);
   await join.click();await page.waitForURL('**/join');report.push({guestJoin:true});
  }finally{await guest.close()}
  assert.equal((await readStore()).firstCuts,undefined);
