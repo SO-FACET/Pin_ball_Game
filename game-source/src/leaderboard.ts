@@ -94,7 +94,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   const current=++revision,target=run;
   retry.hidden=true;status.textContent='Loading the leaderboard…';rows.setAttribute('aria-busy','true');
   const boardRequest=request<Board>('/api/leaderboard');
-  const playerRequest=player?Promise.resolve():refreshPlayer();
+  const playerMissing=!player,playerRequest=playerMissing?refreshPlayer():Promise.resolve();
   let board:Board;
   try{
    board=await boardRequest;
@@ -110,7 +110,8 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   await playerRequest;
   if(current!==revision)return;
   // The public board is visible before replay verification starts or finishes.
-  paint(board);
+  if(playerMissing)paint(board);
+  const verificationPending=target.ended&&!target.submitted;
   if(target.ended&&!target.submitted){
    status.textContent='This run is awaiting verification. The rankings show verified scores.';
    try{await submit(target)}
@@ -130,7 +131,7 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
    }
   }
   if(current!==revision)return;
-  if(target.ended&&target.submitted){
+  if(verificationPending&&target.submitted){
    try{board=await request<Board>('/api/leaderboard');if(current===revision)paint(board)}
    catch{if(current===revision){status.textContent='Your score is verified. The rankings may take a moment to update.';retry.hidden=false}}
   }
