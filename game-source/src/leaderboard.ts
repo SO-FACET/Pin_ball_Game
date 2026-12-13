@@ -90,27 +90,56 @@ export function connectLeaderboard(onClose:()=>void,onReplay:()=>void,onVerified
   }).catch(error=>{target.submission=undefined;throw error});
   await target.submission;
  }
- async function refresh(){const current=++revision,target=run;retry.hidden=true;status.textContent=target.ended&&!target.submitted?'Verifying your game…':'Loading the leaderboard…';rows.setAttribute('aria-busy','true');
+ async function refresh(){
+  const current=++revision,target=run;
+  retry.hidden=true;status.textContent='Loading the leaderboard…';rows.setAttribute('aria-busy','true');
+  const boardRequest=request<Board>('/api/leaderboard');
+  const playerMissing=!player,playerRequest=playerMissing?refreshPlayer():Promise.resolve();
+  let board:Board;
   try{
-   if(!player)await refreshPlayer();
+   board=await boardRequest;
    if(current!==revision)return;
-   if(target.ended&&!target.submitted)await submit(target);
-   if(current!==revision||target!==run)return;
-   let rewardError='';
-   if(target.ended&&target.submitted&&player?.member&&target.id&&!target.rewardSaved){
-    try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/COINS have not been saved yet.');target.rewardSaved=true;target.rewardNeedsVerification=false}
-    catch(error){
-     if(error instanceof Error&&'code' in error&&['invalid_token','rewards_verification_required'].includes(String(error.code))){
-      target.rewardNeedsVerification=true;
-      rewardError='Sign in to save your SO/COINS.';
-     }else{
-      rewardError=error instanceof Error?error.message:'SO/COINS have not been saved yet.';
-     }
+   paint(board);
+   rows.removeAttribute('aria-busy');
+  }catch(error){
+   if(current!==revision)return;
+   status.textContent=error instanceof Error?error.message:'Unable to load the leaderboard.';
+   retry.hidden=false;rows.removeAttribute('aria-busy');
+   return;
+  }
+  await playerRequest;
+  if(current!==revision)return;
+  // The public board is visible before replay verification starts or finishes.
+  if(playerMissing)paint(board);
+  const verificationPending=target.ended&&!target.submitted;
+  if(target.ended&&!target.submitted){
+   status.textContent='This run is awaiting verification. The rankings show verified scores.';
+   try{await submit(target)}
+   catch(error){if(current===revision){status.textContent='This run is still awaiting verification. '+(error instanceof Error?error.message:'Please try again shortly.');retry.hidden=false}return}
+  }
+  if(current!==revision||target!==run)return;
+  let rewardError='';
+  if(target.ended&&target.submitted&&player?.member&&target.id&&!target.rewardSaved){
+   try{const result=await request<{pointsSaved:boolean}>('/api/membership/rewards',{gameId:target.id});if(result.pointsSaved!==true)throw Error('SO/COINS have not been saved yet.');target.rewardSaved=true;target.rewardNeedsVerification=false}
+   catch(error){
+    if(error instanceof Error&&'code' in error&&['invalid_token','rewards_verification_required'].includes(String(error.code))){
+     target.rewardNeedsVerification=true;
+     rewardError='Sign in to save your SO/COINS.';
+    }else{
+     rewardError=error instanceof Error?error.message:'SO/COINS have not been saved yet.';
     }
    }
-   if(current!==revision)return;const board=await request<Board>('/api/leaderboard');if(current===revision){paint(board);if(rewardError){setBrandText(status,target.rewardNeedsVerification?'Your score is recorded. Sign in to save your SO/COINS.':'Your score is recorded. SO/COINS could not be saved: '+rewardError);retry.hidden=!!target.rewardNeedsVerification;const save=document.getElementById('leaderboard-save')!;save.hidden=false;setBrandText(save,target.rewardNeedsVerification?'SIGN IN TO SAVE SO/COINS':'SAVE MY SO/COINS')}else if(target.ended&&target.rewardSaved&&target.score!==undefined){summary.textContent=resultHeadline(target.score,target.previousBest)}}
-  }catch(error){if(current===revision){status.textContent=error instanceof Error?error.message:'Unable to load the leaderboard.';retry.hidden=false}}
-  finally{if(current===revision)rows.removeAttribute('aria-busy')}
+  }
+  if(current!==revision)return;
+  if(verificationPending&&target.submitted){
+   try{board=await request<Board>('/api/leaderboard');if(current===revision)paint(board)}
+   catch{if(current===revision){status.textContent='Your score is verified. The rankings may take a moment to update.';retry.hidden=false}}
+  }
+  if(current===revision){
+   if(rewardError){setBrandText(status,target.rewardNeedsVerification?'Your score is recorded. Sign in to save your SO/COINS.':'Your score is recorded. SO/COINS could not be saved: '+rewardError);retry.hidden=!!target.rewardNeedsVerification;const save=document.getElementById('leaderboard-save')!;save.hidden=false;setBrandText(save,target.rewardNeedsVerification?'SIGN IN TO SAVE SO/COINS':'SAVE MY SO/COINS')}
+   else if(target.ended&&target.rewardSaved&&target.score!==undefined)summary.textContent=resultHeadline(target.score,target.previousBest);
+   else if(target.ended&&target.submitted)summary.textContent='This run: '+formatPoints(target.score??0);
+  }
  }
  document.getElementById('leaderboard-save')!.onclick=()=>{const pending=run.ended&&run.score!==undefined?{points:run.score,rewardValue:rewardFromPoints(run.score),completedAt:Date.now(),status:'completed' as const,gameId:run.id}:undefined;const verify=run.rewardNeedsVerification===true;close();onJoin(verify,pending)};
  retry.onclick=()=>void refreshPlayer().then(refresh);
