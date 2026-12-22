@@ -1,3 +1,4 @@
+@import url('/assets/inline-facet-logo.css?v=d16878d8f365');
 /* Inherit the pre-launch reading palette and self-hosted type; no global overrides. */
 @font-face{font-family:SearchReading;src:url('/assets/loader-cards/BrilliantCutPro-Regular.woff2') format('woff2');font-display:swap}
 @font-face{font-family:SearchDisplay;src:url('/assets/score-coins/fancy-400.woff2') format('woff2');font-display:swap}

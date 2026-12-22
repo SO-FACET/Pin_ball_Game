@@ -1,0 +1,32 @@
+/* Reuse the exact navbar SVG for inline SO/FACET only.
+   Keep the original text in the DOM for reading, selection and accessibility. */
+@supports ((mask-image:url('/assets/sofacet-wordmark.svg')) or (-webkit-mask-image:url('/assets/sofacet-wordmark.svg'))) {
+  :is(span.brand-word,span.inline-wordmark,span.policy-brand,span.score-share-wordmark,span.facet-inline-logo,#post-game-rewards .score-page .text-layer span.wordmark):not(:has(span.brand-word)) {
+    display:inline-block!important;
+    position:relative;
+    /* Match the original wordmark face’s 0.75em cap height, accounting for SVG padding. */
+    inline-size:6.48em;
+    flex-shrink:0;
+    block-size:.88em;
+    vertical-align:-.05em!important;
+    line-height:.88em!important;
+    white-space:nowrap;
+    overflow:hidden;
+    -webkit-text-fill-color:transparent!important;
+    -webkit-text-stroke:0 transparent!important;
+  }
+  :is(span.brand-word,span.inline-wordmark,span.policy-brand,span.score-share-wordmark,span.facet-inline-logo,#post-game-rewards .score-page .text-layer span.wordmark):not(:has(span.brand-word))::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background-color:currentColor;
+    -webkit-mask:url('/assets/sofacet-wordmark.svg') center / contain no-repeat;
+    mask:url('/assets/sofacet-wordmark.svg') center / contain no-repeat;
+    pointer-events:none;
+  }
+  /* Match the medium-weight ABOUT label without changing the SVG, color or size. */
+  .landing-about span.brand-word:not(:has(span.brand-word)) {
+    filter:drop-shadow(.14px .14px 0 color-mix(in srgb,currentColor 35%,transparent))
+           drop-shadow(-.14px -.14px 0 color-mix(in srgb,currentColor 35%,transparent));
+  }
+}

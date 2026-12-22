@@ -19,6 +19,8 @@ function elements(node){return React.isValidElement(node)?[node,...React.Childre
 
 test('React score screen uses the game result and preserves exact rupee conversion',()=>{
  const html=renderToStaticMarkup(React.createElement(ScorePage,{result:result(3205)}));
+ assert.match(html,/<div class="brand">SO\/ UNLOCKED<\/div>/);
+ assert.doesNotMatch(html,/SO\/UNLOCKED/);
  assert.match(html,/id="rewards-points">3,205<\//);assert.match(html.replace(/<[^>]+>/g,''),/₹320\.5 off/);
  assert.match(html,/SO\/COINS/);assert.doesNotMatch(html,/>pts</);
  assert.match(html,/id="rewards-register"/);assert.match(html.replace(/<[^>]+>/g,''),/SAVE MY SO\/COINS/);assert.match(html,/id="rewards-leaderboard"/);
