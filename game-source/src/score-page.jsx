@@ -13,7 +13,7 @@ export function ScorePage({result,onSave,onReplay,onLeaderboard}) {
  return <PageShell scene="rewards" initialize={initialize} title="SO/FACET — Pinball">
   <RewardMesh/><RewardArtwork/>
   <main className="page text-layer"><section className="reward" aria-label="Your unlocked reward">
-   <div className="brand">SO/UNLOCKED</div>
+   <div className="brand">SO/ UNLOCKED</div>
    <div className="headline-pair">
     <div className="headline-left"><h1 id="rewards-heading" tabIndex={-1}>{low?resultHeadline(result.points):<><span>Here’s</span><span>What’s Yours!</span></>}</h1></div>
     <div className="headline-right"><div className="amount-line" id="rewards-score"><strong className="amount" id="rewards-points" style={formatPoints(result.points).length>6?{fontSize:'clamp(48px,7vw,108px)'}:undefined}>{formatPoints(result.points)}</strong><span className="coins">SO/COINS</span></div>
